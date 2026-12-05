@@ -1548,19 +1548,12 @@ button.ifb-fab .ifb-ft{color:#fff}
 .ss-rec[aria-expanded="true"]{background:#0b2133!important;color:#fff!important}
 .enc-decide.done .sv,.enc-decide.done .sv-rec,.enc-decide.done .ss-rec{display:none}
 .monitor{touch-action:pan-y}
-.dsp-banner{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));z-index:120;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:min(560px,calc(100% - 24px));min-height:52px;padding:10px 16px;border:0;border-radius:18px;color:#fff;text-align:left;background:linear-gradient(95deg,#0b2133,#0d3a5c)!important;box-shadow:0 18px 40px -16px #0b2133cc;overflow:hidden;animation:dbIn .35s var(--ease,ease) both;cursor:pointer}
-.dsp-banner .dsp-live{flex-shrink:0;font-size:.7rem;font-weight:800;letter-spacing:.08em;color:#ff8a8a;display:inline-flex;align-items:center;gap:6px}
-.dsp-banner .dsp-live i{width:8px;height:8px;border-radius:50%;background:#ff5a5a}
-.db-t{font-size:.88rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.db-t b{font-weight:800}
-.db-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#74be39;transform-origin:left;animation:dbBar 2.2s linear both}
-.dsp-banner.out{animation:dbOut .26s var(--ease,ease) both}
-@keyframes dbIn{from{opacity:0;transform:translate(-50%,-14px)}}@keyframes dbOut{to{opacity:0;transform:translate(-50%,-14px)}}@keyframes dbBar{to{transform:scaleX(0)}}
+
 .rf-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 10px;scrollbar-width:none}.rf-nav::-webkit-scrollbar{display:none}
 .rf-nav button{flex-shrink:0;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;font-size:.8rem;font-weight:700}
 .rf-nav button[data-q=".rf-red"]{color:#c62828}.rf-nav button[data-q=".rf-yel"]{color:#7a5400}
 .res-jump{margin:4px 0 10px;text-align:center}.res-jump .lnk{font-weight:700}
-.sv-vals span b,.sv-vals span small{color:inherit}.sv-vals span b{color:#fff!important}.sv-vals span small{color:#9fc3dc!important}.dsp-banner .db-t,.dsp-banner .db-t b{color:#fff!important}
-.ab-prog{height:5px;margin:8px 4px 2px;border-radius:999px;background:#0077b81f;overflow:hidden}
+.sv-vals span b,.sv-vals span small{color:inherit}.sv-vals span b{color:#fff!important}.sv-vals span small{color:#9fc3dc!important}.ab-prog{height:5px;margin:8px 4px 2px;border-radius:999px;background:#0077b81f;overflow:hidden}
 .ab-prog i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0479ba,#74be39);transition:width .5s var(--ease,ease)}
 </style><div class="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main id="app" tabindex="-1"></main>
 <script>
@@ -1967,9 +1960,6 @@ function confetti(){if(reduced()||!document.createElement||!window.requestAnimat
  const cols=['#0077b8','#2a9bd4','#74be39','#a6dd74','#f5c542','#005c8f'];const P=Array.from({length:150},()=>({x:W/2+(Math.random()-.5)*W*.35,y:H*.3,vx:(Math.random()-.5)*13,vy:-5-Math.random()*10,r:Math.random()*6.28,vr:(Math.random()-.5)*.32,w:5+Math.random()*6,h:8+Math.random()*9,c:cols[Math.floor(Math.random()*cols.length)]}));
  const t0=performance.now();(function f(t){const el=t-t0;x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.26;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-el/3400);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,Math.max(1,p.h*Math.abs(Math.cos(p.r*1.7))));x.restore()});if(el<3500)requestAnimationFrame(f);else c.remove()})(t0)}
 function dispatchCard(){if(!document.createElement||!document.body||!document.body.appendChild)return;const m=state.current,c=m.c,h=hsh(c.id+'~'+(state.salt||'')),n=state.idx+1,N=state.queue.length,main=document.getElementById('app');
- if(state.phase!=='intro'&&state.idx>0){document.querySelectorAll('.dsp-banner').forEach(x=>x.remove());const bn=document.createElement('button');bn.type='button';bn.className='dsp-banner';bn.setAttribute('aria-label',`Call ${n}: ${AREAS[h%AREAS.length]}, ${c.a}-year-old ${c.s==='F'?'woman':'man'}, ${c.ty}. Tap to dismiss.`);
-  bn.innerHTML=`<span class="dsp-live" aria-hidden="true"><i></i>CALL ${n}${state.phase==='practice'?'':' OF '+N}</span><span class="db-t" aria-hidden="true"><b>${AREAS[h%AREAS.length]}</b> · ${c.a}-year-old ${c.s==='F'?'woman':'man'} · ${c.ty}</span><span class="db-bar" aria-hidden="true"></span>`;
-  const out=()=>{if(!bn.isConnected)return;bn.classList.add('out');setTimeout(()=>bn.remove(),reduced()?0:260)};bn.onclick=out;document.body.appendChild(bn);setTimeout(out,2200);focusEl(document.getElementById('ptitle'));countUp();return}
  const ov=document.createElement('div');ov.className='dsp-wrap';
  ov.innerHTML=`<div class="dsp" role="dialog" aria-modal="true" aria-labelledby="dsp-t" aria-describedby="dsp-d"><div class="dsp-top"><span class="dsp-live"><i aria-hidden="true"></i>INCOMING CALL</span><time>${rtime(c.id,-1)}</time></div><h2 id="dsp-t">Call ${n}${state.phase==='practice'?'':' of '+N}</h2><div class="dsp-map">${mapSVG(c.id,AREAS[h%AREAS.length])}</div><ul class="dsp-rows" id="dsp-d"><li>${HI('pin','M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5')}<span>Location</span><b>${AREAS[h%AREAS.length]}</b></li><li>${HI('pt','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0')}<span>Patient</span><b>${c.a}-year-old ${c.s==='F'?'woman':'man'}</b></li><li>${HI('ty','M3 12V4h8l10 10-8 8zM7.5 7.5h.01')}<span>Call type</span><b>${c.ty}</b></li></ul><button class="primary" id="dsp-go">Arrive on scene</button></div>`;
  document.body.appendChild(ov);if(main)main.inert=true;
