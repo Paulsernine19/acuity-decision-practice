@@ -6,7 +6,7 @@ Open the activity once with `?instructor=1` at the end of the link:
 
 https://paulsernine19.github.io/acuity-decision-practice/?instructor=1
 
-A **Feedback** button (speech bubble) appears in the top bar on every screen. The comment is sent with:
+A floating **Instructor Feedback** button appears in the bottom-right corner of every screen (a round speech-bubble button on phones). The comment is sent with:
 
 - the screen
 - the patient number
