@@ -17,6 +17,21 @@ So reviewers don't need to describe where they were. The device remembers instru
 
 If there is no connection, the comment is saved on the device and sent automatically later.
 
+## Inside Articulate Rise or Storyline
+
+`?instructor=1` cannot be used there. Rise and Storyline serve the uploaded Web Object from a URL
+of their own making, with no way to add anything to the end of it, and instructor mode is
+remembered per site — so switching it on at the Netlify link, or on a copy of the file, does not
+reach the copy Articulate is hosting.
+
+Use the instructor build instead. It is the same activity with the button already switched on:
+
+- `Acuity-WebObject-Instructor-singlefile.zip` — one `index.html`, everything inside it
+- `Acuity-WebObject-Instructor.zip` — `index.html` plus an `assets/` folder
+
+Pick whichever matches the learner zip you normally upload, and put it in a **private** copy of the
+course for the review round. The learner zips are unchanged: no button, nothing sent.
+
 ## Where it goes
 
 The activity currently sends to the same Google Apps Script web app as the CPG course. It adds a row to the "Feedback" tab with these columns:
