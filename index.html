@@ -250,7 +250,7 @@ body.immersive main{padding-top:14px}
 .splash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
 .sp-body{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vw,64px)}
 .sp-photo{position:relative;min-height:100%}
-.sp-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 60%}
+.sp-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 60%}
 .sp-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--d2) 0%,#0b213300 40%),linear-gradient(0deg,#06111bb0 0%,transparent 35%)}
 .sp-logo{display:inline-flex;align-self:flex-start;background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 10px 24px -12px #000}
 .sp-logo img{width:150px;height:auto}
@@ -1466,7 +1466,7 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 /* 3. home visual */
 .dash-lite{display:flex;flex-direction:column;min-height:calc(100dvh - 30px)}
 .dash-art{position:relative;flex:1 1 auto;min-height:190px;max-height:440px;margin:26px 0 0;border-radius:var(--r-xl,28px);overflow:hidden;box-shadow:var(--sh-2,0 20px 40px -20px #0b3a5a55)}
-.dash-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 55%}
+.dash-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 62%}
 .dash-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f4f3ef 0%,#f4f3ef00 30%,#00000000 70%,#0b213333 100%)}
 .dash-ecg{position:absolute;left:0;right:0;top:12%;width:100%;height:46px;z-index:1;fill:none;stroke:#0077b8;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:ecgDraw 2.4s .4s var(--ease,ease) forwards;opacity:.75}
 @keyframes ecgDraw{to{stroke-dashoffset:0}}
@@ -1870,7 +1870,7 @@ function dashboard(){setImm(true);const {s,live,done}=progressOf(),src=s||state,
 <p class="dash-hi">${gr}${nm?', '+esc(nm):''}</p><h1 id="ptitle" tabindex="-1">Ready for your <em>shift?</em></h1>
 <div class="dash-hero"><div class="dh-main">${p>0?`<div class="dh-ring">${miniRing(p)}<b aria-hidden="true">${Math.round(p*100)}%</b></div>`:''}<div class="dh-txt"><span class="eyebrow">${ey}</span><b>${tt}</b><span>${sb}</span></div></div>${btn}</div>
 <div class="dash-links">${more}<button class="lnk" onclick="progressPage()">View progress</button><button class="lnk" onclick="onboard(0,1)">How it works</button></div>
-<div class="dash-art" aria-hidden="true"><img src="assets/img/hero.jpg" alt="" width="1672" height="941" decoding="async"><svg class="dash-ecg" viewBox="0 0 600 60" preserveAspectRatio="none"><path d="M0 34h170l10-14 9 26 12-40 13 46 9-18h377"/></svg></div>
+<div class="dash-art" aria-hidden="true"><img src="assets/img/hero.jpg" alt="" width="800" height="534" decoding="async"><svg class="dash-ecg" viewBox="0 0 600 60" preserveAspectRatio="none"><path d="M0 34h170l10-14 9 26 12-40 13 46 9-18h377"/></svg></div>
 </section>`;applyPrefs();screen('Home')}
 const nMasteredOf=src=>SKILLS.filter(([k])=>src&&src.mast&&src.mast[k]&&src.mast[k].m).length;
 const LOCK_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
