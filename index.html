@@ -1568,7 +1568,7 @@ details .tv{margin:10px 0}
 .cv-bar{display:flex;align-items:center;gap:12px;padding:16px clamp(14px,3vw,30px)}
 .cv-brand img{height:32px;width:auto;display:block}
 .cv-nav{display:flex;gap:4px;margin-inline:auto}
-.cover button.cv-link{min-height:44px;padding:10px 14px;border:0;border-radius:999px;background:none;box-shadow:none;color:#4a443d;font:inherit;font-size:.95rem;cursor:pointer}
+.cover button.cv-link{min-height:44px;padding:10px 14px;border:0;border-radius:999px;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#4a443d;font:inherit;font-size:.95rem;cursor:pointer}
 .cover button.cv-link:hover{background:#1a171410;color:#1a1714}
 .cv-tools{display:flex;align-items:center;gap:8px}
 .cover button.cv-round{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid #1a171421;background:#fff;color:#1a1714;font:inherit;font-weight:800;cursor:pointer}
@@ -1588,7 +1588,7 @@ details .tv{margin:10px 0}
 .cv-card-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
 .cover .cv-card-tx b{font-size:1rem;font-weight:700;color:#fff}
 .cover .cv-card-tx small{font-size:.84rem;color:#c2cbd4}
-.cover button.cv-again{display:block;margin:16px auto 0;min-height:44px;border:0;background:none;color:#0077b8;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer}
+.cover button.cv-again{display:block;margin:16px auto 0;min-height:44px;border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#00669c;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer}
 .cv-photo{margin-top:auto;width:100%;line-height:0}
 .cv-photo img{display:block;width:100%;height:clamp(170px,32vh,320px);object-fit:cover;object-position:50% 38%}
 @media(max-width:820px){
@@ -1606,6 +1606,10 @@ html.solid .cover button.cv-link{color:#1a1714}
 html.solid .cv-sub,html.solid .cv-eyebrow{color:#4a443d}
 html.solid .cover button.cv-card{background:#0b1620}
 html.solid .cv-card-tx small{color:#e3e9ee}
+
+.cv-links{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin-top:10px}
+.cover .cv-links button.cv-again{margin:0}
+.cover .cv-card-ic.cv-pct b{font-size:1.05rem;font-weight:800;color:#0077b8;letter-spacing:-.02em}
 </style><div class="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main id="app" tabindex="-1"></main>
 <script>
 /* =====================================================================
@@ -1903,18 +1907,18 @@ applyPrefs();
 const SEEN='patientSideSeenIntro',seen=()=>{try{return localStorage.getItem(SEEN)==='1'}catch(e){return false}};
 const CONTRAST_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
 function progressOf(){const s=sv(),has=s&&s.queue&&s.queue.length;return {s,live:!!(has&&!s.done),done:!!(has&&s.done)}}
-function splashHome(){setImm(true);const {s,live,done}=progressOf();
- const go=live?[`Resume \u00b7 ${PH[s.phase]}`,'resume()',`Patient ${Math.min(s.idx+(s.results.length>s.idx?2:1),s.queue.length)} of ${s.queue.length}`]
-  :done?['View my last results','resume()','See how your last shift went']
-  :seen()?['Meet your first patient',"start('intro')",'One guided patient to learn how it works']
+function splashHome(fresh){setImm(true);const {s,live,done}=progressOf();
+ const go=(fresh?0:live)?[`Resume \u00b7 ${PH[s.phase]}`,'resume()',`Patient ${Math.min(s.idx+(s.results.length>s.idx?2:1),s.queue.length)} of ${s.queue.length}`]
+  :(fresh?0:done)?['View my last results','resume()','See how your last shift went']
+  :(fresh?0:seen())?['Meet your first patient',"start('intro')",'One guided patient to learn how it works']
   :['Get started',"onboard(0,1)",'A short walkthrough, then your first patient'];
- const again=(live||done)?`<button class="cv-again" onclick="start('intro')">Start again from the first patient</button>`:'';
+ const again=(!fresh&&(live||done))?`<button class="cv-again" onclick="start('intro')">Start again from the first patient</button>`:'';
  const MARK='<svg viewBox="0 0 24 24" fill="none" stroke="#0077b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h4l2.6-7 4 14 2.4-7H22"/></svg>';
  app.innerHTML=`<section class="cover" aria-labelledby="ptitle">
 <header class="cv-bar">
 <span class="cv-brand"><img src="assets/hamad-ambulance-logo.png" width="418" height="101" alt="Hamad Ambulance Service"></span>
 <nav class="cv-nav" aria-label="About this activity"><button class="cv-link" onclick="onboard(0,1)">How it works</button><button class="cv-link" onclick="openRef()">Quick reference</button></nav>
-<span class="cv-tools" role="group" aria-label="Display options"><button class="cv-round" data-pref="big" aria-pressed="false" aria-label="Larger text" title="Larger text" onclick="togglePref('big')"><span aria-hidden="true">A+</span></button><button class="cv-round" data-pref="solid" aria-pressed="false" aria-label="High contrast" title="High contrast" onclick="togglePref('solid')">${CONTRAST_ICO}</button><button class="cv-cta" onclick="${go[1]}">${live||done?'Resume':'Start'}</button></span>
+<span class="cv-tools" role="group" aria-label="Display options"><button class="cv-round" data-pref="big" aria-pressed="false" aria-label="Larger text" title="Larger text" onclick="togglePref('big')"><span aria-hidden="true">A+</span></button><button class="cv-round" data-pref="solid" aria-pressed="false" aria-label="High contrast" title="High contrast" onclick="togglePref('solid')">${CONTRAST_ICO}</button><button class="cv-cta" onclick="${go[1]}">${!fresh&&(live||done)?'Resume':'Start'}</button></span>
 </header>
 <div class="cv-mid">
 <p class="cv-eyebrow">HMCAS Adult Acuity Decision Process \u00b7 V3.1</p>
@@ -1961,19 +1965,31 @@ if(document.addEventListener){document.addEventListener('click',e=>{const m=docu
 function stageInfo(s,live,best){const src=s||state;return STG.map(([ph,t])=>{const b=best[ph],cur=live&&s.phase===ph,fin=ph==='final',lock=fin&&!finalUnlocked()&&!b,done=fin?!!(b&&b.pass):!!b;
  const status=cur?'In progress':lock?'Locked':fin&&b&&!b.pass?'Not passed yet':done?'Done':'Not started';return {ph,t,b,cur,lock,done,status}})}
 function dashboard(){setImm(true);const {s,live,done}=progressOf(),src=s||state,best=(src&&src.best)||{},nm=(SCORM.name()||'').split(' ')[0],hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
- const fb=best.final,passed=!!(fb&&fb.pass);let ey,tt,sb,p=0,btn,more='';
- if(live){const n=s.results.length,N=s.queue.length,cur=Math.min(s.idx+(s.results.length>s.idx?2:1),N);ey='IN PROGRESS';tt=PH[s.phase];sb=s.phase==='practice'?`Patient ${cur}`:`Patient ${cur} of ${N}`;p=s.phase==='practice'?0:n/N;btn=`<button class="primary" onclick="resume()">Continue</button>`}
- else if(src.need){const k=(src.focus||[]).length;ey='NEXT STEP';tt='Targeted practice';sb=`Practise the ${k===1?'skill':k+' skills'} you missed, then a new final check.`;btn=`<button class="primary" onclick="start('practice')">Start practice</button>`}
- else if(!best.intro){ey='START HERE';tt='Practice patient';sb='One guided patient to learn how it works.';btn=`<button class="primary" onclick="start('intro')">Start practice patient</button>`}
- else if(passed){ey='COMPLETED';tt='Final check passed';sb=`Best result: ${fb.ok} of ${fb.n} fully correct.`;p=fb.ok/fb.n;btn=`<button class="primary" onclick="start('final')">Take another final check</button>`}
- else{ey='NEXT STEP';tt='Final check';sb='10 patients, no feedback until the end. Pass with 9 of 10.';btn=`<button class="primary" onclick="start('final')">Start final check</button>`}
- if(done&&!live)more=`<button class="lnk" onclick="resume()">View last results</button>`;
- app.innerHTML=`<section class="dash dash-lite" aria-labelledby="ptitle"><div class="appbar dash-top"><div class="ab-row"><img class="dash-logo" src="assets/hamad-ambulance-logo.png" width="418" height="101" alt="Hamad Ambulance Service"><span class="ab-gap"></span><div class="ab-tools" role="group" aria-label="Tools">${QR_BTN()}${aaMenu()}</div></div></div>
-<p class="dash-hi">${gr}${nm?', '+esc(nm):''}</p><h1 id="ptitle" tabindex="-1">Ready for your <em>shift?</em></h1>
-<div class="dash-hero"><div class="dh-main">${p>0?`<div class="dh-ring">${miniRing(p)}<b aria-hidden="true">${Math.round(p*100)}%</b></div>`:''}<div class="dh-txt"><span class="eyebrow">${ey}</span><b>${tt}</b><span>${sb}</span></div></div>${btn}</div>
-<div class="dash-links">${more}<button class="lnk" onclick="progressPage()">View progress</button><button class="lnk" onclick="onboard(0,1)">How it works</button></div>
-<div class="dash-art" aria-hidden="true"><img src="assets/img/crew.jpg" alt="" width="800" height="481" decoding="async"></div>
+ const fb=best.final,passed=!!(fb&&fb.pass);let act,stage,sb,p=0,fn,more='';
+ if(live){const n=s.results.length,N=s.queue.length,cur=Math.min(s.idx+(s.results.length>s.idx?2:1),N);act='Continue';stage=`${PH[s.phase]} \u00b7 ${s.phase==='practice'?'patient '+cur:'patient '+cur+' of '+N}`;sb='You are part-way through a shift. Pick up where you left off.';p=s.phase==='practice'?0:n/N;fn='resume()'}
+ else if(src.need){const k=(src.focus||[]).length;act='Start targeted practice';stage=`Targeted practice · ${k===1?'1 skill':k+' skills'}`;sb=`Practise the ${k===1?'skill':k+' skills'} you missed, then take a new final check.`;fn="start('practice')"}
+ else if(!best.intro){act='Start practice patient';stage='Guided · one patient';sb='Start with one guided patient to learn how it works, then take the final check.';fn="start('intro')"}
+ else if(passed){act='Take another final check';stage='Final check passed';sb=`Your best result so far is ${fb.ok} of ${fb.n} fully correct.`;p=fb.ok/fb.n;fn="start('final')"}
+ else{act='Start final check';stage='10 patients · pass with 9 of 10';sb='The final check gives no feedback until the end of the shift.';fn="start('final')"}
+ if(done&&!live)more=`<button class="cv-again" onclick="resume()">View my last results</button>`;
+ const MARK='<svg viewBox="0 0 24 24" fill="none" stroke="#0077b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h4l2.6-7 4 14 2.4-7H22"/></svg>';
+ app.innerHTML=`<section class="cover" aria-labelledby="ptitle">
+<header class="cv-bar">
+<span class="cv-brand"><img src="assets/hamad-ambulance-logo.png" width="418" height="101" alt="Hamad Ambulance Service"></span>
+<nav class="cv-nav" aria-label="About this activity"><button class="cv-link" onclick="onboard(0,1)">How it works</button><button class="cv-link" onclick="openRef()">Quick reference</button></nav>
+<span class="cv-tools" role="group" aria-label="Display options"><button class="cv-round" data-pref="big" aria-pressed="false" aria-label="Larger text" title="Larger text" onclick="togglePref('big')"><span aria-hidden="true">A+</span></button><button class="cv-round" data-pref="solid" aria-pressed="false" aria-label="High contrast" title="High contrast" onclick="togglePref('solid')">${CONTRAST_ICO}</button><button class="cv-cta" onclick="${fn}">${live?'Continue':'Start'}</button></span>
+</header>
+<div class="cv-mid">
+<p class="cv-eyebrow">${gr}${nm?', '+esc(nm):''}</p>
+<h1 id="ptitle" tabindex="-1">Ready for your <em>shift?</em></h1>
+<p class="cv-sub">${sb}</p>
+<button class="cv-card" onclick="${fn}"><span class="cv-card-ic${p>0?' cv-pct':''}" aria-hidden="true">${p>0?`<b>${Math.round(p*100)}%</b>`:MARK}</span><span class="cv-card-tx"><b>${act}</b><small>${stage}</small></span></button>
+<div class="cv-links">${more}<button class="cv-again" onclick="progressPage()">View progress</button></div>
+</div>
+<div class="cv-photo"><img src="assets/img/crew.jpg" width="800" height="481" alt="A Hamad Ambulance crew loading a patient on a stretcher into an ambulance"></div>
 </section>`;applyPrefs();screen('Home')}
+/* Clears only the "walkthrough seen" flag, so the intro screen can be checked again. */
+function introScreen(){try{localStorage.removeItem(SEEN)}catch(e){}splashHome(1)}
 const nMasteredOf=src=>SKILLS.filter(([k])=>src&&src.mast&&src.mast[k]&&src.mast[k].m).length;
 const LOCK_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
@@ -1985,7 +2001,7 @@ function progressPage(){setImm(true);const {s,live,done}=progressOf(),src=s||sta
 ${progHTML(src)}
 <h2 class="dash-h">By skill <span>last final check</span></h2>${src.lastSk&&Object.keys(src.lastSk).length?`<div class="cats pp-cats">${Object.entries(src.lastSk).map(([k,[a,b]])=>`<div class="cat"><span>${k}</span><b>${a}/${b}</b><div class="bar"><i class="${a/b<.75?'low':''}" style="width:${Math.max(6,a/b*100)}%"></i></div></div>`).join('')}</div>`:'<p class="pg-empty">Complete a final check to see how you did in each skill.</p>'}
 <h2 class="dash-h">Stages</h2><ul class="pp-stages">${rows}</ul>
-<div class="dash-links">${live||done?`<button class="lnk" onclick="pickStage('intro',1)">Start again from the first patient</button>`:''}<button class="lnk" onclick="home()">Back to home</button></div></section>`;window.scrollTo(0,0);screen('Progress')}
+<div class="dash-links">${live||done?`<button class="lnk" onclick="pickStage('intro',1)">Start again from the first patient</button>`:''}<button class="lnk" onclick="introScreen()">Show the intro screen</button><button class="lnk" onclick="home()">Back to home</button></div></section>`;window.scrollTo(0,0);screen('Progress')}
 function pickStage(ph,fresh){const {s,live}=progressOf();if(live&&s.phase===ph&&!fresh)return resume();
  if(ph==='final'&&!finalUnlocked())return askConfirm('Practice first','Your next final check unlocks after targeted practice on the skills you missed.','Start practice',()=>start('practice'));
  if(!live)return start(ph);const T={intro:'Practice patient',practice:'Targeted practice',final:'Final check'};
