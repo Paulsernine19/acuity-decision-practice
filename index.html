@@ -1148,7 +1148,7 @@ details.fb-more summary{padding:12px 0;margin:0}
 @media(max-width:400px){.ab-count{display:none}.ab-mid span{display:none}.ab-row{gap:6px}.appbar .ab-tools{gap:4px}.ab-mid b{font-size:.88rem}}
 @media(max-width:380px){.dash-logo{width:96px}}
 @media(max-width:350px){.dash-score{display:none}}
-@media(max-height:500px) and (orientation:landscape){
+@media(max-height:620px) and (orientation:landscape){
  .dsp-wrap{align-items:center;padding:8px}
  .dsp{max-width:720px;margin-top:0;padding:12px 14px;display:grid;grid-template-columns:1.1fr 1fr;grid-template-areas:"top top" "h2 h2" "map rows" "map btn";column-gap:14px;row-gap:6px}
  .dsp-top{grid-area:top}.dsp h2{grid-area:h2;margin:0;font-size:1.25rem}.dsp-map{grid-area:map;align-self:start}
@@ -1826,7 +1826,7 @@ const tile=(i,cl,v,t,x)=>`<div class="vital">${ICO(i,cl)}<b class="${x||''}">${v
    SCORM 1.2 + persistence
    --------------------------------------------------------------------- */
 const KEY='patientSideV32';
-const SCORM={api:null,init(){try{let w=window;for(let i=0;i<10;i++){if(w.API){this.api=w.API;break}if(w.parent===w)break;w=w.parent}if(!this.api&&window.opener)this.api=window.opener.API;if(this.api){this.api.LMSInitialize('');if(['','not attempted'].includes(this.api.LMSGetValue('cmi.core.lesson_status')))this.set('cmi.core.lesson_status','incomplete')}}catch(e){}},
+const SCORM={api:null,init(){try{if(window.ADP_NO_LMS||/[?&]lms=0/.test(location.search))return;let w=window;for(let i=0;i<10;i++){if(w.API){this.api=w.API;break}if(w.parent===w)break;w=w.parent}if(!this.api&&window.opener)this.api=window.opener.API;if(this.api){this.api.LMSInitialize('');if(['','not attempted'].includes(this.api.LMSGetValue('cmi.core.lesson_status')))this.set('cmi.core.lesson_status','incomplete')}}catch(e){}},
  set(k,v){try{this.api&&this.api.LMSSetValue(k,String(v))}catch(e){}},
  save(){const lean={...state,current:undefined};try{localStorage.setItem(KEY,JSON.stringify(lean))}catch(e){}const DC={transport:'t',tr:'r',ex:'e'},enc=r=>[r.id,r.lvl,r.ans,DC[r.disp],DC[r.dAns],+r.rOk,+r.ok,+r.under,+r.unsafe,+r.imm,r.conf||'-'].join('|');this.set('cmi.suspend_data',JSON.stringify({...lean,results:lean.results.map(enc)}));try{this.api&&this.api.LMSCommit('')}catch(e){}},
  load(){try{let s=this.api&&this.api.LMSGetValue('cmi.suspend_data');s=JSON.parse(s||localStorage.getItem(KEY)||'null');const UC={t:'transport',r:'tr',e:'ex'};if(s&&Array.isArray(s.results))s.results=s.results.map(r=>typeof r==='string'?(a=>({id:a[0],lvl:+a[1],ans:+a[2],disp:UC[a[3]],dAns:UC[a[4]],rOk:a[5]==='1',ok:a[6]==='1',under:a[7]==='1',unsafe:a[8]==='1',imm:a[9]==='1',conf:a[10]==='-'?null:a[10]}))(r.split('|')):r);if(!s||s.v!==2||!Array.isArray(s.queue)||s.queue.some(id=>!byId[id])||s.results.some(r=>!byId[r.id]))return null;s.weak=s.weak||{};if(s.phase==='check'){s.phase='intro';s.queue=[];s.results=[];s.idx=0;s.done=false}delete s.chk;delete s.short;return s}catch(e){return null}},
