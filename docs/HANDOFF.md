@@ -16,6 +16,7 @@ The user excluded the helicopter comment. They also asked to stop packaging for 
 
 ## Current changes and rationale
 
+- The opening slide and the home screen follow two layouts the user supplied on 8 December. The cover has a header row with the logo, a hairline divider and "Training Department"; a bordered version chip; a one-sentence subheading; a three-item feature row with line icons; and an amber "Simulated patients &middot; not for clinical use" chip. The home card has a green status pill above the title, a slim progress bar in place of the ring, and icons on the two links. **The green is `#15803d` rather than the brighter green in the references**, because white on that green is about 2.3:1 and fails WCAG AA even for large text, while `#15803d` is about 5.0:1. Below 520px the "Training Department" label is hidden so it cannot collide with the display controls.
 - Learners still meet the poster and the video before this activity, but the opening and walkthrough no longer say so: the user asked for the sequence to be dropped from the learner-facing copy because the order is clear from the surrounding course. The intro eyebrow names the standard and version instead, and the slide carries a footer with the draft/simulated/not-for-clinical-use warning. Practice and retries are intentional.
 - Patient-facing headings use “Read the patient information” and “History and assessment findings.” Hints also refer to patient information and treatment.
 - `g-head` now describes the cupboard-door impact, a small intact-skin forehead swelling, tenderness, negative symptoms, GCS/neuro assessment, and anticoagulant status. It has an explicit treatment/management section for a cold pack, reassessment, and a scenario-specific decision not to insert an IV. These additions are draft fictional details requiring instructor approval, not general treatment advice.
@@ -37,6 +38,7 @@ Search these anchors in `index.html` rather than relying on line numbers:
 | --- | --- |
 | `Instructor review: readable case copy` | Latest desktop layout/readability rules |
 | `LIFEPAK 15-style training screen` | Bezel, screen and channel layout |
+| `Cover and home, rebuilt to the user's reference layouts` | Final CSS layer for the opening slide and home card |
 | `function resetAll`, `resetDisarm` | Reset in Display &amp; help, with its arm-then-confirm step |
 | `const RANGE`, `function phys` | Existing draft V3.1 physiology bands |
 | `D('g-head'` | Reviewed head-injury case |

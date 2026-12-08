@@ -1,5 +1,21 @@
 # Activity change log
 
+## 8 December 2026 - Cover and home rebuilt to the user's layouts
+
+The user supplied two reference screens and asked for the opening slide and the home screen to match them.
+
+**Cover.** The logo now sits in a header row with a hairline divider and "Training Department" beside it. The version eyebrow became a bordered chip over a darker plate so it holds up against the brighter parts of the photograph. The subheading was cut to one sentence. Below the buttons there is a new three-item row - guided practice, 10-patient final check, feedback on every answer - each with a line icon, and below that an amber chip reading "Simulated patients &middot; not for clinical use". The two display controls at top right are now one joined pill rather than two separate circles. The footer carries the organisation name alone.
+
+**Home.** The card's eyebrow was lifted out of the text block and is now a green pill above the title. The progress ring was replaced with a slim bar, which reads at a glance and survives the narrow column better. The primary button sits on the right of the card on desktop and spans the full width on phones. "View progress" and "How it works" gained icons.
+
+**The green is `#15803d`, not the brighter green of the references.** White on the reference's green is about 2.3:1, which fails WCAG AA even for large text; `#15803d` is about 5.0:1 and passes at every size. Everything else follows the references.
+
+Two defects found and fixed during the work: an earlier rule left `.dash-lite .dash-hero` with a two-column grid template, so the new eyebrow overlapped the title until the template was reset; and on phones the "Training Department" label collided with the display pill group, so below 520px the label is hidden - the logo names the service and the footer repeats it in full.
+
+The suite's `.dash-hero>button` selector no longer matched, because the button moved inside `.dh-main`; four occurrences now use `.dash-hero button.primary`.
+
+Verified: 150 of 150 local Chrome checks pass, no uncaught page errors, matching source checksum. Report: `verification-cover-home-redesign-2026-12-08.json`. No clinical behaviour, scoring or case content changed. No ZIP created.
+
 ## 8 December 2026 - Reset opened up to everyone
 
 The user asked for the reset to be available to all, for now. The `?reset=1` gate is gone and `DEVRESET` with it: "Reset and start over" is in Display &amp; help on every screen for every learner.

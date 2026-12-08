@@ -183,15 +183,15 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     await js(`(()=>{const prior=state;state={...state,queue:[],results:[],done:false};localStorage.removeItem(SEEN);splashHome();state=prior;window.scrollTo(0,0)})()`);await shot('desktop-opening');
     await js(`dashboard();window.scrollTo(0,0)`);
     check('Dashboard photograph fills the screen',await js(`(()=>{const s=document.querySelector('.dash-lite').getBoundingClientRect(),p=document.querySelector('.dash-art').getBoundingClientRect();return s.width===innerWidth&&s.height>=innerHeight&&Math.abs(p.width-s.width)<2&&Math.abs(p.height-s.height)<2})()`));
-    check('Dashboard primary action matches the intro',await js(`getComputedStyle(document.querySelector('.dash-hero>button')).borderRadius==='999px'`));
+    check('Dashboard primary action matches the intro',await js(`getComputedStyle(document.querySelector('.dash-hero button.primary')).borderRadius==='999px'`));
     check('Dashboard progress title stays readable',await js(`getComputedStyle(document.querySelector('.dh-txt b')).color==='rgb(255, 255, 255)'`));
     check('Dashboard display control matches rounded tools',await js(`getComputedStyle(document.querySelector('.aa-btn')).borderRadius==='999px'`));
     await shot('desktop-dashboard');
     await send('Emulation.setDeviceMetricsOverride',{width:402,height:404,deviceScaleFactor:1,mobile:false});
     await shot('phone-dashboard');
     check('Phone dashboard has no horizontal overflow',await js(`document.documentElement.scrollWidth<=innerWidth`));
-    await js(`document.querySelector('.dash-hero>button').scrollIntoView({block:'center'})`);
-    check('Phone dashboard primary action is reachable',await js(`(()=>{const r=document.querySelector('.dash-hero>button').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()`));
+    await js(`document.querySelector('.dash-hero button.primary').scrollIntoView({block:'center'})`);
+    check('Phone dashboard primary action is reachable',await js(`(()=>{const r=document.querySelector('.dash-hero button.primary').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()`));
     await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
     await js(`state.phase='intro';state.queue=['g-head'];state.idx=0;state.results=[];state.done=false;state.setsOk=false;render()`);await delay(200);
     check('Desktop decisions span the two content columns',await js(`getComputedStyle(document.querySelector('.encounter')).gridTemplateAreas.includes('"dec dec"')`));
@@ -215,7 +215,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('Final check is locked until practice is done',await js(`!finalUnlocked()`));
     check('Home offers practice as the step after the guided patient',await js(`document.querySelector('.dh-txt b').textContent.trim()==='Practice'`));
     check('Home shows how many skills are ready',await js(`/0 of 7 skills ready/.test(document.querySelector('.dash-hero').textContent)`));
-    check('Home primary action starts practice',await js(`document.querySelector('.dash-hero>button').getAttribute('onclick').includes("start('practice')")`));
+    check('Home primary action starts practice',await js(`document.querySelector('.dash-hero button.primary').getAttribute('onclick').includes("start('practice')")`));
     await shot('desktop-home-practice');
     await js(`prefs.still=true;start('practice')`);await delay(250);
     check('Practice run is open-ended, not a fixed block',await js(`state.phase==='practice'&&!isTargeted()&&state.queue.length===1`));
