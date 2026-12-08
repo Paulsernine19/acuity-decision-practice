@@ -1,5 +1,17 @@
 # Activity change log
 
+## 8 December 2026 - Monitor screen only, with MAP
+
+The user kept the rebuilt screen but asked for the hardware to go - "the extra button will only serve as a distraction" - and for the mean arterial pressure to be shown, with the screen matching the LIFEPAK 15 layout. Agreed on all three: nothing in the therapy column did anything, so it was competing with the readings for attention.
+
+- Removed the right-hand therapy column, the lower soft-key panel, the printer drawer, the paper slot and the speed dial, with their CSS. What remains is the bezel, the screen and the two labels above and below it. The controls are still only the observation-set tabs and the animation pause.
+- NIBP moved out of the three-across bottom strip and into the numeric column, directly under HR, SpO2 and RR, as on an LP15. TEMP and RBS sit beside it in the trace column. The numeric column rule now runs the full height of the screen.
+- Added the mean arterial pressure, shown in brackets under the fraction: `130/85` then `(100)`. `trainingMAP(sys,dia)` is `dia + (sys - dia) / 3`, rounded.
+- **MAP is display only and derived from the synthetic diastolic, so it inherits `trainingDBP()`’s status: a simulated reading for training, not a clinical estimate, and it needs the same educator sign-off.** It is not in `v` or `v1` and has no effect on scoring: systolic remains the only BP input to acuity. The note under the monitor and the screen-reader text both name it.
+- Widened the waveform viewBox from 300 to 430 units. With the hardware gone the trace column is wider, and at the old width three stretched complexes filled it.
+
+Verified: 140 of 140 local Chrome checks pass, no uncaught page errors, matching source checksum. Report: `verification-monitor-screen-2026-12-08.json`. Measured at 1440, 1280, 1024, 820, 390, 360 and 320px: no overflow in any channel, no horizontal scroll, and the MAP arithmetic spot-checked against the displayed values. Clinical content, thresholds, the six scoring vitals, the pass rule and exemption handling are unchanged. No ZIP created.
+
 ## 8 December 2026 - LIFEPAK 15 monitor and intro slide revision
 
 The user supplied five reference photographs of a LIFEPAK 15 / iSimulate training unit and asked for the monitor to be replicated as closely as possible. They also asked for the "POSTER - VIDEO - PRACTICE" sequence to be removed from the intro, because the order is clear from the surrounding course, and for the remaining visual recommendations from the 8 December critique to be applied.

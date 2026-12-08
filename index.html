@@ -1650,14 +1650,13 @@ html.embedded,html.embedded body{width:100%;min-height:100%;min-height:100dvh}
  .embedded .splash{grid-template-rows:1fr}
  .embedded .splash .sp-body{padding-top:56px}
 }
-/* LIFEPAK 15-style training monitor, drawn entirely in CSS. Every hardware
-   marking below is decorative and inert: the only controls in the device are
-   the observation-set tabs and the animation pause button. */
-.lp-device{container-type:inline-size;display:grid;gap:7px;padding:9px 9px 10px;border:1px solid #7b766c;border-radius:13px;background:linear-gradient(176deg,#d2cdc2,#b6b1a6 20%,#a39d91 55%,#8c877f);box-shadow:inset 0 1px 0 #f3efe7,inset 0 -2px 3px #5d584f8c,0 18px 34px -20px #000a}
+/* LIFEPAK 15-style training screen, drawn in CSS. The bezel is decorative; the
+   only controls are the observation-set tabs and the animation pause button.
+   The hardware keys of a real LP15 are deliberately not drawn: none of them
+   would do anything here, so they would only compete with the readings. */
+.lp-device{--numcol:minmax(96px,25%);container-type:inline-size;display:grid;gap:7px;padding:9px 9px 10px;border:1px solid #7b766c;border-radius:13px;background:linear-gradient(176deg,#d2cdc2,#b6b1a6 20%,#a39d91 55%,#8c877f);box-shadow:inset 0 1px 0 #f3efe7,inset 0 -2px 3px #5d584f8c,0 18px 34px -20px #000a}
 .lp-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:1px 3px 0;font:700 .6rem/1.2 Arial,Helvetica,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#4b463d;text-shadow:0 1px 0 #ded9d0}
 .lp-head span{font-weight:400;letter-spacing:.09em;color:#6b655b;text-transform:none}
-.lp-body{display:grid;grid-template-columns:minmax(0,1fr) 134px;gap:8px;align-items:stretch}
-.lp-left{min-width:0;display:flex;flex-direction:column;gap:7px}
 .lp-display{position:relative;min-width:0;padding:10px;border-radius:6px;background:linear-gradient(#4d4a43,#2d2b27 42%,#423f39);box-shadow:inset 0 1px 0 #817c71,0 2px 4px #0007}
 .lp-screw{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#f0dda6,#9c8341 62%,#5c4a1f);box-shadow:inset 0 0 0 1px #46391a,0 1px 1px #0009}
 .lp-screw:after{content:'';position:absolute;left:1px;right:1px;top:4px;height:1px;background:#6b5a2a99}
@@ -1674,7 +1673,7 @@ html.embedded,html.embedded body{width:100%;min-height:100%;min-height:100dvh}
 .lp-batt b:after{content:'';position:absolute;top:2px;right:-3px;width:2px;height:4px;background:#c3ccd6}
 .lp-device .monitor{border-radius:0;padding:4px;gap:3px;background:#000;box-shadow:none}
 .lp-device .mon-p{gap:0;background:#000}
-.lp-device .mon-row{grid-template-columns:minmax(86px,25%) minmax(0,1fr);gap:0;min-height:80px}
+.lp-device .mon-row{grid-template-columns:var(--numcol) minmax(0,1fr);gap:0;min-height:80px}
 .lp-device .mon-row+.mon-row{border-top:1px solid #243240}
 .lp-device .mv,.lp-device .mon-w{border-radius:0;background:#000;box-shadow:none}
 .lp-device .mv{padding:3px 8px 5px;border-right:1px solid #2f4250}
@@ -1684,10 +1683,11 @@ html.embedded,html.embedded body{width:100%;min-height:100%;min-height:100dvh}
 .lp-device .mon-w svg{left:0;right:0;width:100%;top:13px;bottom:6px;height:calc(100% - 19px)}
 .lp-device .mon-w svg path{filter:none;opacity:.95}
 .lp-device .mon-wl{left:auto;right:6px;top:3px;font-size:.58rem;letter-spacing:.08em}
-.lp-device .mon-foot{gap:1px;border-top:1px solid #243240}
+.lp-device .mon-foot{display:grid;grid-template-columns:var(--numcol) minmax(0,1fr);gap:0;border-top:1px solid #243240}
+.lp-device .mon-sub{display:grid;grid-template-columns:1fr 1fr;gap:0;min-width:0}
 .lp-device .mon-foot .mv{border-right:1px solid #2f4250}
-.lp-device .mon-foot .mv:last-child{border-right:0}
-.lp-device .mon-foot .mon-v{font-size:1.85rem}
+.lp-device .mon-sub .mv:last-child{border-right:0}
+.lp-device .mon-foot .mon-v{font-size:2.15rem}
 .lp-device .mon-top{gap:4px;margin-bottom:4px}
 .lp-device .mon-tabs{gap:4px;padding:0}
 .lp-device .mon-tab{min-height:44px;border-radius:2px;padding:5px 8px;background:linear-gradient(#20303d,#16222c);box-shadow:inset 0 0 0 1px #3e5160}
@@ -1696,33 +1696,13 @@ html.embedded,html.embedded body{width:100%;min-height:100%;min-height:100dvh}
 .lp-device .mon-tab span{font-size:.64rem}
 .lp-device .mon-pause{width:42px;min-height:44px;border-radius:2px;background:linear-gradient(#20303d,#16222c);box-shadow:inset 0 0 0 1px #3e5160}
 .lp-device .mon-pause[aria-pressed="true"]{background:#7cc0e8;color:#06121b;box-shadow:inset 0 0 0 1px #bfe4f8}
-.lp-device .mon-bp{display:flex;justify-content:flex-end;align-items:baseline;flex-wrap:wrap;gap:1px}
+.lp-device .mon-bp{display:flex;justify-content:flex-end;align-items:baseline;flex-wrap:wrap;gap:0 1px}
 .lp-device .mon-bp small{font-size:.72em;color:inherit;font-weight:inherit}
+.lp-device .mon-map{flex:0 0 100%;text-align:right;font-size:.46em;font-weight:700;letter-spacing:0;color:#c9d3da;margin-top:1px}
 .lp-device .mv.band-1,.lp-device .mv.band-2{box-shadow:inset 0 0 0 2px var(--bc)}
 .lp-device .mv.decider{box-shadow:inset 0 0 0 3px var(--bc)}
-.lp-slot{height:9px;border-radius:2px;background:linear-gradient(#605a51,#2f2d28 55%,#716b60);box-shadow:inset 0 2px 3px #000a,0 1px 0 #dcd7cd}
-.lp-lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:stretch}
-.lp-soft{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px;border-radius:5px;background:linear-gradient(#6f685e,#504a42);box-shadow:inset 0 1px 0 #948c7f,0 1px 2px #0007}
-.lp-drawer{position:relative;min-height:44px;border-radius:4px;background:linear-gradient(#dad5cb,#b9b3a8 70%,#9d978c);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px #6f6a6180,0 1px 2px #0007}
-.lp-drawer:before{content:'';position:absolute;left:12%;right:12%;top:8px;height:3px;border-radius:3px;background:#8e887e;box-shadow:inset 0 1px 1px #0007}
-.lp-drawer:after{content:'';position:absolute;left:30%;right:30%;bottom:7px;height:5px;border-radius:3px;background:#8e887e;box-shadow:inset 0 1px 1px #0007}
-.lp-col{display:flex;flex-direction:column;gap:6px;padding:7px 6px 9px;border-radius:6px;background:linear-gradient(#776f63,#564f46 58%,#6b6459);box-shadow:inset 0 1px 0 #9d9486,0 1px 2px #0007;user-select:none}
-.lp-grp{display:grid;gap:5px}
-.lp-grp.two{grid-template-columns:1fr 1fr}
-.lp-key{display:flex;align-items:center;justify-content:center;gap:3px;min-height:21px;padding:2px 3px;border-radius:3px;background:linear-gradient(#484540,#232120);box-shadow:inset 0 1px 0 #716d65,0 1px 1px #0008;color:#efece6;font:700 8px/1.1 Arial,Helvetica,sans-serif;letter-spacing:.01em;text-align:center;white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none}
-.lp-key em{flex:none;width:4px;height:4px;border-radius:50%;background:#2b2926;box-shadow:inset 0 0 0 1px #0007}
-.lp-key.lit em{background:#5fe05f;box-shadow:0 0 4px #5fe05f}
-.lp-key b{font-size:11px;letter-spacing:0;color:#fff}
-.lp-key.on{background:linear-gradient(#1f7a46,#11562f);box-shadow:inset 0 1px 0 #4fbd7e,0 1px 1px #0008}
-.lp-key.amber{background:linear-gradient(#f1b327,#c9890a);color:#2b1f03;box-shadow:inset 0 1px 0 #ffdc8a,0 1px 1px #0008}
-.lp-key.amber b{color:#2b1f03}
-.lp-shock{align-self:center;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#ff9361,#e04a1f 56%,#9b2e10);box-shadow:inset 0 1px 0 #ffb48e,0 0 0 3px #3b352d,0 2px 3px #0009;color:#fff;font:400 20px/1 Arial,Helvetica,sans-serif}
-.lp-pacer{display:grid;gap:5px;padding:5px;border-radius:4px;background:#3f4a3c;box-shadow:inset 0 0 0 1px #5e6c58}
-.lp-dial{position:relative;width:56px;height:56px;margin:5px auto 0;border-radius:50%;background:radial-gradient(circle at 50% 42%,#4d4a46 0 23%,#1a1918 25% 39%,#3b3834 41% 61%,#101010 63% 71%,#5b574f 73%);box-shadow:0 0 0 3px #867e71,inset 0 1px 2px #0009,0 2px 4px #0008}
-.lp-dial:after{content:'';position:absolute;left:50%;top:6px;width:3px;height:9px;margin-left:-1.5px;border-radius:2px;background:#d2ccc0}
-.lp-cap{display:block;text-align:center;font:700 7.5px/1.3 Arial,Helvetica,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e4dfd5}
 .lp-foot{display:flex;justify-content:space-between;gap:10px;padding:0 3px;font:400 .58rem/1.2 Arial,Helvetica,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#4e493f}
-@container(max-width:560px){.lp-body{grid-template-columns:minmax(0,1fr)}.lp-col,.lp-lower{display:none}.lp-device .mon-row{grid-template-columns:84px minmax(0,1fr);min-height:72px}.lp-device .mon-v{font-size:2.15rem}.lp-device .mon-foot .mon-v{font-size:1.6rem}.lp-head,.lp-foot{font-size:.54rem;letter-spacing:.08em}.lp-head span{display:none}}
+@container(max-width:560px){.lp-device{--numcol:96px}.lp-device .mon-row{min-height:72px}.lp-device .mon-v{font-size:2.15rem}.lp-device .mon-foot .mon-v{font-size:1.7rem}.lp-head,.lp-foot{font-size:.54rem;letter-spacing:.08em}.lp-head span{display:none}}
 @container(max-width:400px){.lp-status i,.lp-j{display:none}}
 @media(max-width:600px){.lp-device{padding:6px 6px 7px;gap:5px;border-radius:10px}.lp-display{padding:6px;border-radius:4px}.lp-screw{display:none}.lp-foot span+span{display:none}}
 /* Instructor review: readable case copy and a full-width decision workspace. */
@@ -2284,7 +2264,7 @@ const VSHORT={rr:'Resp rate',spo2:'SpO₂',hr:'Heart rate',sbp:'Sys BP',temp:'Te
 function vitalCard(k,v){return `<div class="vital vt" data-k="${k}" style="--accent:${vitalStyle[k][0]};--tint:${vitalStyle[k][1]}"><span class="sr">${SAY[k][0]}: ${v} ${SAY[k][1]}.</span><div class="vt-top" aria-hidden="true"><span>${VSHORT[k]}</span>${vitalIcon(k)}</div><div class="vt-v" aria-hidden="true"><b>${v}</b><small>${labels[k][1]}</small></div></div>`}
 /* Patient-monitor style vitals: numeric boxes + static traces paced to the readings */
 const MON={hr:['HR','/min','#5fe05f','II'],spo2:['SpO₂','%','#4fb3ff','Pleth'],rr:['RR','/min','#ffb347','RESP'],sbp:['NIBP SYS','mmHg','#f1f1f1'],temp:['TEMP','°C','#f1f1f1'],rbs:['RBS','mmol/L','#e08cff']};
-function wave(k,v){const W=300,H=60,c=MON[k][2];let d='',x=10;
+function wave(k,v){const W=430,H=60,c=MON[k][2];let d='',x=10;
  if(k==='hr'){const w=6000/Math.max(v,20),f=Math.min(1,w/66);while(x<W){const p=(a,y)=>`${(x+a*f).toFixed(1)} ${y}`;d+=`${d?'L':'M'}${p(0,40)} L${p(8,40)} Q${p(13,33)} ${p(18,40)} L${p(24,40)} L${p(26,44)} L${p(29,6)} L${p(32,54)} L${p(35,40)} L${p(44,40)} Q${p(52,28)} ${p(60,40)} `;x+=w}d+=`L${W} 40`}
  else if(k==='spo2'){const w=6000/Math.max(v===undefined?72:v,20);while(x<W){const p=(a,y)=>`${(x+a*w).toFixed(1)} ${y}`;d+=`${d?'L':'M'}${p(0,48)} Q${p(.12,14)} ${p(.26,13)} Q${p(.42,26)} ${p(.52,30)} Q${p(.58,25)} ${p(.64,29)} Q${p(.8,44)} ${p(1,48)} `;x+=w}}
  else{const w=1200/Math.max(v,4);while(x<W){const p=(a,y)=>`${(x+a*w).toFixed(1)} ${y}`;d+=`${d?'L':'M'}${p(0,43)} C${p(.12,43)} ${p(.15,12)} ${p(.32,12)} C${p(.52,12)} ${p(.58,43)} ${p(.78,43)} L${p(1,43)} `;x+=w}}
@@ -2294,16 +2274,18 @@ const fmtV=(k,x)=>(k==='temp'||k==='rbs')?Number(x).toFixed(1):x;
    Educators can supply approved diastolic values as c.bp={1:arrival,2:post}. */
 function trainingDBP(sys,explicit){if(Number.isFinite(explicit)&&explicit>0&&explicit<sys)return explicit;return Math.min(sys-10,Math.max(35,Math.min(110,Math.round(sys*.65))))}
 function bpText(v,explicit){return `${v.sbp}/${trainingDBP(v.sbp,explicit)}`}
+/* Display-only MAP for the monitor, from the systolic and the synthetic diastolic.
+   It inherits trainingDBP()'s status: a simulated reading, not a clinical estimate. */
+const trainingMAP=(sys,dia)=>Math.round(dia+(sys-dia)/3);
 function managementHTML(c){return c.management&&c.management.length?`<section class="record management"><div class="epcr-h"><h2>Treatment and management</h2></div><ul>${c.management.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>`:''}
-function mBox(k,v,set,dbp){const M=MON[k],isBP=k==='sbp',spoken=isBP?`Blood pressure: ${v} systolic, ${trainingDBP(v,dbp)} diastolic`:SAY[k][0]+': '+fmtV(k,v);v=fmtV(k,v);return `<div class="mv" data-k="${k}" data-set="${set}" style="--mc:${M[2]}"><span class="sr">${spoken} ${SAY[k][1]} ${set===1?'on arrival':'after treatment'}.</span><div class="mon-l" aria-hidden="true"><span>${isBP?'NIBP':M[0]}${k==='hr'?`<i class="mon-beat" style="animation-duration:${(60/Math.max(v,20)).toFixed(2)}s">♥</i>`:''}</span><small>${M[1]}</small></div><b class="mon-v${isBP?' mon-bp':''}" aria-hidden="true">${v}${isBP?`<small>/${trainingDBP(v,dbp)}</small>`:''}</b></div>`}
+function mBox(k,v,set,dbp){const M=MON[k],isBP=k==='sbp',dia=isBP?trainingDBP(v,dbp):0,map=isBP?trainingMAP(v,dia):0,spoken=isBP?`Blood pressure: ${v} systolic, ${dia} diastolic, mean arterial pressure ${map}`:SAY[k][0]+': '+fmtV(k,v);v=fmtV(k,v);return `<div class="mv" data-k="${k}" data-set="${set}" style="--mc:${M[2]}"><span class="sr">${spoken} ${SAY[k][1]} ${set===1?'on arrival':'after treatment'}.</span><div class="mon-l" aria-hidden="true"><span>${isBP?'NIBP':M[0]}${k==='hr'?`<i class="mon-beat" style="animation-duration:${(60/Math.max(v,20)).toFixed(2)}s">♥</i>`:''}</span><small>${M[1]}</small></div><b class="mon-v${isBP?' mon-bp':''}" aria-hidden="true">${v}${isBP?`<small>/${dia}</small><span class="mon-map">(${map})</span>`:''}</b></div>`}
 function monitor(v,v1,t1,t2,bp={}){v1=v1||v;
  const panel=(set,vals,t)=>{const row=k=>`<div class="mon-row">${mBox(k,vals[k],set)}<div class="mon-w"><span class="mon-wl" style="color:${MON[k][2]}" aria-hidden="true">${MON[k][3]}</span>${k==='spo2'?wave('spo2',vals.hr):wave(k,vals[k])}</div></div>`;
-  return `<div class="mon-p" role="tabpanel" id="monp${set}" aria-labelledby="mont${set}" tabindex="0"${set===2?' hidden':''}>${row('hr')}${row('spo2')}${row('rr')}<div class="mon-foot">${mBox('sbp',vals.sbp,set,bp[set])}${mBox('temp',vals.temp,set)}${mBox('rbs',vals.rbs,set)}</div></div>`};
+  return `<div class="mon-p" role="tabpanel" id="monp${set}" aria-labelledby="mont${set}" tabindex="0"${set===2?' hidden':''}>${row('hr')}${row('spo2')}${row('rr')}<div class="mon-foot">${mBox('sbp',vals.sbp,set,bp[set])}<div class="mon-sub">${mBox('temp',vals.temp,set)}${mBox('rbs',vals.rbs,set)}</div></div></div>`};
  const tab=(set,label,t)=>`<button type="button" role="tab" class="mon-tab" id="mont${set}" aria-controls="monp${set}" aria-selected="${set===1}" tabindex="${set===1?0:-1}" onclick="monTab(${set},1)" onkeydown="monKey(event)"><b>SET ${set}</b><span>${label}${t?' · '+t:''}</span></button>`;
- const SHOCK='\u03DF';
  return `<div class="lp-device"><div class="lp-head">Training monitor<span>HMCAS Training Department</span></div>
-<div class="lp-body"><div class="lp-left"><div class="lp-display"><span class="lp-screw tl" aria-hidden="true"></span><span class="lp-screw tr" aria-hidden="true"></span><span class="lp-screw bl" aria-hidden="true"></span><span class="lp-screw br" aria-hidden="true"></span><div class="lp-screen"><div class="lp-status" aria-hidden="true"><b>SIM</b><i>Illustrative traces &middot; not a recorded ECG</i><span class="lp-clock" id="lp-clock" data-t1="${t1||''}" data-t2="${t2||''}">${t1||''}</span><span class="lp-j">THERAPY OFF</span><span class="lp-batt"><b></b><b></b></span></div><div class="monitor" role="group" aria-labelledby="obs"><div class="mon-top"><div class="mon-tabs" role="tablist" aria-label="Sets of vital signs">${tab(1,'On arrival',t1)}${tab(2,'Post-treatment',t2)}</div><button type="button" class="mon-pause" data-pref="still" aria-pressed="false" aria-label="Pause animations" title="Pause animations" onclick="togglePref('still')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button></div>${panel(2,v,t2)}${panel(1,v1,t1)}</div></div></div><div class="lp-slot" aria-hidden="true"></div><div class="lp-lower" aria-hidden="true"><div class="lp-soft"><span class="lp-key">12 LEAD</span><span class="lp-key">TRANSMIT</span><span class="lp-key">CODE<br>SUMMARY</span><span class="lp-key">PRINT</span></div><div class="lp-drawer"></div></div></div><div class="lp-col" aria-hidden="true"><span class="lp-key on"><b>1</b>ON</span><div class="lp-grp two"><span class="lp-key lit"><em></em>CPR</span><span class="lp-key"><b>2</b>ENERGY<br>SELECT</span></div><div class="lp-grp two"><span class="lp-key"><em></em>ANALYZE</span><span class="lp-key amber"><b>3</b>CHARGE</span></div><div class="lp-shock">${SHOCK}</div><div class="lp-grp two"><span class="lp-key">LEAD</span><span class="lp-key">SIZE</span></div><div class="lp-pacer"><span class="lp-cap">Pacer</span><div class="lp-grp two"><span class="lp-key">RATE</span><span class="lp-key">CURRENT</span></div><span class="lp-key">PAUSE</span></div><div class="lp-grp two"><span class="lp-key lit"><em></em>NIBP</span><span class="lp-key">ALARMS</span></div><div class="lp-grp two"><span class="lp-key">OPTIONS</span><span class="lp-key">EVENT</span></div><div class="lp-grp two"><span class="lp-key">SYNC</span><span class="lp-key">HOME</span></div><div class="lp-dial"></div><span class="lp-cap">Speed dial</span></div></div>
-<div class="lp-foot"><span>Simulated observations</span><span>Hardware markings are decorative</span></div></div>`}
+<div class="lp-display"><span class="lp-screw tl" aria-hidden="true"></span><span class="lp-screw tr" aria-hidden="true"></span><span class="lp-screw bl" aria-hidden="true"></span><span class="lp-screw br" aria-hidden="true"></span><div class="lp-screen"><div class="lp-status" aria-hidden="true"><b>SIM</b><i>Illustrative traces &middot; not a recorded ECG</i><span class="lp-clock" id="lp-clock" data-t1="${t1||''}" data-t2="${t2||''}">${t1||''}</span><span class="lp-j">THERAPY OFF</span><span class="lp-batt"><b></b><b></b></span></div><div class="monitor" role="group" aria-labelledby="obs"><div class="mon-top"><div class="mon-tabs" role="tablist" aria-label="Sets of vital signs">${tab(1,'On arrival',t1)}${tab(2,'Post-treatment',t2)}</div><button type="button" class="mon-pause" data-pref="still" aria-pressed="false" aria-label="Pause animations" title="Pause animations" onclick="togglePref('still')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button></div>${panel(2,v,t2)}${panel(1,v1,t1)}</div></div></div>
+<div class="lp-foot"><span>Simulated observations</span><span>Training display only</span></div></div>`}
 function monTab(n,focus){svShow(n);caseView.set=n;const context=document.getElementById('context-vitals');if(context)context.textContent=n===1?'Vitals: on arrival':'Vitals: post-treatment';const lpc=document.getElementById('lp-clock');if(lpc&&lpc.dataset)lpc.textContent=(n===1?lpc.dataset.t1:lpc.dataset.t2)||'';[1,2].forEach(i=>{const t=document.getElementById('mont'+i),p=document.getElementById('monp'+i);if(!t||!p)return;const on=i===n;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;p.hidden=!on});if(focus){const t=document.getElementById('mont'+n);if(t&&t.focus)t.focus()}}
 function monKey(e){const k=e.key;if(!['ArrowLeft','ArrowRight','Home','End'].includes(k))return;e.preventDefault();const cur=document.getElementById('mont1').getAttribute('aria-selected')==='true'?1:2;monTab(k==='Home'?1:k==='End'?2:cur===1?2:1,1)}
 const tile=(i,cl,v,t,x)=>`<div class="vital">${ICO(i,cl)}<b class="${x||''}">${v}</b><span>${t}</span></div>`;
@@ -2693,7 +2675,7 @@ ${caseViewsHTML(m,n,N)}<section class="encounter" aria-labelledby="ptitle"><div 
  <div class="cc"><h2>${H_CC}Chief complaint</h2><p>${c.story}</p></div>
  <div class="record epcr" id="sec-epcr"><div class="epcr-h"><h2>${H_REC}History and assessment findings</h2></div><ul>${c.rec.map((r,i)=>{const mk=r[0]==='!'?r[1]:'';return `<li data-m="${mk}"><time>${rtime(c.id,i)}</time><span>${mk?r.slice(3):r}</span></li>`}).join('')}</ul></div>
  ${managementHTML(c)}<p class="matrix-note"><b>Use the whole assessment.</b> GREEN is a matrix category, not a declaration that the patient is clinically well or suitable for non-conveyance. Apply eligibility checks and clinical judgment.</p>
- </div><div class="enc-vitals" id="panel-vitals" data-case-panel="vitals"><h2 class="obs-h" id="obs">${H_OBS}Vital signs</h2>${monitor(m.v,m.v1,rtime(c.id,0),rtime(c.id,c.rec.length),c.bp)}<p class="bp-note">BP shown as systolic/diastolic. This matrix uses systolic BP for acuity.</p>
+ </div><div class="enc-vitals" id="panel-vitals" data-case-panel="vitals"><h2 class="obs-h" id="obs">${H_OBS}Vital signs</h2>${monitor(m.v,m.v1,rtime(c.id,0),rtime(c.id,c.rec.length),c.bp)}<p class="bp-note">BP shown as systolic/diastolic with the mean arterial pressure in brackets. This matrix uses systolic BP for acuity.</p>
  ${help?`<details><summary>Request a clinical prompt</summary><p>${hint(m)}</p></details>`:''}
 </div><div class="enc-decide" id="decide" data-case-panel="decision" role="region" aria-label="Your decision">
 <div class="sheet-dock${guide?'':' has-acu'}"><button class="sheet-bar" id="sheetbar" aria-expanded="false" aria-controls="sheetbody" onclick="sheet()" onpointerdown="sheetDown(event)"><span class="grab" aria-hidden="true"></span><span class="sr" id="sb-size"></span><span class="sb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="duo" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l2.7 2.7L16 9.8"/></svg></span><span class="sb-txt"><b>${guide?'Walk the pathway':'Make your call'}</b><span id="sbs">${guide?'Guided steps, then 3 quick questions':'3 quick questions'}</span></span><svg class="sb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>${guide?'':`<div class="sb-acu" role="group" aria-label="Assign acuity">${BTN.map(x=>`<button type="button" style="--c:${x.c};--fg:${x.fg}" onclick="quickAcu(${x.l})">${x.n}</button>`).join('')}</div>`}</div>

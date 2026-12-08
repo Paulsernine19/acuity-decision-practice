@@ -15,6 +15,7 @@ Read `docs/HANDOFF.md`, `docs/FEEDBACK-TRACKER.md`, and `docs/CHANGELOG.md` befo
 - This is a draft training activity, not a medical device. New clinical scenario details and synthetic diastolic BP need educator sign-off.
 - Preserve the draft V3.1 physiology thresholds, discriminator logic, score/pass rule, and exemption handling unless an approved change is provided.
 - Keep six scoring fields in `v` and `v1`: `rr`, `spo2`, `hr`, `sbp`, `temp`, `rbs`. Do not add diastolic BP to these objects: several functions iterate their keys to determine acuity.
+- `trainingMAP(sys,dia)` derives the monitor’s bracketed mean arterial pressure from the systolic and the synthetic diastolic. It is display-only, outside `v`/`v1`, and carries the same caveat and sign-off requirement as `trainingDBP()`.
 - `trainingDBP()` supplies synthetic display-only values. Educators may override them with `c.bp={1:arrivalDBP,2:postTreatmentDBP}`. These are simulated values, not a clinical formula for estimating patient DBP.
 - Images, waveforms, and decorative LP15-style controls must not imply recorded ECG/capnography or functional defibrillator controls. Actual functional controls are observation-set tabs and animation pause.
 - Do not overwrite other collaborators' edits or reset the working tree. This workspace may contain uncommitted changes.

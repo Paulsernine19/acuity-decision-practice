@@ -22,7 +22,8 @@ The user excluded the helicopter comment. They also asked to stop packaging for 
 - `managementHTML(c)` renders an optional `c.management` array on the active patient screen, past-case review, and compact record. Only `g-head` currently uses this new field. Other cases retain their existing combined record content; they have not all been clinically rewritten.
 - GREEN is explained as a matrix category, not proof that a patient is clinically well or suitable for non-conveyance. The reminder appears with patient information, in the quick reference as a separate practice note, and in relevant disposition feedback. Matrix thresholds were not changed.
 - On wide desktop screens (1200px viewport and above), the case and monitor sit side by side and the decision panel spans the full row beneath them. Guided steps and questions can sit side by side; review answers use three columns. Phones remain stacked. Case copy is larger.
-- The monitor is a CSS rendering of a LIFEPAK 15 built against five user-supplied reference photographs: warm grey casing, a bezel with brass screw heads, a black screen with a status strip, a paper slot, a lower soft-key panel with the printer drawer, a right-hand therapy column and a speed dial. All of that is inert and `aria-hidden`; the only controls are the observation-set tabs and the animation pause. The decorative column and lower panel hide below a 560px container. **The reference shows CO2 with a numeric EtCO2 value and a capnography trace, and that was deliberately not copied**: there is no EtCO2 field in `v`/`v1`, and inventing one across 115 cases is an educator decision, not a drawing decision. The third channel stays RESP, carrying the real respiratory rate. The reference energy readout "200J" was replaced with "THERAPY OFF" so nothing implies a working defibrillator.
+- The monitor is a CSS rendering of a LIFEPAK 15 **screen** built against five user-supplied reference photographs: warm grey bezel with brass screw heads, black screen, status strip, numeric channels down the left and traces to the right, with NIBP under the numeric column as on the real device. The user asked for the hardware keys to be removed because none of them do anything and they distract from the readings, so the therapy column, soft keys, printer drawer and speed dial were deleted along with their CSS. The only controls are the observation-set tabs and the animation pause. **The reference shows CO2 with a numeric EtCO2 value and a capnography trace, and that was deliberately not copied**: there is no EtCO2 field in `v`/`v1`, and inventing one across 115 cases is an educator decision, not a drawing decision. The third channel stays RESP, carrying the real respiratory rate. The reference energy readout "200J" was replaced with "THERAPY OFF" so nothing implies a working defibrillator.
+- The monitor also shows the mean arterial pressure in brackets under the fraction. `trainingMAP(sys,dia)` is `dia + (sys - dia) / 3`, rounded. It is computed from the synthetic diastolic, so it is a simulated display value with the same standing as `trainingDBP()` and the same need for educator sign-off. It is outside `v`/`v1` and has no effect on scoring.
 - Full BP is shown as systolic/diastolic on the monitor, compact strip, and past-patient table. `trainingDBP(sys, explicit)` returns an approved explicit value when provided, otherwise a deterministic synthetic display value. It is not an estimate to use clinically. `c.bp={1:arrivalDBP,2:postTreatmentDBP}` permits educator-approved overrides. Systolic remains the only BP input to acuity scoring.
 - The numeric count-up effect skips the composite BP value so it cannot erase the diastolic element.
 - Short phone onboarding screens allow natural scrolling and keep Continue from shrinking. Following the navigation revision, both embedded and standalone phone/tablet encounters use Patient / Vitals / Decision views in document flow instead of the original fixed bottom drawer.
@@ -35,7 +36,7 @@ Search these anchors in `index.html` rather than relying on line numbers:
 | Anchor | Responsibility |
 | --- | --- |
 | `Instructor review: readable case copy` | Latest desktop layout/readability rules |
-| `LIFEPAK 15-style training monitor` | Device chassis, screen and inert hardware |
+| `LIFEPAK 15-style training screen` | Bezel, screen and channel layout |
 | `const RANGE`, `function phys` | Existing draft V3.1 physiology bands |
 | `D('g-head'` | Reviewed head-injury case |
 | `function make` | Randomised encounter values and expected answers |
@@ -135,3 +136,11 @@ Rebuilt the monitor chassis in CSS against the user’s five reference photograp
 **Open question for the educators:** the reference monitors display an EtCO2 number and a capnography waveform. This activity has no EtCO2 data and none was invented. If a CO2 channel is wanted, a value per case has to come from the educators.
 
 Verified locally: 140 of 140 Chrome checks pass with no uncaught page errors and a matching source checksum (`verification-monitor-and-visuals-2026-12-08.json`). Desktop and phone screenshots were inspected. Clinical behaviour is unchanged; educator sign-off, physical iPhone Safari and hosted Rise checks remain pending. No ZIP created.
+
+## 8 December 2026 - Monitor screen only, with MAP
+
+At the user’s request the decorative LP15 hardware was removed; the screen, bezel and labels remain. NIBP moved into the numeric column under HR, SpO2 and RR to match the device, with TEMP and RBS beside it. The mean arterial pressure is shown in brackets under the fraction.
+
+**For clinical review:** MAP is derived from the synthetic diastolic and carries the same caveat as `trainingDBP()`. It is display only and outside the six scoring vitals.
+
+Verified locally: 140 of 140 Chrome checks pass with no uncaught page errors and a matching source checksum (`verification-monitor-screen-2026-12-08.json`), plus layout measurements from 1440px down to 320px with no overflow. Educator sign-off, physical iPhone Safari and hosted Rise checks remain pending. No ZIP created.
