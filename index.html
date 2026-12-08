@@ -2077,11 +2077,9 @@ html.solid .dash-lite .dash-top{background:none}
 .splash .sp-actions .light:hover{background:#116430;border-color:#116430}
 .splash .sp-actions .ghost{min-height:44px;padding:0 2px;border:0;background:none;color:#fff;font-size:1rem;font-weight:600;text-decoration:underline;text-decoration-color:#ffffff8a;text-underline-offset:5px}
 .splash .sp-actions .ghost:hover{background:none;text-decoration-color:#fff}
-.sp-feats{display:flex;flex-wrap:wrap;gap:14px 34px;margin:0 0 26px;padding:0;list-style:none}
+.sp-feats{display:flex;flex-wrap:wrap;gap:14px 34px;margin:0;padding:0;list-style:none}
 .sp-feats li{display:flex;align-items:center;gap:11px;color:#e3edf3;font-size:.95rem}
 .sp-feats svg{flex:none;width:21px;height:21px;color:#c9dde9}
-.sp-warn{display:inline-flex;align-items:center;gap:10px;margin:0;padding:9px 17px;border-radius:999px;background:rgba(22,16,3,.74);box-shadow:inset 0 0 0 1px #f0b429b3;color:#ffd166;font-size:.86rem;font-weight:600}
-.sp-warn svg{flex:none;width:17px;height:17px}
 .sp-foot{justify-content:flex-start}
 html.solid .splash .sp-actions .light{background:#0e5c2b;border-color:#0e5c2b}
 html.solid .splash .sp-pill,html.solid .splash .sp-tools{background:rgba(8,23,31,.92)}
@@ -2112,9 +2110,8 @@ html.solid .dash-lite .dash-hero button.primary{background:#0e5c2b;border-color:
  .splash h1,.embedded .splash h1{font-size:clamp(2.2rem,9vw,3rem);margin-bottom:14px}
  .splash .sp-sub,.embedded .splash .sp-sub{font-size:.95rem;margin-bottom:22px}
  .splash .sp-actions,.embedded .splash .sp-actions{gap:12px 18px;margin-bottom:24px}
- .sp-feats{gap:10px 20px;margin-bottom:18px}
+ .sp-feats{gap:10px 20px}
  .sp-feats li{font-size:.86rem;gap:9px}.sp-feats svg{width:18px;height:18px}
- .sp-warn{font-size:.78rem;padding:8px 13px}
  .dash-lite .dh-main{flex-direction:column;align-items:stretch;gap:18px}
  .dash-lite .dash-hero button.primary{width:100%}
  .dash-lite .dh-bar{max-width:none}
@@ -2437,7 +2434,6 @@ const ICO_GUIDE=SV+'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0
 const ICO_GROUP=SV+'<path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.2"/><path d="M22 20v-2a4 4 0 0 0-3-3.87M16.5 4.2a3.2 3.2 0 0 1 0 5.6"/></svg>';
 const ICO_BARS=SV+'<path d="M5 20V10M12 20V4M19 20v-7"/></svg>';
 const ICO_BOOK=SV+'<path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H10a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H3z"/><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H14a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5H21z"/></svg>';
-const ICO_WARN=SV+'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.2M12 16.3v.1"/></svg>';
 const CONTRAST_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
 function progressOf(){const s=sv(),has=s&&s.queue&&s.queue.length;return {s,live:!!(has&&!s.done),done:!!(has&&s.done)}}
 function splashHome(){setImm(true);const {s,live,done}=progressOf();
@@ -2448,11 +2444,10 @@ function splashHome(){setImm(true);const {s,live,done}=progressOf();
  app.innerHTML=`<section class="dark splash" aria-labelledby="ptitle">
 <div class="sp-tools" role="group" aria-label="Display options"><button class="ghost round" data-pref="big" aria-pressed="false" aria-label="Larger text" title="Larger text" onclick="togglePref('big')"><span aria-hidden="true">A+</span></button><button class="ghost round" data-pref="solid" aria-pressed="false" aria-label="High contrast" title="High contrast" onclick="togglePref('solid')">${CONTRAST_ICO}</button></div>
 <div class="sp-photo"><img src="assets/img/crew.jpg" width="800" height="481" alt="A Hamad Ambulance crew loading a patient on a stretcher into an ambulance"></div>
-<div class="sp-head"><span class="sp-logo"><img src="assets/hamad-ambulance-logo.png" width="418" height="101" alt="Hamad Ambulance Service"></span><span class="sp-dept">Training Department</span></div><div class="sp-body"><span class="sp-pill">Adult Acuity Decision Process &middot; V3.1 draft</span><h1 id="ptitle" tabindex="-1">Acuity Decision <span>Practice</span></h1><p class="sp-sub">Read the patient, choose the acuity, name the deciding finding and set the next step.</p>
+<div class="sp-head"><span class="sp-logo"><img src="assets/hamad-ambulance-logo.png" width="418" height="101" alt="Hamad Ambulance Service"></span><span class="sp-dept">Training Department</span></div><div class="sp-body"><span class="sp-pill">Adult Acuity Decision Process Course</span><h1 id="ptitle" tabindex="-1">Acuity Decision <span>Practice</span></h1><p class="sp-sub">Read the patient, choose the acuity, name the deciding finding and set the next step.</p>
 <div class="sp-actions">${btns}</div>
 <ul class="sp-feats"><li>${ICO_GUIDE}Guided practice</li><li>${ICO_GROUP}10-patient final check</li><li>${ICO_BARS}Feedback on every answer</li></ul>
-<p class="sp-warn">${ICO_WARN}Simulated patients &middot; not for clinical use</p>
-</div><footer class="sp-foot"><span>Hamad Medical Corporation Ambulance Service</span></footer></section>`;applyPrefs();screen('Home')}
+</div><footer class="sp-foot"><span>E-learning Section 2026</span></footer></section>`;applyPrefs();screen('Home')}
 
 /* App-style walkthrough: one idea per screen */
 const glow=c=>`<i class="a-glow" style="--g:${c}"></i>`;

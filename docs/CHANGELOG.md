@@ -1,5 +1,17 @@
 # Activity change log
 
+## 8 December 2026 - Cover copy: course name, no draft marker, new footer
+
+Three changes the user asked for on the opening slide, all copy, none of them structural.
+
+- The eyebrow chip now reads "Adult Acuity Decision Process Course". The version marker "V3.1 draft" is gone from the learner-facing cover. **The draft physiology, thresholds and logic are unchanged and are still the draft V3.1**; only the label on the cover has gone. The quick reference still says the poster content is from the draft V3.1 and should be checked against the approved version, and the source comments still name V3.1.
+- The amber "Simulated patients &middot; not for clinical use" chip was removed, along with its icon constant and CSS. The feature row's trailing margin went with it so the slide does not end on empty space. **What still carries the simulation warning**: the monitor's status strip ("SIM", "Illustrative traces &middot; not a recorded ECG"), the labels above and below the screen ("Simulated observations", "Training display only"), and the quick reference's draft note. There is no longer a general not-for-clinical-use statement on the cover itself.
+- The footer now reads "E-learning Section 2026" in place of "Hamad Medical Corporation Ambulance Service".
+
+The chip was written as ""Adult Acuity Decision Process Course"" rather than the user's literal "adult decision process course", keeping "Acuity" because that is the name of the standard and of the activity's own heading. Easy to change if the shorter form was meant.
+
+Verified: 150 of 150 local Chrome checks pass, no uncaught page errors, matching source checksum. Report: `verification-cover-copy-2026-12-08.json`. No clinical behaviour, scoring or case content changed. No ZIP created.
+
 ## 8 December 2026 - Cover and home rebuilt to the user's layouts
 
 The user supplied two reference screens and asked for the opening slide and the home screen to match them.
