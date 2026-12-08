@@ -92,6 +92,14 @@ The [navigation plan](NAVIGATION-PLAN.md) is now implemented locally at the user
 
 Append substantive work to `CHANGELOG.md`. Update feedback status in `FEEDBACK-TRACKER.md` using “implemented,” “locally verified,” “pending instructor review,” or “pending host/device test,” rather than claiming completion from a code edit alone. Preserve source thresholds and the user's no-ZIP instruction.
 
+## 8 December 2026 - Practice before the final check
+
+The journey is now guided patient, then open practice, then the final check. `finalUnlocked()` requires all seven skills to be ready as well as the existing no-outstanding-targeted-practice condition; a learner who has already taken a final is exempt so nobody mid-journey is locked out. Open practice is served by the existing adaptive `nextPick()` and runs until the learner presses End practice, bounded by the case bank. Targeted practice after a failed final is unchanged, including its automatic stop.
+
+The practice phase now has two presentations driven by whether `state.focus` is populated: "Practice / Practise until every skill is ready" before the first final, and "Targeted practice" afterwards. `phName()` and `phSub()` pick the labels; they replaced direct `PH[...]` and `STL[...]` lookups throughout.
+
+Verified locally: 140 of 140 Chrome checks pass with no uncaught page errors and a matching source checksum (`verification-practice-gate-2026-12-08.json`). Educator sign-off, physical iPhone Safari and hosted Rise checks remain pending. No ZIP created.
+
 ## 8 December 2026 - Updated vitals criteria
 
 The user supplied an updated vitals table and asked for the activity to match it, which supersedes the earlier instruction to preserve the draft V3.1 bands. `RANGE` and `phys()` now carry: RR 12-22 / 9-11 or 23-34 / <=8 or >=35; SpO2 >=95 / 86-94 / <=85; HR 55-110 / 36-54 or 111-159 / <=35 or >=160; systolic 105-170 / 81-104 or >170 / <=80; temperature 36.0-38.5 / 32.1-35.9 or >38.5 / <=32.0; RBS 4.0-14.9 / <4.0 or >=15.0, with no RBS-only RED. Discriminator logic, the six scoring vitals, the score/pass rule and exemption handling are unchanged.

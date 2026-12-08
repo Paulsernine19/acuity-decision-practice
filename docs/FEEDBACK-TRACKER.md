@@ -25,6 +25,12 @@ The subsequent navigation revision implements the recommendations in NAVIGATION-
 
 Review source locally with the user, obtain clinical approval for the additions, and test the reported physical phone/host combination. Do not create another Rise ZIP until explicitly asked.
 
+## 8 December 2026 - Updated vitals criteria and practice before the final
+
+The user supplied an updated/proposed vitals table and asked for the activity to match it; this supersedes the earlier instruction to preserve the draft V3.1 bands. See the change log for the full table, the boundary cases that moved with it, and three items raised for clinical review: the acute-infection discriminator is now redundant with the RR band, the oxygen discriminator still reads 94% against a GREEN floor of 95%, and five cases have more than one defensible answer to "which finding decides it?".
+
+New instructor feedback asked that practice come before the final test, with the learner moving on when ready. Implemented as a mastery gate over the existing seven skills with an open-ended practice run. 140 of 140 local Chrome checks pass. Clinical, device and host reviews listed above remain outstanding.
+
 ## 8 December 2026 - Review fixes
 
 Corrected three defects found when reviewing the 6-8 December work: a duplicated decision header that had replaced the step counter, centred home-screen links in an otherwise left-aligned layout, and an arrival-call flag that was never reset so the introduction appeared once per device rather than once per journey. These are presentation and state defects, not changes to instructor feedback dispositions. 125 of 125 local Chrome checks pass; clinical, device and host reviews listed above remain outstanding.

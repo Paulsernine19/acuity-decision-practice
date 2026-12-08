@@ -1,5 +1,20 @@
 # Activity change log
 
+## 8 December 2026 - Practice before the final check
+
+Instructor feedback asked that practice come first and that the learner move to the final challenge once ready. The journey is now: guided patient, then open practice, then the final check. The user chose a mastery gate and an open-ended practice run.
+
+- `finalUnlocked()` now also requires every skill to be ready. The existing post-failure gate still applies, and anyone who has already taken a final is not locked out, so learners mid-journey are unaffected.
+- Readiness reuses the existing mastery tracking over the seven skills. A skill is ready after a correct answer that was not a guess; a wrong answer clears the streak and raises the bar to two, or three if the learner was certain.
+- Open practice runs until the learner stops it. `planNext()` keeps queueing patients, bounded by the size of the case bank, and `nextPick()` returns null instead of throwing when the bank is exhausted. Targeted practice after a failed final keeps its existing automatic stop.
+- Added an End practice control beside Next patient, which reads "End practice - you are ready" once every skill is ready.
+- The home screen shows Practice as the step after the guided patient, with "N of 7 skills ready" and a progress ring, then switches to READY / Final challenge with a Keep practising instead link.
+- The practice screen is titled Practice rather than Targeted practice when there is no focus list, and the skills counter in the header now refreshes after each answer instead of going stale.
+- Choosing the final from the progress page explains the real reason it is closed and how many skills are ready.
+- Updated the walkthrough to describe the new order.
+- Verified: 140 of 140 local Chrome checks pass, no uncaught page errors, matching source checksum. Twelve new checks cover the lock, the home copy in both states, the open-ended run, the End practice control, the counter and the unlock. Report: `verification-practice-gate-2026-12-08.json`. Screenshots: `desktop-home-practice.png`, `desktop-home-ready.png`, `desktop-practice-feedback.png`.
+- Clinical content, thresholds, the six scoring vitals, the pass rule and exemption handling are unchanged. No ZIP created.
+
 ## 8 December 2026 - Updated vitals criteria
 
 The user supplied an updated/proposed vitals table and asked for the activity to match it. This replaces the previous draft V3.1 physiology bands. Discriminator logic, the score/pass rule and exemption handling are unchanged.

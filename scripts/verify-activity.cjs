@@ -207,6 +207,41 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
       check('Submit reachable at '+width+'x'+height+(big?' larger text':''),await js(`(()=>{const r=document.getElementById('submit').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})()`));
       check('No horizontal page overflow at '+width+'x'+height+(big?' larger text':''),await js(`document.documentElement.scrollWidth<=innerWidth+1`));
     }
+    // Practice comes before the final check; the final opens when every skill is ready.
+    await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+    await js(`(()=>{state.phase='intro';state.idx=0;state.done=true;state.results=[];state.queue=[];state.best={intro:{ok:1,n:1,pass:null}};state.mast={};state.need=null;state.focus=[];state.seen=[];SCORM.save();localStorage.setItem(SEEN,'1')})()`);
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0'});
+    await waitFor(`!!document.querySelector('.dash-lite')`);
+    check('Final check is locked until practice is done',await js(`!finalUnlocked()`));
+    check('Home offers practice as the step after the guided patient',await js(`document.querySelector('.dh-txt b').textContent.trim()==='Practice'`));
+    check('Home shows how many skills are ready',await js(`/0 of 7 skills ready/.test(document.querySelector('.dash-hero').textContent)`));
+    check('Home primary action starts practice',await js(`document.querySelector('.dash-hero>button').getAttribute('onclick').includes("start('practice')")`));
+    await shot('desktop-home-practice');
+    await js(`prefs.still=true;start('practice')`);await delay(250);
+    check('Practice run is open-ended, not a fixed block',await js(`state.phase==='practice'&&!isTargeted()&&state.queue.length===1`));
+    check('Practice screen is not labelled targeted practice',await js(`document.querySelector('.ab-mid b').textContent.trim()==='Practice'`));
+    check('A new journey still introduces the arrival call',await js(`!!document.querySelector('#dsp-go')`));
+    await click('#dsp-go');
+    {
+      const lv=await js(`state.current.lvl`);
+      await click(`[data-level="${lv}"]`);await click('#decision-continue');
+      await click(`[data-reason="${await js(`state.current.opts.findIndex(o=>o.ok)`)}"]`);await click('#decision-continue');
+      if(lv===0){await click(`[data-disp="${await js(`state.current.disp`)}"]`);await click('#decision-continue')}
+      await click('[data-conf="c"]');await click('#submit');
+    }
+    check('Practice queues another patient after feedback',await js(`state.queue.length>state.results.length`));
+    check('Practice offers a way to stop',await js(`!!document.getElementById('endprac')`));
+    check('Skills-ready counter updates after a practice answer',await js(`document.querySelector('.ab-count').textContent.includes(nMastered()+'/')&&nMastered()>0`));
+    await js(`document.getElementById('decide').scrollIntoView({block:'start'})`);await shot('desktop-practice-feedback');
+    await click('#endprac');
+    check('End practice goes straight to the results',await js(`state.done&&!!document.querySelector('.res')`));
+    await js(`(()=>{SKILLS.forEach(([k])=>{state.mast[k]={s:9,n:1,m:true}});state.phase='intro';state.queue=[];state.results=[];state.done=false;SCORM.save()})()`);
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0'});
+    await waitFor(`!!document.querySelector('.dash-lite')`);
+    check('Final check opens once every skill is ready',await js(`finalUnlocked()`));
+    check('Home invites the final challenge',await js(`document.querySelector('.dh-txt b').textContent.includes('Final challenge')`));
+    check('Home still offers more practice when ready',await js(`[...document.querySelectorAll('.dash-links .lnk')].some(b=>/Keep practising/.test(b.textContent))`));
+    await shot('desktop-home-ready');
     await send('Emulation.setDeviceMetricsOverride',{width:402,height:404,deviceScaleFactor:1,mobile:false});
     await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0'});
     await waitFor(`!!document.querySelector('.splash,.dash-lite')`);
