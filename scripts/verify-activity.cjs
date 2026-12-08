@@ -244,6 +244,8 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('Practice queues another patient after feedback',await js(`state.queue.length>state.results.length`));
     check('Practice offers a way to stop',await js(`!!document.getElementById('endprac')`));
     check('Skills-ready counter updates after a practice answer',await js(`document.querySelector('.ab-count').textContent.includes(nMastered()+'/')&&nMastered()>0`));
+    await js(`window.scrollTo(0,document.documentElement.scrollHeight)`);await delay(220);
+    check('The pinned vitals column does not cover the decision panel',await js(`(()=>{const v=document.querySelector('.enc-vitals'),d=document.getElementById('decide');if(!v||!d)return false;const a=v.getBoundingClientRect(),b=d.getBoundingClientRect();const x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x<=2||y<=2)return true;const px=Math.round(Math.max(a.left,b.left)+x/2),py=Math.round(Math.max(a.top,b.top)+y/2);const hit=document.elementFromPoint(px,py);return !!hit&&(d===hit||d.contains(hit))})()`));
     await js(`document.getElementById('decide').scrollIntoView({block:'start'})`);await shot('desktop-practice-feedback');
     await click('#endprac');
     check('End practice goes straight to the results',await js(`state.done&&!!document.querySelector('.res')`));
@@ -251,6 +253,8 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0'});
     await waitFor(`!!document.querySelector('.dash-lite')`);
     check('Final check opens once every skill is ready',await js(`finalUnlocked()`));
+    check('A truncated LMS record falls back to the local copy',await js(`(()=>{const good=localStorage.getItem(KEY);if(!good)return false;const cut=good.slice(0,Math.floor(good.length*0.6));const real=SCORM.api;SCORM.api={LMSGetValue:k=>k==='cmi.suspend_data'?cut:'',LMSSetValue:()=>'true',LMSCommit:()=>'true'};const s=SCORM.load();SCORM.api=real;return !!s&&Array.isArray(s.queue)})()`));
+    check('A record that is gone everywhere reads as a fresh start',await js(`(()=>{const good=localStorage.getItem(KEY);const real=SCORM.api;localStorage.removeItem(KEY);SCORM.api={LMSGetValue:()=>'{broken',LMSSetValue:()=>'true',LMSCommit:()=>'true'};const s=SCORM.load();SCORM.api=real;localStorage.setItem(KEY,good);return s===null})()`));
     check('Home invites the final challenge',await js(`document.querySelector('.dh-txt b').textContent.includes('Final challenge')`));
     check('Home still offers more practice when ready',await js(`[...document.querySelectorAll('.dash-links .lnk')].some(b=>/Keep practising/.test(b.textContent))`));
     await shot('desktop-home-ready');

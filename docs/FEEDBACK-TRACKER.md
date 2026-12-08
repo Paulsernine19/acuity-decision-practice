@@ -46,3 +46,22 @@ Implemented the user-requested full-screen ambulance photograph on the returning
 ## 8 December 2026 - Dashboard visual polish
 
 Implemented the requested professional visual refinement: generous header/content spacing, larger headline, restrained dark card, clear white primary action, quieter secondary text links and consistent outlined utility controls. Full-screen photo and control arrangement are retained. Locally verified: all 123 Chrome checks passed with no uncaught page errors and a matching source checksum. Desktop and short-phone screenshots were visually inspected; short screens scroll naturally. Report: `docs/verification-dashboard-polish-2026-12-08.json`. Clinical behavior is unchanged; educator sign-off and physical iPhone Safari/host checks remain pending. No ZIP created.
+
+## 8 December 2026 - Test pass: items raised, not yet decided
+
+The user asked for the activity to be tested. Two defects were found and fixed (see the change log: the pinned vitals column painting over the decision panel on wide desktop, and a truncated LMS record discarding a good local backup). The items below were measured and are reported here because they need a decision rather than a patch.
+
+**Needs a technical decision**
+
+1. `cmi.suspend_data` peaks at about 3,130 characters against the 4,096 that SCORM 1.2 guarantees - 76% of the budget, measured over six practice-and-final cycles by a learner who answers everything correctly. A failing learner peaked at 2,427. There is no guard: if a host ever truncates the string, the learner now falls back to the local copy on the same device, but loses progress when they move device. Options: trim `seen` and `hist` before saving, or accept the risk and record the measurement.
+2. `state.weak` is written on every submission and persisted in that same budget, but nothing reads it. `state.focus`, which drives targeted practice, is a separate and correct mechanism. Removing `weak` would free roughly 200 characters and remove a misleading field. It changes the shape of saved state, so it is flagged rather than done.
+
+**Needs an educator decision** (these repeat items already raised on 8 December, now with measurements)
+
+3. `y-oxygen` and `y-oxygen2` read "needs oxygen to keep SpO2 at 94% or above" while the GREEN floor is 95%. Confirmed as the only two cases using that wording. A learner reading carefully will see a target below the GREEN threshold.
+4. The "acute infection with final RR > 22/min" YELLOW discriminator can never change an outcome: any final RR of 23 or more is already YELLOW on the physiology bands. `g-inf22` correctly tests the boundary at exactly 22, which is GREEN. The rule is not wrong, but it never decides a case, so learners cannot see it work.
+
+**Minor, for whenever the file is next opened**
+
+5. The folding section headers on phones are `<button>` elements rather than a button inside a heading, so a screen-reader user navigating by heading does not find "Patient information". The decision section already uses a heading.
+6. Folded sections reopen on the next patient. Defensible either way; worth asking learners.

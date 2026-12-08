@@ -1722,7 +1722,12 @@ html.embedded,html.embedded body{width:100%;min-height:100%;min-height:100dvh}
  .enc-case.pin{position:static}
  .enc-vitals{position:sticky;top:84px;align-self:start}
  .enc-decide .row.acuity,.enc-decide .conf-row,.enc-decide .choices,.enc-decide .gstep .row{max-width:720px}
- .enc-decide{padding:24px}
+ /* The vitals column is pinned while the case is read, but the decision
+    spans the row beneath it. Without a stacking order the pinned column
+    is a positioned element and paints over the decision, hiding its
+    right-hand third and swallowing clicks there. The decision scrolls
+    over the monitor instead. */
+ .enc-decide{padding:24px;position:relative;z-index:2}
  .enc-decide .sheet-body:has(>.guide){display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:26px;align-items:start}
  .enc-decide .sheet-body:has(>#qs.hidden){grid-template-columns:minmax(0,1fr)}
  .enc-decide .guide{margin:0}
@@ -2413,7 +2418,13 @@ const KEY='patientSideV32';
 const SCORM={api:null,init(){try{if(window.ADP_NO_LMS||/[?&]lms=0/.test(location.search))return;let w=window;for(let i=0;i<10;i++){if(w.API){this.api=w.API;break}if(w.parent===w)break;w=w.parent}if(!this.api&&window.opener)this.api=window.opener.API;if(this.api){this.api.LMSInitialize('');if(['','not attempted'].includes(this.api.LMSGetValue('cmi.core.lesson_status')))this.set('cmi.core.lesson_status','incomplete')}}catch(e){}},
  set(k,v){try{this.api&&this.api.LMSSetValue(k,String(v))}catch(e){}},
  save(){const lean={...state,current:undefined};try{localStorage.setItem(KEY,JSON.stringify(lean))}catch(e){}const DC={transport:'t',tr:'r',ex:'e'},enc=r=>[r.id,r.lvl,r.ans,DC[r.disp],DC[r.dAns],+r.rOk,+r.ok,+r.under,+r.unsafe,+r.imm,r.conf||'-'].join('|');this.set('cmi.suspend_data',JSON.stringify({...lean,results:lean.results.map(enc)}));try{this.api&&this.api.LMSCommit('')}catch(e){}},
- load(){try{let s=this.api&&this.api.LMSGetValue('cmi.suspend_data');s=JSON.parse(s||localStorage.getItem(KEY)||'null');const UC={t:'transport',r:'tr',e:'ex'};if(s&&Array.isArray(s.results))s.results=s.results.map(r=>typeof r==='string'?(a=>({id:a[0],lvl:+a[1],ans:+a[2],disp:UC[a[3]],dAns:UC[a[4]],rOk:a[5]==='1',ok:a[6]==='1',under:a[7]==='1',unsafe:a[8]==='1',imm:a[9]==='1',conf:a[10]==='-'?null:a[10]}))(r.split('|')):r);if(!s||s.v!==2||!Array.isArray(s.queue)||s.queue.some(id=>!byId[id])||s.results.some(r=>!byId[r.id]))return null;s.weak=s.weak||{};if(s.phase==='check'){s.phase='intro';s.queue=[];s.results=[];s.idx=0;s.done=false}delete s.chk;delete s.short;return s}catch(e){return null}},
+ /* Read the LMS copy first, but fall back to the local one when the LMS
+    returns something that will not parse. SCORM 1.2 only guarantees 4096
+    characters of suspend_data, and an LMS that truncates it hands back a
+    non-empty string: treating that as 'no saved progress' threw away a
+    perfectly good local copy and silently reset the learner. */
+ load(){const read=raw=>{try{return JSON.parse(raw||'null')}catch(e){return null}};
+  try{let s=read(this.api&&this.api.LMSGetValue('cmi.suspend_data'))||read(localStorage.getItem(KEY));const UC={t:'transport',r:'tr',e:'ex'};if(s&&Array.isArray(s.results))s.results=s.results.map(r=>typeof r==='string'?(a=>({id:a[0],lvl:+a[1],ans:+a[2],disp:UC[a[3]],dAns:UC[a[4]],rOk:a[5]==='1',ok:a[6]==='1',under:a[7]==='1',unsafe:a[8]==='1',imm:a[9]==='1',conf:a[10]==='-'?null:a[10]}))(r.split('|')):r);if(!s||s.v!==2||!Array.isArray(s.queue)||s.queue.some(id=>!byId[id])||s.results.some(r=>!byId[r.id]))return null;s.weak=s.weak||{};if(s.phase==='check'){s.phase='intro';s.queue=[];s.results=[];s.idx=0;s.done=false}delete s.chk;delete s.short;return s}catch(e){return null}},
  name(){try{let s=(this.api&&this.api.LMSGetValue('cmi.core.student_name'))||'';if(s.includes(','))s=s.split(',').map(x=>x.trim()).reverse().join(' ');return s}catch(e){return ''}},
  finish(){try{this.api&&this.api.LMSCommit('');this.api&&this.api.LMSFinish('')}catch(e){}}};
 let state={v:2,phase:'intro',idx:0,queue:[],results:[],done:false,weak:{}},ans=null,reason=null,dsel=null,conf=null,submitted=false,started=Date.now(),io=null;

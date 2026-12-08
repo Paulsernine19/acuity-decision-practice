@@ -1,5 +1,30 @@
 # Activity change log
 
+## 8 December 2026 - Test pass: two defects fixed, several reported
+
+The user asked for the activity to be tested and for feedback. Everything below was measured, not judged by eye. Two defects were found and fixed; the rest are reported in `FEEDBACK-TRACKER.md` because they are either clinical decisions or changes to saved-state shape.
+
+**Fixed: the pinned vitals column covered the decision panel on wide desktop.** At 1200px and above the vitals column is sticky while the decision spans the row beneath it. The sticky column is a positioned element and the decision panel is `position:static`, so the monitor painted over the decision by 648x162px at 1440 and 534x144px at 1200 - hiding the "Next step" column and the BP caption sat on top of "Deciding finding". The decision panel is now `position:relative;z-index:2` and scrolls over the monitor. A paint test using `elementFromPoint` in the overlapping region guards it, and that test fails on the old code.
+
+**Fixed: a truncated LMS record discarded a good local backup.** `SCORM.load()` read `cmi.suspend_data`, and if the string would not parse the whole function returned `null` - a fresh start - even though `localStorage` held a valid copy. SCORM 1.2 only guarantees 4096 characters of `suspend_data`, and an LMS that truncates hands back a non-empty string, so this is the expected failure, not a hypothetical one. Each source is now parsed separately and the local copy is used when the LMS copy is unusable. Two checks cover it, one of which fails on the old code.
+
+**What was tested and found sound**
+
+- All 115 cases answered correctly: every one scored correct, no page errors. The option generator never offers two answers at the deciding level, never fewer than four options, never a duplicate, and always includes the correct one (4,600 generated option sets).
+- The pass rule behaves: 10/10 and 9/10 with an over-triage pass; one under-triage fails with 9/10; two wrong findings fail at 8/10; forced unsafe Treat & Refer is recorded as unsafe and not correct.
+- Resume works. Four patients into a final check, a reload lands on the dashboard showing "Final check - Patient 5 of 10 - Continue", and continuing restores the same queue and all four results.
+- The quick reference is correctly unavailable during an unfinished final check.
+- No horizontal overflow and no touch target under 40px at 320, 360, 402 and 768px.
+- No WCAG AA contrast failure on any resolvable text in the encounter, home or results screens.
+- One `h1` per screen, no skipped heading levels, no duplicate ids, no unlabelled buttons, no dangling `aria-labelledby`/`aria-controls`, `lang="en"`, and reduced motion is honoured.
+
+**Measured, reported, not changed**
+
+- `suspend_data` peaks at about 3,130 characters of the 4,096 SCORM 1.2 guarantees - 76% of the budget, with no guard. The worst case for a failing learner was 2,427.
+- `state.weak` is written on every submission and persisted, but nothing reads it. Removing it would free roughly 200 characters of that budget.
+
+Verified: 162 of 162 local Chrome checks pass, no uncaught page errors, matching source checksum. Report: `verification-test-pass-2026-12-08.json`. No clinical behaviour, scoring or case content changed. No ZIP created.
+
 ## 8 December 2026 - One folding page on phones instead of three tabs
 
 The user proposed showing the whole patient on one screen with sections the learner can open and close, in place of the Patient / Vitals / Decision tabs. Agreed and built. Desktop and tablets at 1024px and above are unchanged: they keep the side-by-side layout.
