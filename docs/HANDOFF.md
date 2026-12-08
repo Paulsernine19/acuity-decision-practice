@@ -37,7 +37,7 @@ Search these anchors in `index.html` rather than relying on line numbers:
 | --- | --- |
 | `Instructor review: readable case copy` | Latest desktop layout/readability rules |
 | `LIFEPAK 15-style training screen` | Bezel, screen and channel layout |
-| `const DEVRESET`, `function resetAll` | Author-only reset behind `?reset=1` |
+| `function resetAll`, `resetDisarm` | Reset in Display &amp; help, with its arm-then-confirm step |
 | `const RANGE`, `function phys` | Existing draft V3.1 physiology bands |
 | `D('g-head'` | Reviewed head-injury case |
 | `function make` | Randomised encounter values and expected answers |
@@ -153,3 +153,13 @@ Open the activity with `?reset=1` in the address and Display &amp; help gains a 
 **It is not a learner feature.** Without the flag `DEVRESET` is false and the item is not rendered at all, so learners in Rise or on Netlify never see it. If it is ever wanted for learners, it needs a confirmation step first: one stray tap would destroy a completed final check.
 
 Verified locally: 148 of 148 Chrome checks pass with no uncaught page errors and a matching source checksum (`verification-author-reset-2026-12-08.json`). Eight of those checks cover the reset. No clinical behaviour changed. No ZIP created.
+
+## 8 December 2026 - Reset opened up to everyone
+
+The `?reset=1` gate was removed at the user’s request: "Reset and start over" now sits in Display &amp; help on every screen for every learner. Because it is destructive and always one tap away, it arms rather than fires: the first select turns it red and relabels it "Erase your progress? Select again", and only a second select within six seconds erases anything. Closing the menu cancels it.
+
+**If it should go back to being author-only**, restore the `DEVRESET` constant reading `/[?&]reset=1(&|$)/` from `location.search` and wrap the menu item in it. The confirm step can stay either way.
+
+**Note for anyone writing tests or docs:** the last item in the Display &amp; help menu is now Reset, not How it works. One existing check had targeted that menu by position and had to be made explicit.
+
+Verified locally: 150 of 150 Chrome checks pass with no uncaught page errors and a matching source checksum (`verification-reset-for-all-2026-12-08.json`). No clinical behaviour changed. No ZIP created.

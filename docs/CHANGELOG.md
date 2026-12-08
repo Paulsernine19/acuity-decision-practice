@@ -1,5 +1,19 @@
 # Activity change log
 
+## 8 December 2026 - Reset opened up to everyone
+
+The user asked for the reset to be available to all, for now. The `?reset=1` gate is gone and `DEVRESET` with it: "Reset and start over" is in Display &amp; help on every screen for every learner.
+
+**It now asks before erasing, which the author-only version did not need.** A learner who has just passed the final check is one tap from losing it, so the first select only arms the control: it turns red, relabels to "Erase your progress? Select again", and nothing is deleted. A second select within six seconds performs the reset. The arming lapses on its own after six seconds and is cancelled if the menu is closed, so a stray tap costs nothing. The button carries `aria-live="polite"` so the change of label is announced rather than silently swapped.
+
+What the reset does is unchanged: clears `patientSideV32` and `patientSideSeenIntro`, blanks `cmi.suspend_data`, returns `cmi.core.lesson_status` to `incomplete`, commits, reloads to the cover. Display preferences and feedback notes are kept.
+
+**One regression the suite caught.** "Help opens without losing answers" clicked `.aa-pop button:last-child`, which was How it works and is now Reset, so the test armed the reset instead of opening help. The selector now targets the help button explicitly. Worth noting for people too: the bottom item of that menu has changed, so muscle memory will land on Reset. It is separated by a rule and coloured as a warning, and the confirm step is what makes that safe.
+
+Checks are now 150. The reset ones were rewritten for the new behaviour: offered on a plain URL, starts at rest, first select arms without erasing, closing the menu cancels it, then the second select clears progress, forgets the cover, keeps preferences and lands on the cover with the first-time start button.
+
+Verified: 150 of 150 local Chrome checks pass, no uncaught page errors, matching source checksum. Report: `verification-reset-for-all-2026-12-08.json`. No clinical behaviour changed. No ZIP created.
+
 ## 8 December 2026 - Author reset
 
 The user asked for a reset they can use while reviewing, which returns to the cover slide. It is deliberately **not** visible to learners: the page has to be opened with `?reset=1` in the address for it to exist at all.

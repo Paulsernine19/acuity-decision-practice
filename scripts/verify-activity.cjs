@@ -99,7 +99,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('Observation set survives clinical-view switching',await js(`document.getElementById('mont2').getAttribute('aria-selected')==='true'`));
     await click('[data-case-view="decision"]');
     check('Answer survives clinical-view switching',await js(`ans===0&&document.querySelector('[data-level="0"]').getAttribute('aria-pressed')==='true'`));
-    await click('.aa-btn');await click('.aa-pop button:last-child');
+    await click('.aa-btn');await click('.aa-pop button[onclick*="showHelp"]');
     check('Help opens without losing answers',await js(`!!document.querySelector('.navigation-help')&&ans===0`));
     await click('.navigation-help .ref-x');
     await js(`document.getElementById('q1').focus()`);await key('Enter','Enter');
@@ -248,20 +248,23 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     await js(`prefs.still=true;onboard(1,1);document.querySelector('.onb .cta').scrollIntoView({block:'center'})`);
     check('Standalone phone step 2 Continue is reachable',await js(`(()=>{const r=document.querySelector('.onb .cta').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1})()`));
     await shot('phone-standalone-step-2');
-    // Author-only reset: hidden unless the page is opened with ?reset=1, and when
-    // used it must clear progress, keep display preferences and land on the cover.
+    // Reset is in Display & help on every screen, for everyone. Because it is
+    // destructive and one tap away, the first select only arms it: it must take a
+    // second select to erase, and it must keep display preferences and land on the
+    // cover rather than the dashboard.
     await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
     await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0'});
     await waitFor(`!!document.querySelector('.splash,.dash-lite')`);
-    await js(`localStorage.setItem('patientSideSeenIntro','1');state.phase='intro';state.queue=['g-head'];state.idx=0;state.results=[];state.done=false;state.callIntroduced=true;render()`);
-    await delay(250);
-    check('Reset stays hidden without the author flag',await js(`DEVRESET===false&&!document.querySelector('.aa-reset')`));
-    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0&reset=1'});
-    await waitFor(`!!document.querySelector('.splash,.dash-lite')`);
     await js(`localStorage.setItem('patientSideSeenIntro','1');localStorage.setItem('patientSidePrefs',JSON.stringify({big:true}));state.phase='intro';state.queue=['g-head'];state.idx=0;state.results=[];state.done=false;state.callIntroduced=true;render();SCORM.save()`);
     await delay(300);
-    check('Reset appears in Display and help with the author flag',await js(`!!document.querySelector('.aa-pop .aa-reset')`));
+    check('Reset is offered on a plain URL, with no author flag',await js(`!!document.querySelector('.aa-pop .aa-reset')`));
+    check('Reset starts in its resting state',await js(`(()=>{const b=document.querySelector('.aa-reset');return !b.classList.contains('armed')&&/Reset and start over/.test(b.textContent)})()`));
     check('Progress is stored before the reset',await js(`!!localStorage.getItem('patientSideV32')`));
+    await js(`document.querySelector('.aa-reset').click()`);await delay(200);
+    check('First select arms instead of erasing',await js(`(()=>{const b=document.querySelector('.aa-reset');return !!b&&b.classList.contains('armed')&&/Select again/.test(b.textContent)&&!!localStorage.getItem('patientSideV32')})()`));
+    await js(`toggleAa(false)`);await delay(150);
+    check('Closing the menu cancels the pending erase',await js(`(()=>{const b=document.querySelector('.aa-reset');return !!b&&!b.classList.contains('armed')&&!!localStorage.getItem('patientSideV32')})()`));
+    await js(`toggleAa(true);document.querySelector('.aa-reset').click()`);await delay(200);
     await js(`document.querySelector('.aa-reset').click()`);
     await waitFor(`!!document.querySelector('.splash')`);
     check('Reset clears saved progress',await js(`!localStorage.getItem('patientSideV32')`));

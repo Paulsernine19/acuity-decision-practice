@@ -1390,6 +1390,8 @@ svg .duo{fill:var(--duo,#74be39);opacity:var(--duo-o,.38);stroke:none}
 .aa-i{width:26px;display:grid;place-items:center;font-weight:800}.aa-i svg{width:18px;height:18px}
 .aa-pop .aa-reset{margin-top:6px;padding-top:6px;border-top:1px solid #e4eaee;border-radius:0 0 12px 12px;color:#9a3412}
 .aa-pop .aa-reset:hover{background:#fdf1e7}
+.aa-pop .aa-reset.armed{background:#b91c1c;color:#fff;font-weight:700}
+.aa-pop .aa-reset.armed:hover{background:#991b1b}
 .pp-h1{font-size:clamp(1.8rem,4.4vw,2.4rem);margin:16px 4px 4px}
 .pp-stages{list-style:none;margin:0;padding:8px;display:grid;gap:6px;border-radius:var(--r-lg);background:var(--glass);box-shadow:var(--edge),var(--sh-1)}
 .pp-stage{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:var(--r-md);background:#ffffffb8}
@@ -2330,12 +2332,22 @@ applyPrefs();
    Home
    --------------------------------------------------------------------- */
 const SEEN='patientSideSeenIntro',seen=()=>{try{return localStorage.getItem(SEEN)==='1'}catch(e){return false}};
-/* Author tool, not part of the activity: open the page with ?reset=1 and a Reset
-   item appears in Display & help. It clears saved progress here and in the LMS,
-   forgets that the cover has been seen, and reloads so the next screen is the
-   cover again. Display preferences and collected feedback notes are kept. */
-const DEVRESET=(()=>{try{return /[?&]reset=1(&|$)/.test(location.search)}catch(e){return false}})();
-function resetAll(){try{localStorage.removeItem(KEY);localStorage.removeItem(SEEN)}catch(e){}
+/* Reset, in Display & help on every screen. It clears saved progress here and in
+   the LMS, forgets that the cover has been seen, and reloads so the next screen
+   is the cover again. Display preferences and collected feedback notes are kept.
+   It is destructive and one tap from any screen, so it arms first: the first
+   select relabels the item and only a second select within six seconds erases
+   anything. The button is its own live region so the change is announced. */
+const RESET_ICO='<span class="aa-i" aria-hidden="true">\u21BA</span>';
+const RESET_LABEL='Reset and start over',RESET_ARMED='Erase your progress? Select again';
+let resetArmed=null;
+function resetDisarm(){if(resetArmed){clearTimeout(resetArmed);resetArmed=null}
+ const b=document.querySelector('.aa-reset');if(b){b.classList.remove('armed');b.innerHTML=RESET_ICO+RESET_LABEL}}
+function resetAll(){const b=document.querySelector('.aa-reset');
+ if(b&&!resetArmed){b.classList.add('armed');b.innerHTML=RESET_ICO+RESET_ARMED;
+  resetArmed=setTimeout(resetDisarm,6000);return}
+ if(resetArmed){clearTimeout(resetArmed);resetArmed=null}
+ try{localStorage.removeItem(KEY);localStorage.removeItem(SEEN)}catch(e){}
  SCORM.set('cmi.suspend_data','');SCORM.set('cmi.core.lesson_status','incomplete');
  try{SCORM.api&&SCORM.api.LMSCommit('')}catch(e){}
  try{location.reload()}catch(e){state={v:2,phase:'intro',idx:0,queue:[],results:[],done:false,weak:{}};splashHome()}}
@@ -2380,8 +2392,8 @@ const I_TROPHY='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M1
 const STG=[['intro','Practice patient','Learn how it works','c-blue',I_GUIDE],['final','Final check','10 patients · pass 9 of 10','c-orange',I_FLAG],['practice','Practice','Until every skill is ready','c-green',I_LOOP]];
 function miniRing(p){const R=18,L=2*Math.PI*R;return `<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${R}" fill="none" stroke="#e3ecf2" stroke-width="5"/>${p>0?`<circle cx="22" cy="22" r="${R}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 22 22)"/>`:''}</svg>`}
 /* ---------- Display options menu (Aa) ---------- */
-function aaMenu(){return `<div class="aa-menu"><button class="ab-btn aa-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="aa-pop" aria-label="Display and help" title="Display and help" onclick="toggleAa()"><span class="tools-label">Display &amp; help</span></button><div class="aa-pop" id="aa-pop" role="group" aria-label="Display options" hidden><button type="button" data-pref="big" aria-pressed="false" onclick="togglePref('big')"><span class="aa-i" aria-hidden="true">A+</span>Larger text</button><button type="button" data-pref="solid" aria-pressed="false" onclick="togglePref('solid')"><span class="aa-i" aria-hidden="true">${CONTRAST_ICO}</span>High contrast</button><button type="button" data-pref="still" aria-pressed="false" onclick="togglePref('still')"><span class="aa-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></span>Pause animations</button><button type="button" onclick="toggleAa(false);showHelp()">How it works</button>${DEVRESET?`<button type="button" class="aa-reset" onclick="resetAll()"><span class="aa-i" aria-hidden="true">↺</span>Reset and start over</button>`:''}</div></div>`}
-function toggleAa(force){const pop=document.getElementById('aa-pop'),b=document.querySelector('.aa-btn');if(!pop||!b)return;const open=force===undefined?pop.hidden:force;pop.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const f=pop.querySelector('button');if(f)f.focus()}}
+function aaMenu(){return `<div class="aa-menu"><button class="ab-btn aa-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="aa-pop" aria-label="Display and help" title="Display and help" onclick="toggleAa()"><span class="tools-label">Display &amp; help</span></button><div class="aa-pop" id="aa-pop" role="group" aria-label="Display options" hidden><button type="button" data-pref="big" aria-pressed="false" onclick="togglePref('big')"><span class="aa-i" aria-hidden="true">A+</span>Larger text</button><button type="button" data-pref="solid" aria-pressed="false" onclick="togglePref('solid')"><span class="aa-i" aria-hidden="true">${CONTRAST_ICO}</span>High contrast</button><button type="button" data-pref="still" aria-pressed="false" onclick="togglePref('still')"><span class="aa-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></span>Pause animations</button><button type="button" onclick="toggleAa(false);showHelp()">How it works</button><button type="button" class="aa-reset" aria-live="polite" onclick="resetAll()">${RESET_ICO}${RESET_LABEL}</button></div></div>`}
+function toggleAa(force){const pop=document.getElementById('aa-pop'),b=document.querySelector('.aa-btn');if(!pop||!b)return;const open=force===undefined?pop.hidden:force;if(!open)resetDisarm();pop.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const f=pop.querySelector('button');if(f)f.focus()}}
 if(document.addEventListener){document.addEventListener('click',e=>{const m=document.querySelector('.aa-menu');if(m&&!m.contains(e.target))toggleAa(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('aa-pop')&&!document.getElementById('aa-pop').hidden){toggleAa(false);const b=document.querySelector('.aa-btn');if(b)b.focus()}})}
 
 /* ---------- Home: only the next step ---------- */
