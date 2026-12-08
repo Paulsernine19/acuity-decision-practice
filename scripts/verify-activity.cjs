@@ -248,6 +248,27 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     await js(`prefs.still=true;onboard(1,1);document.querySelector('.onb .cta').scrollIntoView({block:'center'})`);
     check('Standalone phone step 2 Continue is reachable',await js(`(()=>{const r=document.querySelector('.onb .cta').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1})()`));
     await shot('phone-standalone-step-2');
+    // Author-only reset: hidden unless the page is opened with ?reset=1, and when
+    // used it must clear progress, keep display preferences and land on the cover.
+    await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0'});
+    await waitFor(`!!document.querySelector('.splash,.dash-lite')`);
+    await js(`localStorage.setItem('patientSideSeenIntro','1');state.phase='intro';state.queue=['g-head'];state.idx=0;state.results=[];state.done=false;state.callIntroduced=true;render()`);
+    await delay(250);
+    check('Reset stays hidden without the author flag',await js(`DEVRESET===false&&!document.querySelector('.aa-reset')`));
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0&reset=1'});
+    await waitFor(`!!document.querySelector('.splash,.dash-lite')`);
+    await js(`localStorage.setItem('patientSideSeenIntro','1');localStorage.setItem('patientSidePrefs',JSON.stringify({big:true}));state.phase='intro';state.queue=['g-head'];state.idx=0;state.results=[];state.done=false;state.callIntroduced=true;render();SCORM.save()`);
+    await delay(300);
+    check('Reset appears in Display and help with the author flag',await js(`!!document.querySelector('.aa-pop .aa-reset')`));
+    check('Progress is stored before the reset',await js(`!!localStorage.getItem('patientSideV32')`));
+    await js(`document.querySelector('.aa-reset').click()`);
+    await waitFor(`!!document.querySelector('.splash')`);
+    check('Reset clears saved progress',await js(`!localStorage.getItem('patientSideV32')`));
+    check('Reset forgets that the cover was seen',await js(`!localStorage.getItem('patientSideSeenIntro')`));
+    check('Reset keeps display preferences',await js(`!!localStorage.getItem('patientSidePrefs')`));
+    check('Reset lands on the cover, not the dashboard',await js(`!!document.querySelector('.splash')&&!document.querySelector('.dash-lite')`));
+    check('Cover after reset offers the first-time start',await js(`/Start guided practice/.test(document.body.textContent)`));
     check('No uncaught page errors',errors.length===0);
     check('Source remained unchanged during browser verification',sourceHash()===testedSourceHash);
     fs.writeFileSync(path.join(out,'verification.json'),JSON.stringify({checkedAt:new Date().toISOString(),sourceSha256:testedSourceHash,checks,errors,regression,limitations:['Chrome desktop engine with resized viewport; physical iPhone Safari and Rise host not tested.','Clinical scenario additions and synthetic DBP require educator review.']},null,2));

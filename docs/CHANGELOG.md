@@ -1,5 +1,19 @@
 # Activity change log
 
+## 8 December 2026 - Author reset
+
+The user asked for a reset they can use while reviewing, which returns to the cover slide. It is deliberately **not** visible to learners: the page has to be opened with `?reset=1` in the address for it to exist at all.
+
+- `DEVRESET` reads the flag once at load. When it is set, `aaMenu()` adds "Reset and start over" to the Display &amp; help dropdown, below a rule, in a warning colour. That dropdown is in the top bar on every screen, so the reset is always one click away.
+- `resetAll()` removes `patientSideV32` and `patientSideSeenIntro` from local storage, blanks `cmi.suspend_data`, sets `cmi.core.lesson_status` back to `incomplete`, commits to the LMS, then reloads. The reload re-initialises from empty storage, which also clears the in-memory `state` and the `saved` snapshot taken at load.
+- **Display preferences and collected feedback notes are kept.** Larger text, high contrast and pause survive a reset, as does anything logged through the feedback button; wiping those would lose work unrelated to progress.
+- Clearing `patientSideSeenIntro` is what makes the next screen the cover rather than the dashboard: `home()` sends a returning learner to the dashboard unless the seen flag is absent and there is no progress.
+- The query string survives the reload, so the Reset item is still there for the next run.
+
+Eight checks were added to the verification suite, now 148: hidden without the flag, present with it, progress stored beforehand, progress cleared, seen flag cleared, preferences kept, lands on the cover and not the dashboard, and the cover offers the first-time start button.
+
+Verified: 148 of 148 local Chrome checks pass, no uncaught page errors, matching source checksum. Report: `verification-author-reset-2026-12-08.json`. No clinical behaviour changed. No ZIP created.
+
 ## 8 December 2026 - Monitor screen only, with MAP
 
 The user kept the rebuilt screen but asked for the hardware to go - "the extra button will only serve as a distraction" - and for the mean arterial pressure to be shown, with the screen matching the LIFEPAK 15 layout. Agreed on all three: nothing in the therapy column did anything, so it was competing with the readings for attention.

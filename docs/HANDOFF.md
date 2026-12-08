@@ -37,6 +37,7 @@ Search these anchors in `index.html` rather than relying on line numbers:
 | --- | --- |
 | `Instructor review: readable case copy` | Latest desktop layout/readability rules |
 | `LIFEPAK 15-style training screen` | Bezel, screen and channel layout |
+| `const DEVRESET`, `function resetAll` | Author-only reset behind `?reset=1` |
 | `const RANGE`, `function phys` | Existing draft V3.1 physiology bands |
 | `D('g-head'` | Reviewed head-injury case |
 | `function make` | Randomised encounter values and expected answers |
@@ -144,3 +145,11 @@ At the user’s request the decorative LP15 hardware was removed; the screen, be
 **For clinical review:** MAP is derived from the synthetic diastolic and carries the same caveat as `trainingDBP()`. It is display only and outside the six scoring vitals.
 
 Verified locally: 140 of 140 Chrome checks pass with no uncaught page errors and a matching source checksum (`verification-monitor-screen-2026-12-08.json`), plus layout measurements from 1440px down to 320px with no overflow. Educator sign-off, physical iPhone Safari and hosted Rise checks remain pending. No ZIP created.
+
+## 8 December 2026 - Author reset
+
+Open the activity with `?reset=1` in the address and Display &amp; help gains a "Reset and start over" item. It clears saved progress and the seen-cover flag locally, blanks `cmi.suspend_data` and returns `cmi.core.lesson_status` to `incomplete` in the LMS, then reloads so the next screen is the cover. Display preferences and feedback notes are kept.
+
+**It is not a learner feature.** Without the flag `DEVRESET` is false and the item is not rendered at all, so learners in Rise or on Netlify never see it. If it is ever wanted for learners, it needs a confirmation step first: one stray tap would destroy a completed final check.
+
+Verified locally: 148 of 148 Chrome checks pass with no uncaught page errors and a matching source checksum (`verification-author-reset-2026-12-08.json`). Eight of those checks cover the reset. No clinical behaviour changed. No ZIP created.
