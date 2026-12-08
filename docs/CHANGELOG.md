@@ -1,5 +1,33 @@
 # Activity change log
 
+## 8 December 2026 - Updated vitals criteria
+
+The user supplied an updated/proposed vitals table and asked for the activity to match it. This replaces the previous draft V3.1 physiology bands. Discriminator logic, the score/pass rule and exemption handling are unchanged.
+
+| Parameter | GREEN | YELLOW | RED |
+| --- | --- | --- | --- |
+| Respiratory rate (/min) | 12-22 | 9-11 or 23-34 | <=8 or >=35 |
+| SpO2 (%) | >=95 | 86-94 | <=85 |
+| Heart rate (/min) | 55-110 | 36-54 or 111-159 | <=35 or >=160 |
+| Systolic BP (mmHg) | 105-170 | 81-104 or >170 | <=80 |
+| Temperature (C) | 36.0-38.5 | 32.1-35.9 or >38.5 | <=32.0 |
+| RBS (mmol/L) | 4.0-14.9 | <4.0 or >=15.0 | Clinical RED criteria apply |
+
+- Updated `RANGE` (the quick-reference table) and `phys()` (the scoring function). RBS still never reaches RED on its own, which matches the table's footnote; a check now asserts that.
+- Re-pointed the boundary teaching cases in `PSTORY` onto the new edges. They are generated in pairs that straddle each threshold, so they previously taught the old numbers: SpO2 93/94 became 94/95, HR 49/50 became 54/55 and 120/121 became 110/111, systolic 99/100 became 104/105 and 180/181 became 170/171, temperature 35.4/35.5 became 35.9/36.0 and 39.0/39.1 became 38.5/38.6, RBS 19.9/20.0 became 14.9/15.0, and RR 24/25 became 22/23.
+- Added one case. RR now has a low YELLOW band (9-11) that did not exist before, so the old single `p-rr-9` case became `p-rr-11` (YELLOW) and `p-rr-12` (GREEN). The bank is 115 cases.
+- Brought companion observations back inside GREEN where the new bands had pulled them out, so each boundary case still turns on one value: SpO2 94 to 96 in the RR RED case, HR 54 to 58 and 112 to 108 in two RR cases, and HR 52 to 58 with systolic 104 to 112 in the temperature RED case.
+- Corrected three discriminator cases whose observations had drifted out of GREEN and would have contradicted their own teaching point: suspected sepsis (38.8/112/94 to 38.2/108/96), magnesium sulphate (HR 112 to 108) and the two-sets fever case (post-treatment 38.9 to 38.2, so set 2 is GREEN again).
+- Corrected the explanation on the acute-infection case, which said RR 23 was in the GREEN range. It no longer is.
+- Replaced the verification guard that pinned the old boundaries with a table check covering both sides of all 26 edges, plus the RBS rule.
+- Verified: 126 of 126 local Chrome checks pass, no uncaught page errors, matching source checksum. All 115 cases preserve acuity over 20 generations. Report: `verification-vitals-2026-12-08.json`.
+
+### Raised for clinical review
+
+- The YELLOW discriminator "acute infection with final RR > 22/min" is now redundant with the RR band, because 23 and above is YELLOW physiology. The case meets Step 2 and Step 3 at once.
+- Two cases carry the oxygen discriminator "needs oxygen to keep SpO2 at 94% or above". The GREEN floor is now 95%, so that wording no longer matches the table. It is a CPG discriminator, not a band, so it was left unchanged.
+- Five cases now have more than one finding at the deciding level, so "which finding decides it?" has one keyed answer but more than one defensible one: `y-burns25`, `p-abdo`, `m-rr-temp` and `m-rbs-hr` were already like this; `y-infection` is new, for the reason above. Accepting any finding at the deciding level would resolve all five, but that changes scoring and was not done.
+
 ## 8 December 2026 - Review fixes to the decision header, home links and arrival call
 
 - Restored the within-decision step counter. `qcount` showed the current question title, which duplicated the heading immediately below it; with `.qdots` hidden under the revised navigation, learners had no indication of how many questions remained. It now reads `1 of 3` again, and `Review` on the final step.

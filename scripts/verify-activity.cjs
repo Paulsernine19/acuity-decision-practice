@@ -166,7 +166,18 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     // All bank cases: repeated generation must preserve acuity and use only scoring vitals.
     const regression=await js(`(()=>{const failures=[];for(const c of C)for(let i=0;i<20;i++){const m=make(c);if(m.lvl!==LVL[c.id])failures.push(c.id+': level');for(const v of [m.v,m.v1]){if(Object.keys(v).length!==6)failures.push(c.id+': scoring keys');const d=trainingDBP(v.sbp);if(!(d>0&&d<v.sbp))failures.push(c.id+': DBP')}}return {cases:C.length,failures}})()`);
     check('All '+regression.cases+' cases preserve acuity over 20 generations',regression.failures.length===0);
-    check('GREEN boundary values remain unchanged',await js(`phys('spo2',94)===0&&phys('temp',39)===0&&phys('sbp',180)===0`));
+    // Every edge of the approved vitals criteria, on both sides. 0 GREEN, 1 YELLOW, 2 RED.
+    const bands = {
+      rr:   [[8,2],[9,1],[11,1],[12,0],[22,0],[23,1],[34,1],[35,2]],
+      spo2: [[85,2],[86,1],[94,1],[95,0],[100,0]],
+      hr:   [[35,2],[36,1],[54,1],[55,0],[110,0],[111,1],[159,1],[160,2]],
+      sbp:  [[80,2],[81,1],[104,1],[105,0],[170,0],[171,1]],
+      temp: [[32,2],[32.1,1],[35.9,1],[36,0],[38.5,0],[38.6,1]],
+      rbs:  [[3.9,1],[4,0],[14.9,0],[15,1]]
+    };
+    const bandMismatch = await js(`(()=>{const want=${JSON.stringify(bands)},bad=[];for(const k of Object.keys(want))for(const [v,l] of want[k])if(phys(k,v)!==l)bad.push(k+'='+v+' expected '+l+' got '+phys(k,v));return bad})()`);
+    check('Physiology bands match the approved criteria'+(bandMismatch.length?': '+bandMismatch.join('; '):''),bandMismatch.length===0);
+    check('RBS alone never reaches RED',await js(`[0.1,2,3.9,4,14.9,15,30,60].every(v=>phys('rbs',v)<2)`));
     check('Supplementary vital chart renderers remain available',await js(`[['hr',78],['rr',18],['spo2',97],['sbp',121],['temp',36.8]].every(([k,v])=>vitalChart(k,v).includes('<svg'))`));
     await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
     await js(`(()=>{const prior=state;state={...state,queue:[],results:[],done:false};localStorage.removeItem(SEEN);splashHome();state=prior;window.scrollTo(0,0)})()`);await shot('desktop-opening');

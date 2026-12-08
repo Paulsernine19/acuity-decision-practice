@@ -92,6 +92,14 @@ The [navigation plan](NAVIGATION-PLAN.md) is now implemented locally at the user
 
 Append substantive work to `CHANGELOG.md`. Update feedback status in `FEEDBACK-TRACKER.md` using “implemented,” “locally verified,” “pending instructor review,” or “pending host/device test,” rather than claiming completion from a code edit alone. Preserve source thresholds and the user's no-ZIP instruction.
 
+## 8 December 2026 - Updated vitals criteria
+
+The user supplied an updated vitals table and asked for the activity to match it, which supersedes the earlier instruction to preserve the draft V3.1 bands. `RANGE` and `phys()` now carry: RR 12-22 / 9-11 or 23-34 / <=8 or >=35; SpO2 >=95 / 86-94 / <=85; HR 55-110 / 36-54 or 111-159 / <=35 or >=160; systolic 105-170 / 81-104 or >170 / <=80; temperature 36.0-38.5 / 32.1-35.9 or >38.5 / <=32.0; RBS 4.0-14.9 / <4.0 or >=15.0, with no RBS-only RED. Discriminator logic, the six scoring vitals, the score/pass rule and exemption handling are unchanged.
+
+The boundary cases in `PSTORY` were re-pointed onto the new edges, and companion observations that the new bands had pushed out of GREEN were brought back in, so each boundary case still turns on a single value. RR gained a low YELLOW band, so the bank is now 115 cases. Three discriminator cases (`y-sepsis`, `y-mag`, `t-fever`) had their observations corrected for the same reason.
+
+See the change log for the three items raised for clinical review: the acute-infection discriminator is now redundant with the RR band, the oxygen discriminator still says 94%, and five cases have more than one finding at the deciding level. The verification guard now asserts both sides of every band edge, so an accidental drift fails the suite. 126 of 126 checks pass; report `verification-vitals-2026-12-08.json`.
+
 ## 8 December 2026 - Review fixes
 
 Three defects found while reviewing the 6-8 December work were corrected. The decision header shows `1 of 3` again instead of repeating the question heading, so progress through the decision is visible with `.qdots` hidden. The home screen links are left-aligned with the rest of that screen, and the three overlapping `.dash-lite .dash-links` declarations were merged into one. `state.callIntroduced` is reset when a new journey starts at the guided patient, so the arrival call returns after "Start again from the first patient" or a later retake; previously the flag persisted in local storage and `suspend_data` and the overlay appeared once per device, ever. It still does not repeat when a new phase begins inside one journey, which the existing checks assert.
