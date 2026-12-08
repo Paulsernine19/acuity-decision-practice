@@ -1,5 +1,14 @@
 # Activity change log
 
+## 8 December 2026 - Review fixes to the decision header, home links and arrival call
+
+- Restored the within-decision step counter. `qcount` showed the current question title, which duplicated the heading immediately below it; with `.qdots` hidden under the revised navigation, learners had no indication of how many questions remained. It now reads `1 of 3` again, and `Review` on the final step.
+- Left-aligned the returning-learner home links. `.dash-lite .dash-links` was declared six times and a stray `justify-content:center` from the dashboard pass survived the polish pass, centring "View progress" and "How it works" under an otherwise left-aligned screen. Three overlapping rules were merged into one, which also reduces the override layering on that selector.
+- Fixed the arrival introduction never returning. `state.callIntroduced` is persisted in local storage and `suspend_data` but was never reset, so the dispatch overlay appeared once per device and never again, including after "Start again from the first patient" or a later retake. `start()` now clears it when a new journey begins at the guided patient. It still does not repeat when the final check or targeted practice begins inside the same journey.
+- Added two local checks covering both directions of that behaviour. The existing twenty "No repeated arrival overlay" checks still pass.
+- No clinical content, thresholds, discriminator logic, scoring vitals, pass rule or exemption handling changed. No ZIP created.
+- Verified: 125 of 125 local Chrome checks pass, no uncaught page errors, source checksum matches. Desktop home and phone decision screenshots were visually inspected and confirm both visual fixes. Report: `verification-review-fixes-2026-12-08.json`.
+
 ## 8 December 2026 - Dashboard visual polish
 
 - Refined the photographic dashboard with a wider aligned header, more space before the greeting, a larger regular-weight headline and a restrained dark progress card.

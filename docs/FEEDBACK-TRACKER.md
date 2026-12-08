@@ -25,6 +25,10 @@ The subsequent navigation revision implements the recommendations in NAVIGATION-
 
 Review source locally with the user, obtain clinical approval for the additions, and test the reported physical phone/host combination. Do not create another Rise ZIP until explicitly asked.
 
+## 8 December 2026 - Review fixes
+
+Corrected three defects found when reviewing the 6-8 December work: a duplicated decision header that had replaced the step counter, centred home-screen links in an otherwise left-aligned layout, and an arrival-call flag that was never reset so the introduction appeared once per device rather than once per journey. These are presentation and state defects, not changes to instructor feedback dispositions. 125 of 125 local Chrome checks pass; clinical, device and host reviews listed above remain outstanding.
+
 ## 8 December 2026 - User intro reference
 
 Implemented the requested photographic hero opening locally, using the existing ambulance image and the supplied screenshot for layout direction. Guided practice and optional instructions remain available. Opening-specific local Chrome checks and desktop/short-phone screenshot review passed (`verification-intro-2026-12-08.json`); this does not change instructor feedback dispositions or pending clinical/device/host review.

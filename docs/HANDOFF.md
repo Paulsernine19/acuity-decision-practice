@@ -1,6 +1,6 @@
 # Acuity practice activity handoff
 
-Last updated: 6 December 2026, Asia/Qatar.
+Last updated: 8 December 2026, Asia/Qatar.
 
 This repository contains the HMCAS Adult Acuity Decision Process V3.1 draft practice activity. `index.html` is the editable source: its CSS, case bank, monitor, scoring, navigation, and feedback are in one file. Images are in `assets/`.
 
@@ -91,6 +91,14 @@ The [navigation plan](NAVIGATION-PLAN.md) is now implemented locally at the user
 ## Change tracking rules
 
 Append substantive work to `CHANGELOG.md`. Update feedback status in `FEEDBACK-TRACKER.md` using “implemented,” “locally verified,” “pending instructor review,” or “pending host/device test,” rather than claiming completion from a code edit alone. Preserve source thresholds and the user's no-ZIP instruction.
+
+## 8 December 2026 - Review fixes
+
+Three defects found while reviewing the 6-8 December work were corrected. The decision header shows `1 of 3` again instead of repeating the question heading, so progress through the decision is visible with `.qdots` hidden. The home screen links are left-aligned with the rest of that screen, and the three overlapping `.dash-lite .dash-links` declarations were merged into one. `state.callIntroduced` is reset when a new journey starts at the guided patient, so the arrival call returns after "Start again from the first patient" or a later retake; previously the flag persisted in local storage and `suspend_data` and the overlay appeared once per device, ever. It still does not repeat when a new phase begins inside one journey, which the existing checks assert.
+
+Verified locally: 125 of 125 Chrome checks pass with no uncaught page errors and a matching source checksum (`verification-review-fixes-2026-12-08.json`). Two checks were added for the arrival introduction. Desktop home and phone decision screenshots were inspected. No clinical behaviour changed; educator sign-off, physical iPhone Safari and hosted Rise checks remain pending. No ZIP created.
+
+All work up to this point is now committed on the branch `instructor-feedback-and-visual-revision`. Before this it existed only in the working tree. The published Netlify site still serves the 5 December build until this branch is merged and pushed.
 
 ## 8 December 2026 - Intro slide reference implementation
 

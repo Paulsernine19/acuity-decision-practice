@@ -158,6 +158,11 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
         check('Targeted practice opens after failed final',await js(`state.phase==='practice'&&!!state.current`));
       }
     }
+    // A new journey reintroduces the arrival call; a new phase within one journey does not.
+    await js(`start('intro')`);await delay(200);
+    check('Arrival introduction returns for a new journey',await js(`state.callIntroduced===true&&!!document.querySelector('#dsp-go')`));
+    await click('#dsp-go');
+    check('Arrival introduction is dismissed and not repeated',await js(`!document.querySelector('#dsp-go')`));
     // All bank cases: repeated generation must preserve acuity and use only scoring vitals.
     const regression=await js(`(()=>{const failures=[];for(const c of C)for(let i=0;i<20;i++){const m=make(c);if(m.lvl!==LVL[c.id])failures.push(c.id+': level');for(const v of [m.v,m.v1]){if(Object.keys(v).length!==6)failures.push(c.id+': scoring keys');const d=trainingDBP(v.sbp);if(!(d>0&&d<v.sbp))failures.push(c.id+': DBP')}}return {cases:C.length,failures}})()`);
     check('All '+regression.cases+' cases preserve acuity over 20 generations',regression.failures.length===0);
