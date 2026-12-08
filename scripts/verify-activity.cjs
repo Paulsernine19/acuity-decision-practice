@@ -1,0 +1,205 @@
+/* Local Chrome smoke checks. No npm dependencies, no external requests.
+   Run: node scripts/verify-activity.cjs
+   CHROME_PATH may point to Chrome or Edge on another machine. */
+const fs = require('fs');
+const path = require('path');
+const {spawn} = require('child_process');
+const {pathToFileURL} = require('url');
+const assert = require('assert/strict');
+const crypto = require('crypto');
+const root = path.resolve(__dirname, '..');
+const sourceHash=()=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'index.html'))).digest('hex');
+const testedSourceHash=sourceHash();
+const out = path.join(root, 'output', 'local-review');
+fs.mkdirSync(out, {recursive:true});
+const chrome = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const browser = spawn(chrome, ['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check',
+  '--remote-debugging-pipe', '--disable-background-networking',
+  '--user-data-dir='+path.join(out,'chrome-profile-'+process.pid)], {stdio:['ignore','ignore','pipe','pipe','pipe'],windowsHide:true});
+let seq=0, buffer='', session, errors=[], pending=new Map(), checks=[];
+browser.on('error',e=>{console.error(e);process.exitCode=1});
+browser.stdio[4].on('data',chunk=>{
+  buffer+=chunk.toString(); let end;
+  while((end=buffer.indexOf('\0'))>=0){
+    const line=buffer.slice(0,end);buffer=buffer.slice(end+1);if(!line)continue;
+    const msg=JSON.parse(line);
+    if(msg.id&&pending.has(msg.id)){const p=pending.get(msg.id);pending.delete(msg.id);clearTimeout(p.timer);msg.error?p.reject(new Error(JSON.stringify(msg.error))):p.resolve(msg.result)}
+    if(msg.method==='Runtime.exceptionThrown')errors.push(msg.params.exceptionDetails.text+': '+(msg.params.exceptionDetails.exception?.description||''));
+  }
+});
+function send(method,params={},sid=session){return new Promise((resolve,reject)=>{
+  const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(new Error('CDP timeout: '+method))},method==='Page.captureScreenshot'?30000:15000);
+  pending.set(id,{resolve,reject,timer});browser.stdio[3].write(JSON.stringify({id,method,params,...(sid?{sessionId:sid}:{})})+'\0');
+})}
+async function js(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function key(key,code){await send('Input.dispatchKeyEvent',{type:'keyDown',key,code});await send('Input.dispatchKeyEvent',{type:'keyUp',key,code});await delay(120)}
+async function shot(name){await send('Page.bringToFront');await delay(100);const r=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(r.data,'base64'))}
+async function click(selector){await js(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});if(!b)throw Error('Missing button: '+${JSON.stringify(selector)});if(!b.getClientRects().length||b.closest('[inert]'))throw Error('Button unavailable: '+${JSON.stringify(selector)});b.scrollIntoView({block:'center'});b.click()})()`);await delay(160)}
+function check(name,value){assert(value,name);checks.push(name);console.log('PASS '+name)}
+async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression))return;await delay(100)}throw Error('Timed out: '+expression)}
+(async()=>{
+  try{
+    await send('Browser.getVersion',{},null);
+    const {targetId}=await send('Target.createTarget',{url:'about:blank'},null);
+    session=(await send('Target.attachToTarget',{targetId,flatten:true},null)).sessionId;
+    await send('Page.enable');await send('Runtime.enable');
+    await send('Emulation.setDeviceMetricsOverride',{width:402,height:404,deviceScaleFactor:1,mobile:false});
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?embed=1&lms=0'});
+    await waitFor(`!!document.querySelector('.splash,.dash-lite')`);
+    await js(`localStorage.clear();prefs.still=true;home()`);await delay(200);
+    check('Clinical theme uses a neutral background',await js(`getComputedStyle(document.documentElement).backgroundColor==='rgb(244, 246, 248)'`));
+    check('Decorative colour field is removed',await js(`getComputedStyle(document.body,'::before').display==='none'`));
+    check('Opening primary button follows reference pill shape',await js(`getComputedStyle(document.querySelector('.sp-actions button')).borderRadius==='999px'`));
+    check('Opening screen renders at 402x404',await js(`!!document.querySelector('.sp-actions button')`));
+    check('Guided practice is available without walkthrough',await js(`document.querySelector('.sp-actions button').getAttribute('onclick').includes("start('intro')")`));
+    check('Opening photo fills the slide with a visible overlay',await js(`(()=>{const p=document.querySelector('.sp-photo'),s=document.querySelector('.splash');return getComputedStyle(p).position==='absolute'&&getComputedStyle(p,'::after').display!=='none'&&Math.abs(p.getBoundingClientRect().height-s.getBoundingClientRect().height)<2})()`));
+    await shot('phone-opening');
+    await click('.sp-actions button:nth-child(2)');
+    for(let i=0;i<4;i++){
+      check('Onboarding step '+(i+1)+' reachable',await js(`ob===${i}&&!!document.querySelector('.onb .cta')`));
+      check('Onboarding artwork '+(i+1)+' does not overlap heading',await js(`(()=>{const art=document.querySelector('.onb-art'),child=art.querySelector(':scope > :not(.a-glow)'),heading=document.querySelector('.onb h1');return child.getBoundingClientRect().bottom<=heading.getBoundingClientRect().top+1})()`));
+      await js(`document.querySelector('.onb .cta').scrollIntoView({block:'center'})`);
+      check('Onboarding Continue '+(i+1)+' can scroll into frame',await js(`(()=>{const r=document.querySelector('.onb .cta').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1})()`));
+      if(i===1)await shot('phone-onboarding-step-2');
+      await click('.onb .cta');
+    }
+    await waitFor(`!!document.querySelector('#dsp-go')`);await click('#dsp-go');
+    check('Guided patient opens after onboarding',await js(`state.phase==='intro'&&!!state.current&&!document.getElementById('app').inert`));
+    // The intro patient is randomised. Use the reviewed head-injury case for
+    // deterministic clinical presentation and guided-answer checks below.
+    await js(`state.queue=['g-head'];state.idx=0;state.setsOk=false;render()`);await delay(200);
+    check('Subsequent calls are inline without mandatory overlay',await js(`!document.querySelector('#dsp-go')&&!!document.querySelector('.call-brief')`));
+    check('Head-injury case shows treatment section',await js(`state.current.id==='g-head'&&!!document.querySelector('.management')`));
+    check('Patient identity uses the neutral silhouette',await js(`!!document.querySelector('.portrait [aria-label="Simulated patient"]')`));
+    check('Record entries use flat row styling',await js(`getComputedStyle(document.querySelector('.record.epcr li')).boxShadow==='none'&&getComputedStyle(document.querySelector('.record.epcr li')).borderRadius==='0px'`));
+    check('Phone tools fit inside header',await js(`(()=>{const b=document.querySelector('.aa-btn').getBoundingClientRect(),t=document.querySelector('.tools-label').getBoundingClientRect();return b.right<=innerWidth&&t.right<=b.right&&t.left>=b.left})()`));
+    await shot('phone-patient');
+    await js(`window.scrollTo(0,400)`);await delay(100);
+    check('Phone view switcher stays reachable during scroll',await js(`(()=>{const r=document.querySelector('.case-navigation-bar').getBoundingClientRect();return r.top>=-1&&r.top<=1&&r.bottom<=innerHeight})()`));
+    check('Phone view switcher has an opaque reading surface',await js(`getComputedStyle(document.querySelector('.case-navigation-bar')).backgroundColor==='rgb(244, 246, 248)'`));
+    await click('[data-case-view="vitals"]');
+    check('Mobile views hide unrelated panels',await js(`getComputedStyle(document.getElementById('panel-patient')).display==='none'&&getComputedStyle(document.getElementById('panel-vitals')).display!=='none'`));
+    check('BP has systolic and diastolic in both sets',await js(`document.querySelectorAll('.mon-bp small').length===2`));
+    await js(`document.querySelector('.lp-device').scrollIntoView({block:'start'})`);await shot('phone-monitor');
+    await click('#mont2');
+    await click('[data-case-view="decision"]');
+    check('Mobile decisions are in document flow',await js(`getComputedStyle(document.getElementById('decide')).position!=='fixed'&&getComputedStyle(document.getElementById('sheetbody')).display!=='none'`));
+    for(const [n,v] of [[0,1],[1,0],[2,0],[3,0],[4,0]])await click(`#g${n} button[onclick*="gAnswer(${n},${v},"]`);
+    await delay(950);
+    await click('#decision-continue');
+    check('Missing selection stays on current question with guidance',await js(`qi===0&&!document.getElementById('need').classList.contains('hidden')`));
+    await click('[data-level="0"]');
+    check('Selecting acuity does not advance automatically',await js(`qi===0&&ans===0`));
+    await js(`document.getElementById('q1').focus()`);await key('g','KeyG');
+    check('Keyboard selection does not advance automatically',await js(`qi===0&&ans===0`));
+    await shot('phone-decision');
+    await click('[data-case-view="patient"]');
+    await click('[data-case-view="vitals"]');
+    check('Observation set survives clinical-view switching',await js(`document.getElementById('mont2').getAttribute('aria-selected')==='true'`));
+    await click('[data-case-view="decision"]');
+    check('Answer survives clinical-view switching',await js(`ans===0&&document.querySelector('[data-level="0"]').getAttribute('aria-pressed')==='true'`));
+    await click('.aa-btn');await click('.aa-pop button:last-child');
+    check('Help opens without losing answers',await js(`!!document.querySelector('.navigation-help')&&ans===0`));
+    await click('.navigation-help .ref-x');
+    await js(`document.getElementById('q1').focus()`);await key('Enter','Enter');
+    check('Enter explicitly continues the selected answer',await js(`qi===1`));
+    await js(`document.querySelector('[data-reason="'+state.current.opts.findIndex(o=>o.ok)+'"]').click()`);await delay(400);
+    check('Selecting finding does not advance automatically',await js(`qi===1`));
+    await click('#decision-continue');
+    await click('[data-disp="tr"]');
+    await click('#decision-continue');
+    await click('.rv-c');
+    check('Review Change returns to editable acuity',await js(`qi===0&&ans===0&&dsel==='tr'`));
+    await click('#decision-continue');await click('#decision-continue');await click('#decision-continue');
+    await click('[data-conf="c"]');
+    check('Confidence selection does not submit',await js(`conf==='c'&&!submitted&&state.results.length===0`));
+    await js(`document.getElementById('q4').focus()`);await key('1','Digit1');
+    check('Keyboard confidence does not submit',await js(`conf==='g'&&!submitted&&state.results.length===0`));
+    await click('[data-conf="c"]');
+    await click('[data-case-view="vitals"]');await click('[data-case-view="decision"]');
+    check('Confidence and review survive view switching',await js(`qi===3&&conf==='c'&&document.querySelector('[data-conf="c"]').getAttribute('aria-pressed')==='true'&&!submitted`));
+    await click('.ab-qr');await click('.ref-x');
+    check('Quick reference preserves decision state',await js(`ans===0&&dsel==='tr'&&conf==='c'&&!document.getElementById('app').inert`));
+    await js(`document.querySelector('[data-conf="c"]').scrollIntoView({block:'center'})`);
+    await shot('phone-review');
+    await js(`showCaseView('patient');window.scrollTo(0,350);caseView.scrolls.patient=window.scrollY;showCaseView('decision');showCaseView('patient')`);
+    check('Clinical view restores previous scroll position',await js(`Math.abs(window.scrollY-caseView.scrolls.patient)<2`));
+    await click('[data-case-view="decision"]');
+    await click('#submit');
+    check('Guided answer submits correctly',await js(`state.results.length===1&&state.results[0].ok`));
+    check('Next navigation available after feedback',await js(`!document.getElementById('submit').hidden&&!document.getElementById('submit').disabled`));
+    check('Feedback has one visible primary action',await js(`[...document.querySelectorAll('button.primary')].filter(b=>b.getClientRects().length&&!b.hidden).length===1`));
+    await shot('phone-feedback');
+    await click('#submit');
+    check('Guided patient reaches review',await js(`!!document.querySelector('.res')`));
+    for(const correct of [true,false]){
+      await js(`start('final')`);await delay(200);
+      for(let i=0;i<10;i++){
+        check('No repeated arrival overlay '+(correct?'pass':'fail')+' patient '+(i+1),await js(`!document.querySelector('#dsp-go')`));
+        await click('[data-case-view="decision"]');
+        const level=await js(correct?'state.current.lvl':'state.current.lvl===2?0:2');
+        await click(`[data-level="${level}"]`);
+        await click('#decision-continue');
+        const reason=await js(`state.current.opts.findIndex(o=>${correct?'o.ok':'!o.ok'})`);
+        await click(`[data-reason="${reason}"]`);
+        await click('#decision-continue');
+        if(level===0){await click(`[data-disp="${await js(correct?'state.current.disp':"'tr'")}"]`);await click('#decision-continue')}
+        else check('Transport automatically assigned and explained '+i+' '+correct,await js(`dsel==='transport'&&!!document.querySelector('.rv-auto')`));
+        await click('[data-conf="c"]');
+        await click('#submit');
+        check('Final check defers detailed feedback '+i+' '+correct,await js(`!document.querySelector('#feedback .fb-more')&&document.getElementById('feedback').textContent.includes('Feedback follows')`));
+        await click('#submit');
+      }
+      check(correct?'Full 10-patient check passes with correct answers':'Failed check offers targeted practice',await js(correct?`state.done&&state.results.length===10&&state.results.every(r=>r.ok)&&state.best.final.pass`:`state.done&&state.need&&state.focus.length>0&&!!document.querySelector('.res-acts button')`));
+      await js(`window.scrollTo(0,0)`);await shot(correct?'phone-results-pass':'phone-results-practice');
+      if(!correct){
+        await click('.res-acts button');
+        check('Targeted practice opens after failed final',await js(`state.phase==='practice'&&!!state.current`));
+      }
+    }
+    // All bank cases: repeated generation must preserve acuity and use only scoring vitals.
+    const regression=await js(`(()=>{const failures=[];for(const c of C)for(let i=0;i<20;i++){const m=make(c);if(m.lvl!==LVL[c.id])failures.push(c.id+': level');for(const v of [m.v,m.v1]){if(Object.keys(v).length!==6)failures.push(c.id+': scoring keys');const d=trainingDBP(v.sbp);if(!(d>0&&d<v.sbp))failures.push(c.id+': DBP')}}return {cases:C.length,failures}})()`);
+    check('All '+regression.cases+' cases preserve acuity over 20 generations',regression.failures.length===0);
+    check('GREEN boundary values remain unchanged',await js(`phys('spo2',94)===0&&phys('temp',39)===0&&phys('sbp',180)===0`));
+    check('Supplementary vital chart renderers remain available',await js(`[['hr',78],['rr',18],['spo2',97],['sbp',121],['temp',36.8]].every(([k,v])=>vitalChart(k,v).includes('<svg'))`));
+    await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+    await js(`(()=>{const prior=state;state={...state,queue:[],results:[],done:false};localStorage.removeItem(SEEN);splashHome();state=prior;window.scrollTo(0,0)})()`);await shot('desktop-opening');
+    await js(`dashboard();window.scrollTo(0,0)`);
+    check('Dashboard photograph fills the screen',await js(`(()=>{const s=document.querySelector('.dash-lite').getBoundingClientRect(),p=document.querySelector('.dash-art').getBoundingClientRect();return s.width===innerWidth&&s.height>=innerHeight&&Math.abs(p.width-s.width)<2&&Math.abs(p.height-s.height)<2})()`));
+    check('Dashboard primary action matches the intro',await js(`getComputedStyle(document.querySelector('.dash-hero>button')).borderRadius==='999px'`));
+    check('Dashboard progress title stays readable',await js(`getComputedStyle(document.querySelector('.dh-txt b')).color==='rgb(255, 255, 255)'`));
+    check('Dashboard display control matches rounded tools',await js(`getComputedStyle(document.querySelector('.aa-btn')).borderRadius==='999px'`));
+    await shot('desktop-dashboard');
+    await send('Emulation.setDeviceMetricsOverride',{width:402,height:404,deviceScaleFactor:1,mobile:false});
+    await shot('phone-dashboard');
+    check('Phone dashboard has no horizontal overflow',await js(`document.documentElement.scrollWidth<=innerWidth`));
+    await js(`document.querySelector('.dash-hero>button').scrollIntoView({block:'center'})`);
+    check('Phone dashboard primary action is reachable',await js(`(()=>{const r=document.querySelector('.dash-hero>button').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()`));
+    await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+    await js(`state.phase='intro';state.queue=['g-head'];state.idx=0;state.results=[];state.done=false;state.setsOk=false;render()`);await delay(200);
+    check('Desktop decisions span the two content columns',await js(`getComputedStyle(document.querySelector('.encounter')).gridTemplateAreas.includes('"dec dec"')`));
+    await shot('desktop-patient');
+    await js(`document.getElementById('decide').scrollIntoView({block:'start'})`);await shot('desktop-decisions');
+    await js(`state.phase='final';state.setsOk=true;render();selectLevel(0);continueDecision();selectReason(state.current.opts.findIndex(o=>o.ok));continueDecision();selectDisp('tr');continueDecision();document.getElementById('decide').scrollIntoView({block:'start'})`);
+    await shot('desktop-review');
+    await js(`toggleAa(true)`);await key('Escape','Escape');
+    check('Escape closes Display and help menu',await js(`document.getElementById('aa-pop').hidden`));
+    for(const [width,height,big] of [[320,568,false],[736,414,false],[402,404,true]]){
+      await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+      await js(`prefs.big=${big};applyPrefs();showCaseView('decision',false);document.getElementById('submit').scrollIntoView({block:'center'})`);await delay(100);
+      check('Submit reachable at '+width+'x'+height+(big?' larger text':''),await js(`(()=>{const r=document.getElementById('submit').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})()`));
+      check('No horizontal page overflow at '+width+'x'+height+(big?' larger text':''),await js(`document.documentElement.scrollWidth<=innerWidth+1`));
+    }
+    await send('Emulation.setDeviceMetricsOverride',{width:402,height:404,deviceScaleFactor:1,mobile:false});
+    await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0'});
+    await waitFor(`!!document.querySelector('.splash,.dash-lite')`);
+    await js(`prefs.still=true;onboard(1,1);document.querySelector('.onb .cta').scrollIntoView({block:'center'})`);
+    check('Standalone phone step 2 Continue is reachable',await js(`(()=>{const r=document.querySelector('.onb .cta').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1})()`));
+    await shot('phone-standalone-step-2');
+    check('No uncaught page errors',errors.length===0);
+    check('Source remained unchanged during browser verification',sourceHash()===testedSourceHash);
+    fs.writeFileSync(path.join(out,'verification.json'),JSON.stringify({checkedAt:new Date().toISOString(),sourceSha256:testedSourceHash,checks,errors,regression,limitations:['Chrome desktop engine with resized viewport; physical iPhone Safari and Rise host not tested.','Clinical scenario additions and synthetic DBP require educator review.']},null,2));
+  }catch(e){console.error(e);fs.writeFileSync(path.join(out,'failure.txt'),String(e.stack)+'\n'+errors.join('\n'));process.exitCode=1}
+  finally{try{await send('Browser.close',{},null)}catch{}browser.kill()}
+})();

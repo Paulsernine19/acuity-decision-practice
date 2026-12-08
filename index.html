@@ -1,4 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acuity Decision Practice | HMCAS Adult Acuity Decision Process</title>
+<script>
+/* An iframe's viewport belongs to the code block, not the outer lesson page. */
+if(window.self!==window.top||new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embedded');
+</script>
 <style>
 :root{
  --blue:#0077b8;--blue-d:#005c8f;--blue-l:#3aa6e4;--blue-t:#e3f1fb;
@@ -1577,6 +1581,443 @@ details .tv{margin:10px 0}
  .dash-lite .dash-links{grid-area:6/1;justify-content:flex-start;margin-top:18px}
  .dash-lite .dash-art{grid-area:2/2/8/3;margin:8px 0 0;max-height:none}
 }
+/* Fill the available code block instead of capping the activity at 1180px. */
+html.embedded,html.embedded body{width:100%;min-height:100%;min-height:100dvh}
+.embedded main,.embedded main:has(.dash-lite){width:100%;max-width:none;padding:12px clamp(10px,2vw,28px) 24px}
+.embedded .dash,.embedded .dash.dash-lite,.embedded .dark{width:100%;max-width:none}
+.embedded .dark{min-height:calc(100dvh - 24px)}
+.embedded .dash-lite{min-height:calc(100dvh - 36px)}
+/* Opening screens reach the iframe edges without relying on Rise settings. */
+.embedded body.immersive{padding-bottom:0}
+.embedded body.immersive main{padding:0}
+.embedded body.immersive .dark{margin:0;min-height:100vh;min-height:100dvh;border-radius:0;box-shadow:none}
+/* Keep decisions in the document flow: fixed drawers can be clipped by an LMS
+   iframe, especially when the outer page is scrolled on a phone. */
+@media(max-width:1023px){
+ .embedded body.on-enc main,.embedded body.sheet-open main,.embedded body.on-next main{padding-bottom:24px}
+ .embedded .enc-decide:not(.done){position:relative;inset:auto;max-width:none;margin:18px 0 0;padding:16px 12px;border-radius:24px;background:#f6f8fa}
+ .embedded .enc-decide .sheet-dock,.embedded .enc-decide .sheet-bar{display:none}
+ .embedded .enc-decide:not(.done) .sheet-body,
+ .embedded .enc-decide.open:not(.done) .sheet-body,
+ .embedded .enc-decide.open.full:not(.done) .sheet-body{display:block;height:auto;min-height:0;max-height:none;overflow:visible;padding:0;animation:none}
+ .embedded .sheet-sum{position:relative;top:auto;margin:0 0 12px}
+ .embedded .enc-decide:not(.done) #submit{position:static;width:100%;margin-top:14px}
+ .embedded .next-dock{display:none}
+ .embedded .row.acuity{flex-wrap:wrap}
+ .embedded .acuity button{flex:1 1 88px;min-height:48px}
+}
+/* Rise phone previews have a short iframe: reserve room for the start button
+   instead of letting the decorative photo consume nearly half the frame. */
+@media(max-width:600px){
+ html.embedded{height:100%;overflow-y:auto}
+ .embedded .splash{grid-template-rows:auto 1fr;align-content:start}
+ .embedded .splash .sp-photo{height:clamp(72px,22dvh,140px);min-height:0}
+ .embedded .splash .sp-photo img{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);border-radius:16px}
+ .embedded .splash .sp-body{margin:0;padding:8px 18px 18px;justify-content:center}
+ .embedded .sp-logo img{width:120px}
+ .embedded .sp-pill{margin-top:10px;padding:4px 10px;font-size:.65rem}
+ .embedded .splash h1{font-size:clamp(1.6rem,7.8vw,2.2rem);margin:10px 0 8px}
+ .embedded .sp-sub{font-size:.8rem;line-height:1.4;margin:0 0 14px}
+ .embedded .sp-actions{width:100%;gap:8px}
+ .embedded .sp-actions button{min-height:48px;padding:10px 16px}
+ .embedded .sp-tools{top:12px;right:12px;gap:6px}
+ .embedded .onb-art{height:clamp(140px,28dvh,230px)}
+ .embedded .onb h1{margin-top:12px}
+ .embedded .onb-dots{margin:12px 0}
+}
+/* Keep overlays usable at the iframe's height, including landscape phones. */
+.embedded .ref{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+.embedded .ref-b{min-height:0}
+.embedded .ifb-wrap{overflow-y:auto}
+.embedded .ifb{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+.embedded button,.embedded summary{scroll-margin-block:16px}
+@media(max-width:820px) and (min-width:601px){
+ .embedded .splash{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:1fr}
+ .embedded .splash .sp-photo{height:auto;min-height:100%;order:0}
+ .embedded .splash .sp-body{padding:24px}
+ .embedded .sp-pill{margin-top:14px}
+ .embedded .sp-sub{margin-bottom:18px}
+}
+@media(max-height:450px){
+ .embedded .splash h1{font-size:clamp(1.6rem,4vw,2.6rem)}
+ .embedded .splash .sp-body{padding:16px}
+ .embedded .sp-pill{margin-top:8px}
+ .embedded .sp-sub{margin-bottom:12px}
+ .embedded .onb-art{height:140px}
+}
+@media(max-width:600px) and (max-height:360px){
+ .embedded .splash .sp-photo{display:none}
+ .embedded .splash{grid-template-rows:1fr}
+ .embedded .splash .sp-body{padding-top:56px}
+}
+/* LP15-inspired training monitor. Hardware markings are decorative; only
+   observation-set tabs and pause are interactive. */
+.lp-device{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px;padding:12px;border:1px solid #606367;border-radius:20px;background:linear-gradient(145deg,#62656a,#35373b 45%,#484a4d);box-shadow:inset 0 2px 2px #ffffff45,inset 0 -3px 3px #0008,0 12px 24px -16px #000b}
+.lp-display{min-width:0;padding:7px;border-radius:8px;background:#141619;border:2px solid #242629;box-shadow:inset 0 1px 5px #000}
+.lp-status{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 7px;font-family:Arial,sans-serif;color:#e7ebed;font-size:.66rem;letter-spacing:.04em}
+.lp-status b{color:#f1f3f4;font-size:.76rem}.lp-status span{color:#a9b5bf;font-size:.6rem}
+.lp-device .monitor{border-radius:2px;padding:3px;gap:3px;background:#000;box-shadow:none}
+.lp-device .mon-p{gap:2px;background:#000}
+.lp-device .mon-row{grid-template-columns:minmax(88px,24%) minmax(0,1fr);gap:2px;min-height:82px}
+.lp-device .mv,.lp-device .mon-w{border-radius:0;background:#000;box-shadow:none}
+.lp-device .mv{padding:4px 7px 6px;border-right:1px solid #39464e;border-bottom:1px solid #20282e}
+.lp-device .mon-l{font-size:.65rem;letter-spacing:.02em;border-top:5px solid #263b4d;padding-top:3px}
+.lp-device .mon-l small{font-size:.58rem;color:#a7b3bb}
+.lp-device .mon-v{font-family:Arial,sans-serif;font-size:2.6rem;font-weight:700;letter-spacing:-.04em;text-shadow:0 0 5px #ffffff18}
+.lp-device .mon-w svg{top:14px;bottom:8px;height:calc(100% - 22px)}
+.lp-device .mon-w svg path{filter:none;opacity:.9}
+.lp-device .mon-wl{left:auto;right:5px;top:3px;font-size:.6rem}
+.lp-device .mon-foot{gap:2px;border-top:1px solid #263b4d}
+.lp-device .mon-foot .mon-v{font-size:1.8rem}
+.lp-device .mon-top{gap:4px;margin-bottom:3px}
+.lp-device .mon-tabs{gap:3px;padding:0}
+.lp-device .mon-tab{min-height:44px;border-radius:3px;padding:5px 7px;background:#17232d;box-shadow:inset 0 0 0 1px #40515f}
+.lp-device .mon-tab[aria-selected="true"]{background:#314c60;box-shadow:inset 0 -3px 0 #77b6dd}
+.lp-device .mon-tab b{font-size:.65rem}.lp-device .mon-tab span{font-size:.65rem}
+.lp-device .mon-pause{width:40px;min-height:44px;border-radius:3px;background:#17232d}
+.lp-device .mv.band-1,.lp-device .mv.band-2{box-shadow:inset 0 0 0 2px var(--bc)}
+.lp-device .mv.decider{box-shadow:inset 0 0 0 3px var(--bc)}
+.lp-hardware{display:flex;flex-direction:column;gap:9px;padding-top:8px;user-select:none}
+.lp-key{display:flex;align-items:center;justify-content:center;min-height:23px;border:1px solid #777b7e;border-radius:99px;background:linear-gradient(#202225,#070809);box-shadow:0 1px 2px #0009;color:#f6f6f6;font:bold 8px Arial,sans-serif;letter-spacing:.06em;text-align:center}
+.lp-key.on{background:#00895d}.lp-key.yellow{background:#ffc42c;color:#28230e}.lp-key.red{align-self:center;width:34px;height:34px;border-radius:50%;background:#df342f;color:white;font-size:22px}
+.lp-knob{width:64px;height:64px;align-self:center;margin-top:auto;border:5px solid #131516;border-radius:50%;background:radial-gradient(circle,#151719 0 35%,#33363a 37% 44%,#0a0b0c 46% 65%,#53575a 67%);box-shadow:0 0 0 2px #93989a,inset 0 0 0 2px #050606}
+.lp-base{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 5px 0;color:#d3d8dc;font:9px Arial,sans-serif;letter-spacing:.08em}
+.lp-device .mon-bp{display:flex;justify-content:flex-end;align-items:baseline;flex-wrap:wrap;gap:1px}
+.lp-device .mon-bp small{font-size:.72em;color:inherit;font-weight:inherit}
+.lp-printer{width:45%;height:10px;border-radius:2px;background:#17191c;box-shadow:inset 0 2px 3px #000,0 1px 0 #96999b}
+@container(max-width:420px){.lp-hardware{display:none}.lp-display{grid-column:1/-1}.lp-base{font-size:8px}.lp-device .mon-row{grid-template-columns:85px minmax(0,1fr);min-height:74px}.lp-device .mon-v{font-size:2.25rem}.lp-device .mon-foot .mon-v{font-size:1.55rem}}
+@media(max-width:600px){.lp-device{grid-template-columns:minmax(0,1fr);padding:8px;gap:6px;border-radius:14px}.lp-hardware{display:none}.lp-display{padding:4px}.lp-status span{display:none}.lp-device .mon-tab span{font-size:.62rem}.lp-device .mon-foot{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Instructor review: readable case copy and a full-width decision workspace. */
+.record li,.cc p{font-size:1rem;line-height:1.6}
+.management{margin-top:14px;padding:0;overflow:hidden}
+.management ul{padding:10px}
+.management .epcr-h h2{font-size:1rem;letter-spacing:0;font-weight:700;color:var(--ink)}
+.matrix-note{margin:12px 0;padding:12px 14px;border-left:3px solid var(--blue);border-radius:10px;background:#eaf4fb;font-size:.9rem;line-height:1.55;color:var(--ink-2)}
+.bp-note{font-size:.8rem;line-height:1.5;color:var(--muted);margin:10px 2px}
+@media(min-width:1200px){
+ main{max-width:1440px}
+ .encounter{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"case vit" "dec dec";grid-template-rows:auto auto;gap:24px}
+ .enc-case.pin{position:static}
+ .enc-decide{padding:24px}
+ .enc-decide .sheet-body:has(>.guide){display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:26px;align-items:start}
+ .enc-decide .sheet-body:has(>#qs.hidden){grid-template-columns:minmax(0,1fr)}
+ .enc-decide .guide{margin:0}
+ .enc-decide .rv{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .enc-decide .rv-row{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px}
+ .enc-decide .rv-v{text-align:left;overflow-wrap:anywhere}
+}
+/* A short phone screen must scroll naturally even when opened outside Rise. */
+@media(max-width:600px) and (max-height:600px){
+ .onb-art{height:140px;flex-shrink:0}
+ .onb-art{overflow:hidden}
+ .onb-art>:not(.a-glow){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.5);transform-origin:center}
+ .onb-stage{flex:0 0 auto;justify-content:flex-start}
+ .onb{min-height:100dvh;overflow:visible;gap:8px}
+ .onb h1{font-size:1.65rem;margin:12px 0 8px}
+ .onb-stage p{font-size:.95rem}
+ .onb-dots{margin:8px 0}
+ .onb .cta{flex-shrink:0;min-height:48px}
+}
+/* Navigation revision: deliberate answers, clinical views, one primary action. */
+.case-navigation-bar{display:none}
+body.case-navigation{overflow-x:clip}
+.call-brief{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#e9f3fa;color:#315568}
+.call-brief span{font-size:.72rem;font-weight:700;letter-spacing:.04em}.call-brief b{font-size:.9rem}
+.decision-context{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 0 14px;border-bottom:1px solid #dfe7ed;margin-bottom:14px;font-size:.9rem}
+.decision-context .lnk{min-height:44px;padding:6px 10px}
+.case-navigation .sheet-sum,.case-navigation .sheet-dock,.case-navigation .next-dock,.case-navigation .kbd-hint{display:none!important}
+.case-navigation .enc-decide:not(.done){position:static;inset:auto;max-width:none;margin:0;padding:24px;border-radius:24px;background:#ffffffd9}
+.case-navigation .enc-decide:not(.done) .sheet-body{display:block;height:auto;min-height:0;max-height:none;overflow:visible;padding:0;animation:none}
+.case-navigation .qnav{grid-template-columns:1fr auto;gap:12px;margin-bottom:14px}.case-navigation .qdots{display:none}
+.question-caption{font-size:.68rem;font-weight:800;letter-spacing:.09em;color:var(--muted)}
+.case-navigation .qcount{font-size:.8rem;max-width:none;text-align:right}
+.decision-actions{display:flex;gap:12px;align-items:center;justify-content:space-between;position:sticky;bottom:0;z-index:4;padding:14px 0 8px;background:#fcfdfdf5;backdrop-filter:blur(10px);border-top:1px solid #e0e8ee;margin-top:18px}
+.decision-actions .primary{flex:1;max-width:420px;min-height:50px;margin:0}
+.case-navigation .enc-decide #submit{position:static!important;margin:0!important;width:auto}
+.case-navigation .enc-decide.done #submit{display:block}
+.case-navigation .decision-actions #qback{min-height:48px;padding:10px 18px}
+.case-navigation .appbar .jumps{display:none!important}.case-navigation .ab-count{white-space:nowrap}
+.case-navigation .ab-mid,.case-navigation.compact .ab-mid{display:flex}
+.case-navigation .ab-tools{margin-left:auto}.tools-label{font-size:.78rem;font-weight:700;white-space:nowrap}
+.aa-btn{padding:8px 14px!important;min-height:44px}.navigation-help ol{padding-left:22px;line-height:1.7}
+.appbar button.aa-btn{width:auto;height:auto;min-width:0}
+.navigation-help li{margin-bottom:10px}.view-actions{display:none}
+.case-navigation .enc-decide .feedback{margin:12px 0}.case-navigation .feedback .fb-h{font-size:1.1rem}
+@media(min-width:1200px){
+ .case-navigation .enc-decide .sheet-body:has(>.guide){display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:0 24px}
+ .case-navigation .enc-decide .sheet-body:has(>#qs.hidden){grid-template-columns:1fr}
+}
+@media(max-width:1023px){
+ .case-navigation main,.embedded .case-navigation main{padding-bottom:18px!important}
+ .case-navigation .case-navigation-bar{display:block;position:sticky;top:0;z-index:30;padding:8px 0 10px;background:#f4f7f9f5;backdrop-filter:blur(14px);margin-bottom:14px}
+ .case-progress{display:block;margin:0 4px 8px;font-size:.8rem;font-weight:700;color:var(--muted)}
+ .case-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:18px;background:#e4edf3}
+ .case-views button{min-height:44px;border-radius:14px;padding:8px;font-size:.9rem;box-shadow:none;background:transparent;color:#365465}
+ .case-views button[aria-pressed="true"]{background:#fff;color:#00689f;box-shadow:0 2px 6px #16394d16}
+ .case-navigation [data-case-panel]{display:none!important}
+ .case-navigation[data-case-view="patient"] [data-case-panel="patient"],.case-navigation[data-case-view="vitals"] [data-case-panel="vitals"],.case-navigation[data-case-view="decision"] [data-case-panel="decision"]{display:block!important}
+ .case-navigation .encounter{display:block}
+ .case-navigation .enc-decide:not(.done){padding:16px 12px}
+ .case-navigation .decision-context{padding-top:0;font-size:.84rem}
+ .case-navigation .view-actions{display:flex;position:sticky;bottom:0;z-index:4;background:#f5f7f9f5;backdrop-filter:blur(12px);padding:10px 0 4px;margin-top:12px}
+ .view-actions button{width:100%;min-height:48px}
+ .case-navigation .appbar:not(.dash-top){position:relative;z-index:36;background:none;box-shadow:none;padding:4px 0;margin:0 0 8px;border-radius:0}
+ .case-navigation.compact .appbar:not(.dash-top){margin:0 0 8px;padding:4px 0}
+ .case-navigation .ab-logo,.case-navigation .ab-count,.case-navigation .appbar .dots,.case-navigation .ab-prog{display:none!important}
+ .case-navigation .ab-mid span{display:none}.case-navigation .ab-tools{gap:4px}
+ .case-navigation .ab-qr{min-width:44px;padding:8px}.case-navigation .ab-ql{display:none}
+ .case-navigation .aa-btn{padding:8px 10px!important}
+ .case-navigation .phead{margin-top:0}.case-navigation .phead h1{font-size:1.65rem}
+ .case-navigation .enc-vitals .obs-h{margin-top:0}
+ .case-navigation .conf-row{gap:6px}.case-navigation .conf-row button{font-size:.8rem;padding:10px 4px;min-height:48px;flex-wrap:wrap}
+}
+@media(max-height:500px){.decision-actions,.case-navigation .view-actions{position:static;backdrop-filter:none}}
+@media(max-width:360px){.case-navigation .ab-mid b{font-size:.78rem}.tools-label{font-size:.7rem}.case-navigation .ab-row{gap:4px}}
+/* Clinical casebook visual system: content and equipment establish hierarchy. */
+:root{--ink:#172b3a;--ink-2:#334a5a;--muted:#526271;--line:#dce3e9;--navy:#172b3a;--glass:#fff;--glass-soft:#fff;--edge:inset 0 0 0 1px #dce3e9;--lift:0 2px 8px #172b3a08;--lift-sm:none;--blur:none;--r-sm:6px;--r-md:8px;--r-lg:12px;--r-xl:16px;--sh-1:none;--sh-2:0 2px 8px #172b3a08;font-family:"Plus Jakarta Sans","Segoe UI",system-ui,Arial,sans-serif;font-size:16px}
+html{background:#f4f6f8}
+body:before,.orbs{display:none!important}
+h1{font-size:clamp(1.75rem,3vw,2.2rem);font-weight:650;letter-spacing:-.035em;line-height:1.15}
+h1 em,.splash h1 em,.dash h1 em{font-style:normal!important;color:var(--blue)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+p{line-height:1.65}
+button{border-radius:8px;transition:background .15s,border-color .15s,box-shadow .15s}
+button.primary,.dark button.go,.dark button.light{border-radius:8px;background:var(--blue);box-shadow:none;color:#fff;font-weight:650;letter-spacing:0}
+button.primary:hover,.dark button.go:hover{background:#005f95;box-shadow:none}
+button:not(.primary):not(.mon-tab):not(.mon-pause){backdrop-filter:none;-webkit-backdrop-filter:none}
+button:active{transform:none}
+button:focus-visible,summary:focus-visible{outline:3px solid #0077b8;outline-offset:3px}
+.panel,.phead,.cc,.record,.feedback,.guide,.rv-row,.focus,.rs,.cats,.res-hero{background:#fff;box-shadow:none;border:1px solid var(--line);border-radius:12px}
+.appbar:not(.dash-top){background:#f4f6f8;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0 14px;box-shadow:none}
+.appbar button.ab-btn{background:#fff;border:1px solid var(--line);box-shadow:none;color:var(--ink);border-radius:8px}
+.appbar button.ab-btn:hover{background:#edf3f7;box-shadow:none}
+.ab-logo{padding:0;background:none;border-radius:0}.ab-logo img{width:120px}
+.ab-mid b{color:var(--ink);font-weight:650}.ab-mid span{color:var(--muted)}
+.ab-count{background:#e9f2f8;color:#005f95;border-radius:6px;font-size:.8rem}
+.aa-pop{border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #172b3a1a;animation:none}
+.aa-pop button{border:0;border-radius:6px}
+.call-brief{background:transparent;border-left:3px solid var(--blue);border-radius:0;padding:3px 0 3px 12px;margin:0 0 16px;color:var(--muted)}
+.call-brief span{font-size:.7rem;letter-spacing:.05em}.call-brief b{font-weight:600;color:var(--ink)}
+.phead{padding:20px;gap:16px;align-items:center;border-top:3px solid var(--blue)}
+.portrait{width:58px;height:66px;border-radius:8px;box-shadow:none;background:#eff3f6;flex-shrink:0}
+.portrait svg{width:100%;height:100%;display:block}
+.pinfo h1,.case-navigation .phead h1{font-size:clamp(1.5rem,2.4vw,2rem);margin:6px 0 10px;font-weight:650}
+.eyebrow{background:none;padding:0;box-shadow:none;font-size:.68rem;letter-spacing:.1em;color:var(--muted)}
+.eyebrow:before{display:none}
+.chipt{border-radius:4px;background:#eaf2f8;color:#285b7a;padding:3px 7px;font-size:.7rem;font-weight:500}
+.chipt.trauma,.chipt.soft{background:#f0f3f5;color:#526271}
+.cc{padding:20px;box-shadow:none}
+.cc h2,.epcr-h h2,.management .epcr-h h2,.obs-h{font-size:1rem;font-weight:650;letter-spacing:-.01em}
+.cc p{margin:10px 0 0;font-size:1rem;line-height:1.65}
+.hico{box-shadow:none;background:none!important;border-radius:0;color:var(--blue);width:22px;height:22px}
+.record.epcr{padding:0;border:1px solid var(--line);box-shadow:none;overflow:hidden}
+.epcr-h{padding:14px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.record.epcr ul{padding:0;gap:0}
+.record.epcr li{grid-template-columns:46px minmax(0,1fr);gap:14px;padding:12px 20px;border:0;border-bottom:1px solid #e7edf1;border-radius:0!important;box-shadow:none;background:#fff;font-size:.95rem;line-height:1.6}
+.record.epcr li:last-child{border-bottom:0}
+.record.epcr li>span:not(.rtag){border-left:1px solid #dce3e9;padding-left:14px}
+.record.epcr time{background:none;border:0;border-radius:0;padding:1px 0 0;color:#526271;font-size:.75rem;font-weight:400;box-shadow:none}
+.record.epcr li.mark-R{background:#fff3f4;box-shadow:inset 3px 0 var(--red)}
+.record.epcr li.mark-Y{background:#fff9ec;box-shadow:inset 3px 0 #d59b08}
+.record.epcr li.mark-E{background:#f6f2fb;box-shadow:inset 3px 0 #75639c}
+.management{padding:0;margin-top:16px;overflow:hidden}.management .epcr-h{padding:14px 20px}
+.management ul{padding:0 20px;gap:0}
+.management li{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid #e7edf1;padding:12px 0 12px 16px;font-size:.95rem;line-height:1.6}
+.management li:last-child{border-bottom:0}.management li:before{left:0;top:22px;width:4px;height:4px;border-radius:0;background:#7a8b98}
+.record.epcr li,.management li{font-size:1rem}
+.matrix-note{background:#edf4f8;border:0;border-left:2px solid #7c9eb5;border-radius:0;padding:12px 14px;font-size:.84rem;color:#405766}
+.bp-note{font-size:.77rem}.enc-vitals .obs-h{margin-bottom:14px}
+.lp-device{box-shadow:inset 0 1px 1px #ffffff35,0 3px 10px #172b3a12}
+.case-navigation .enc-decide:not(.done),.case-navigation .enc-decide.done{border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:none;padding:24px;margin-top:0}
+.decision-context{color:var(--muted);font-size:.85rem;border-color:var(--line)}
+.decision-context .lnk{border:0;background:none;box-shadow:none;border-radius:4px}
+.question-caption{font-size:.65rem;letter-spacing:.08em}.qcount{color:#526271}
+.q{font-size:1.2rem;font-weight:650;line-height:1.4;letter-spacing:-.025em;margin:18px 0 16px}
+.choices button{border:1px solid #cbd6de;border-radius:8px;background:#fff;box-shadow:none;font-weight:500;padding-top:13px;padding-bottom:13px}
+.choices button:hover{background:#f6f9fb;box-shadow:none;border-color:#819cac}
+.choices button.selected{background:#edf6fc;border:1px solid var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.choices button:after{display:none}.choices button:before{box-shadow:inset 0 0 0 1.5px #8ca0ad}
+.choices button.selected:before{background:radial-gradient(circle,#fff 0 28%,var(--blue) 30%);box-shadow:none}
+.acuity button{border:1px solid #d3dce2;background:#fff;border-radius:8px;box-shadow:none;letter-spacing:.04em;min-height:54px}
+.acuity button:before{box-shadow:none!important;background:var(--c)}
+.acuity button.selected{background:var(--c);color:var(--fg);box-shadow:inset 0 0 0 1px var(--c)}
+.acuity button.selected:before{background:var(--fg)}
+.acuity button:hover{box-shadow:inset 0 0 0 1px var(--c)}
+.conf-row button{border:1px solid #cbd6de;border-radius:8px;background:#fff;box-shadow:none;font-weight:600}
+.conf-row button.selected{background:#edf6fc;border:1px solid var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.conf-row button.selected i,.choices button.selected:before{animation:none}
+.conf-q{font-size:.95rem;font-weight:650}.conf-q span{font-size:.82rem}
+.rv-row{border:1px solid var(--line);border-radius:8px;background:#f9fbfc;box-shadow:none}
+.rv-l{font-size:.64rem;color:#526271;letter-spacing:.07em}.rv-v{font-size:.95rem;font-weight:600}
+.rv button.rv-c{background:none;box-shadow:none;border:0;border-radius:4px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.decision-actions{background:#fff;border-color:var(--line);backdrop-filter:none}
+.decision-actions .primary{max-width:360px;border-radius:8px;box-shadow:none}
+.case-navigation .decision-actions #qback{background:none;box-shadow:none;border:0}
+.guide{padding:18px;background:#f4f8fb;border:1px solid #d5e2eb;box-shadow:none}
+.guide .gstep button{border:1px solid #cbd6de;border-radius:8px;background:#fff;box-shadow:none}
+.gstep p{font-weight:600}.guide.done{background:#f4f8fb}
+.feedback,.feedback.error,.feedback.info{background:#fff;box-shadow:none;border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:8px;padding:18px}
+.feedback.error{border-left-color:var(--red)}.feedback.info{border-left-color:var(--blue)}
+.fb-ic{border-radius:4px;width:24px;height:24px}.fb-key{font-size:.95rem}
+.lv-pill,.dp-pill{border-radius:4px;padding:4px 9px;font-size:.78rem}.dp-pill{background:#f0f3f5;box-shadow:none}
+details,.pathway-details{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:none}
+details.fb-more{border:0;border-top:1px solid var(--line);padding-top:6px}
+.ref{border:1px solid var(--line);border-radius:12px;background:#f7f9fa;box-shadow:0 12px 40px #172b3a24}
+.ref-h{background:#fff;border-bottom:1px solid var(--line);color:var(--ink)}
+.ref-h h2,.ref-h .eyebrow{color:var(--ink)}
+.dsp{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #172b3a24;animation:none}
+.dsp-rows li{background:#f8fafb;border-radius:6px;box-shadow:none}
+.dark{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:none;backdrop-filter:none}
+.splash{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.splash .sp-photo{padding:0}
+.splash .sp-photo img{inset:0;width:100%;height:100%;border-radius:0;box-shadow:none;object-position:56% 50%}
+.splash .sp-body{padding:clamp(28px,5vw,70px)}
+.splash .sp-pill{border-radius:0;padding:0;background:none;color:#526271;letter-spacing:.12em;font-size:.68rem;margin-top:30px}
+.splash h1{font-size:clamp(2.2rem,4.2vw,3.8rem);font-style:normal;font-weight:650;letter-spacing:-.045em;line-height:1.04;margin:16px 0 20px}
+.sp-sub{max-width:44ch;font-size:1rem;line-height:1.65}
+.sp-actions{max-width:360px}.dark button.ghost{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);box-shadow:none}
+.sp-tools .round{box-shadow:none;border:1px solid var(--line);background:#fff;border-radius:8px}
+.dark .sp-logo{padding:0;background:none;box-shadow:none}.sp-logo img{width:170px}
+.onb:before,.a-glow,.dash-ecg{display:none}
+.a-card{background:#f5f8fa;border:1px solid var(--line);border-radius:10px;box-shadow:none;backdrop-filter:none}
+.a-chip{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:none;animation:none}
+.onb h1{font-size:1.85rem;font-weight:650}.a-portrait{border-radius:8px;box-shadow:none;background:#edf2f5}
+.dark .onb-dots button{border:0;background:none;box-shadow:none}
+.onb-dots i.on{background:var(--blue)}
+.dash-hero{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.dash-art{border:1px solid var(--line);border-radius:12px;box-shadow:none}.dash-art:after{display:none}
+.dash-hi{color:#526271}.dash-h,.sub{font-weight:650}
+.res-hero{padding:28px;border-radius:12px;background:#fff;box-shadow:none;border-top:3px solid var(--blue)}
+.res-badge{border-radius:4px;background:#edf4f8;color:#285b7a;font-weight:650;letter-spacing:.05em}
+.res h1{font-size:clamp(1.65rem,3vw,2.15rem)}
+.badges{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.badges ul{gap:8px}.badge{flex-direction:row;width:auto;gap:8px;padding:8px 10px;box-shadow:none;border:1px solid var(--line);border-radius:6px;background:#fff;animation:none}
+.badge .medal{width:22px;height:28px;filter:none}.badge span{font-weight:500;text-align:left}
+.res-ring svg{filter:none}
+.focus,.rs,.cats{box-shadow:none;border-radius:8px}.confetti{display:none}
+.lv-pill,.dp-pill,.ring-v,.fnode,.fb-h,.mv.decider{animation:none!important}
+@media(max-width:1023px){
+ .case-navigation .case-navigation-bar{background:#f4f6f8;backdrop-filter:none;padding-top:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+ .case-views{background:#e9eef2;border-radius:8px;padding:3px;gap:3px}
+ .case-views button{border-radius:5px;background:transparent;border:1px solid transparent;font-weight:600;color:#526271}
+ .case-views button[aria-pressed="true"]{background:#fff;border-color:#cad8e2;box-shadow:none;color:#00689f}
+ .case-navigation .enc-decide:not(.done),.case-navigation .enc-decide.done{padding:18px 14px}
+ .case-navigation .appbar:not(.dash-top){padding-bottom:8px;border-bottom:0}
+ .case-navigation .view-actions{background:#f4f6f8;backdrop-filter:none}
+ .case-navigation .phead h1{font-size:1.55rem}.case-progress{font-size:.75rem;color:#526271}
+ .case-navigation .conf-row button{font-size:.8rem}
+}
+@media(max-width:820px){.splash{grid-template-columns:1fr}.splash .sp-photo{height:220px;min-height:0;order:-1}}
+@media(max-width:600px){
+ :root{font-size:16px}
+ .phead{padding:16px;gap:12px}.portrait{width:44px;height:54px}
+ .cc{padding:16px}.epcr-h,.management .epcr-h{padding:13px 16px}
+ .record.epcr li{padding:12px 16px;grid-template-columns:42px minmax(0,1fr);gap:10px;font-size:.94rem}
+ .record.epcr li>span:not(.rtag){padding-left:10px}.management ul{padding:0 16px}
+ .embedded .splash .sp-photo img{inset:0;width:100%;height:100%;border-radius:0}
+ .embedded .splash .sp-body{padding:16px 18px 20px;justify-content:center}
+ .embedded .splash h1{font-size:clamp(1.65rem,7.8vw,2.2rem);font-style:normal;margin:10px 0 12px}
+ .embedded .sp-pill{margin-top:12px;font-size:.62rem;padding:0}
+ .embedded .sp-sub{font-size:.83rem;line-height:1.5;margin-bottom:14px}
+ .embedded .sp-logo img{width:120px}.sp-actions button{min-height:48px}
+ .sp-tools{top:10px;right:10px}.res-hero{padding:20px}
+ .res .res-hero{border-radius:10px}.decision-actions{padding-top:12px}
+}
+html.solid{--ink:#102432;--ink-2:#233f50;--muted:#374f60;--line:#8296a5}
+html.solid body,html.solid .case-navigation-bar{background:#fff}
+html.solid .appbar:not(.dash-top){background:#fff;color:var(--ink)}
+html.solid .ab-mid b,html.solid .ab-mid span{color:var(--ink)}
+
+/* Photo-led opening, following the user-supplied hero reference. */
+body.immersive main:has(.splash){max-width:none;padding:0}
+.dark.splash{display:flex;align-items:flex-end;position:relative;isolation:isolate;max-width:none;min-height:100vh;min-height:100dvh;margin:0;border:0;border-radius:0;background:#13232b;color:#fff}
+.splash .sp-photo,.embedded .splash .sp-photo{display:block;position:absolute;inset:0;height:100%;min-height:0;z-index:-2}
+.splash .sp-photo img,.embedded .splash .sp-photo img{inset:0;width:100%;height:100%;border-radius:0;object-fit:cover;object-position:60% 50%}
+.splash .sp-photo:after{display:block;background:linear-gradient(90deg,rgba(8,23,31,.76),rgba(8,23,31,.14) 85%),linear-gradient(0deg,rgba(8,23,31,.8),rgba(8,23,31,.08) 85%)}
+.splash>.sp-logo{position:absolute;top:28px;left:clamp(24px,4.5vw,72px);z-index:2;border-radius:4px;padding:8px 12px;box-shadow:none;margin:0}
+.splash>.sp-logo img{width:150px;height:auto}
+.splash .sp-tools{top:28px;right:clamp(24px,4.5vw,72px)}
+.splash .sp-body,.embedded .splash .sp-body{width:100%;padding:150px clamp(24px,4.5vw,72px) 64px;margin:0;justify-content:flex-end;align-items:flex-start}
+.splash .sp-pill{color:#fff;background:none;padding:0;margin:0 0 16px;letter-spacing:.16em;font-size:.68rem}
+.splash h1,.embedded .splash h1{color:#fff;font-size:clamp(3rem,5.5vw,5rem);line-height:1.04;letter-spacing:-.055em;font-weight:400;font-style:normal;margin:0 0 20px}
+.splash h1 em{color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:400}
+.splash .sp-sub,.embedded .splash .sp-sub{color:#fff;max-width:53ch;font-size:1rem;line-height:1.6;margin:0 0 26px}
+.splash .sp-actions,.embedded .splash .sp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:none;width:auto}
+.splash .sp-actions button,.embedded .splash .sp-actions button{min-height:48px;border-radius:999px;padding:12px 24px;box-shadow:none}
+.splash .sp-actions .light{background:#fff;color:#172b36;border:1px solid #fff}
+.splash .sp-actions .go:after{content:'\2192';margin-left:16px}
+.splash .sp-actions .ghost{background:rgba(8,23,31,.35);border:1px solid #ffffff80;color:#fff}
+.splash .sp-actions .link{color:#fff}
+.splash button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.splash:after{content:'';position:absolute;bottom:24px;left:clamp(24px,4.5vw,72px);right:clamp(24px,4.5vw,72px);height:1px;background:#ffffff70;pointer-events:none}
+html.solid .splash .sp-photo:after{background:rgba(8,23,31,.9)}
+@media(max-width:600px){
+ .splash>.sp-logo{top:20px;left:20px}.splash>.sp-logo img{width:120px}
+ .splash .sp-tools{top:20px;right:20px}
+ .splash .sp-body,.embedded .splash .sp-body{padding:120px 24px 52px}
+ .splash h1,.embedded .splash h1{font-size:clamp(2.5rem,10vw,3.5rem)}
+ .splash .sp-sub,.embedded .splash .sp-sub{font-size:.94rem}
+ .splash .sp-actions,.embedded .splash .sp-actions{align-items:flex-start;flex-direction:column}
+}
+@media(max-height:500px){
+ .splash>.sp-logo{top:14px}.splash .sp-tools{top:14px}
+ .splash .sp-body,.embedded .splash .sp-body{padding-top:92px;padding-bottom:38px}
+ .splash .sp-pill{margin-bottom:10px}
+ .splash h1,.embedded .splash h1{font-size:2.5rem;margin-bottom:12px}
+ .splash .sp-sub,.embedded .splash .sp-sub{margin-bottom:16px}
+ .splash:after{bottom:16px}
+}
+
+/* Returning-learner home shares the opening's photographic treatment. */
+body.immersive main:has(.dash-lite),.embedded body.immersive main:has(.dash-lite){max-width:none;width:100%;padding:0}
+.dash.dash-lite,.embedded .dash.dash-lite{display:flex;flex-direction:column;position:relative;isolation:isolate;max-width:none;width:100%;min-height:100vh;min-height:100dvh;margin:0;padding:28px max(32px,calc((100% - 1080px)/2)) 64px;color:#fff;background:#13232b}
+.dash-lite .dash-art{position:absolute;inset:0;z-index:-1;min-height:0;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+.dash-lite .dash-art img{object-fit:cover;object-position:60% 50%;height:100%;width:100%}
+.dash-lite .dash-art:after{display:block;content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,23,31,.88),rgba(8,23,31,.18) 90%),linear-gradient(0deg,rgba(8,23,31,.8),rgba(8,23,31,.35) 85%)}
+.dash-lite .dash-ecg{display:none}
+.dash-lite .dash-top{background:none;border:0;box-shadow:none;padding:0;margin-bottom:clamp(44px,8vh,90px);border-radius:0;backdrop-filter:none}
+.dash-lite .dash-logo{mix-blend-mode:normal}
+.dash-lite .dash-hi,.dash-lite h1,.dash-lite .dh-txt span:not(.eyebrow),.dash-lite .eyebrow{color:#fff}
+.dash-lite h1{font-style:normal;font-weight:400;line-height:1.12}
+.dash-lite h1 em{color:#fff!important;-webkit-text-fill-color:#fff!important;font-style:normal!important;font-weight:400}
+.dash-lite .dash-hero{background:rgba(13,31,41,.86);border:1px solid #ffffff38;border-radius:20px;box-shadow:none;backdrop-filter:none;animation:none}
+.dash-lite .dh-ring,.dash-lite .dh-txt b{color:#fff}
+.dash-lite .dash-hero>button.primary{background:#fff;color:#172b36;border:1px solid #fff;border-radius:999px;box-shadow:none}
+.dash-lite .dash-links{justify-content:center}
+.dash-lite .dash-links .lnk,.dash-lite .ab-tools>.ab-btn,.dash-lite .aa-menu .aa-btn{color:#fff;background:rgba(8,23,31,.4);border:1px solid #ffffff80;border-radius:999px;box-shadow:none;min-height:44px;padding:10px 18px}
+.dash-lite .dash-links{gap:12px}
+.dash-lite .ab-tools>.ab-btn svg{color:inherit}
+.dash-lite button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+html.solid .dash-lite .dash-art:after{background:rgba(8,23,31,.92)}
+html.solid .dash-lite .dash-top{background:none}
+@media(max-width:600px){.dash.dash-lite,.embedded .dash.dash-lite{padding:18px 20px 40px}.dash-lite .ab-tools>.ab-btn,.dash-lite .aa-btn{padding:10px 12px}.dash-lite .dash-top .ab-row{flex-wrap:wrap;gap:12px}.dash-lite .dash-top .ab-tools{flex-wrap:wrap}.dash-lite .dash-hero{border-radius:20px}}
+
+/* Dashboard polish: quieter hierarchy, generous spacing, one dominant action. */
+.dash-lite .dash-hi{font-size:.9rem;font-weight:500;letter-spacing:.01em;margin:0 0 14px;color:#dce5e9}
+.dash-lite h1{font-size:clamp(2.5rem,4.5vw,4rem);letter-spacing:-.045em;max-width:19ch;margin:0 0 32px;line-height:1.08}
+.dash-lite .dash-hero{padding:26px 28px;gap:24px;max-width:860px;width:100%;box-shadow:0 16px 40px #00000018}
+.dash-lite .dh-txt .eyebrow{font-size:.65rem;letter-spacing:.16em;color:#bacbd4;font-weight:600;margin-bottom:8px}
+.dash-lite .dh-txt b{font-size:1.45rem;line-height:1.25;font-weight:650;letter-spacing:-.025em;margin:0 0 6px}
+.dash-lite .dh-txt span:not(.eyebrow){font-size:.9rem;color:#dce5e9;line-height:1.5}
+.dash-lite .dash-hero>button.primary{padding:14px 24px;min-height:52px;font-weight:650;white-space:normal}
+.dash-lite .dash-hero>button.primary:after{content:'\2192';display:inline-block;margin-left:18px;font-weight:400}
+.dash-lite .dash-links{max-width:860px;width:100%;margin-top:20px;gap:8px 24px}
+.dash-lite .dash-links .lnk{background:none;border-color:transparent;border-radius:999px;padding:10px 4px;font-size:.88rem;font-weight:500;color:#e4ebef;text-decoration:underline;text-decoration-color:#ffffff50;text-underline-offset:6px}
+.dash-lite .ab-tools>.ab-btn,.dash-lite .aa-menu .aa-btn{background:rgba(8,23,31,.25);border-color:#ffffff55;font-size:.78rem;font-weight:500;padding:10px 18px}
+.dash-lite .dash-logo{width:150px}
+.dash-lite .dash-hero>button.primary:hover{background:#e9f0f4;border-color:#e9f0f4;transform:none}
+.dash-lite .dash-links .lnk:hover{color:#fff;text-decoration-color:#fff;background:none}
+.dash-lite .ab-tools>.ab-btn:hover,.dash-lite .aa-menu .aa-btn:hover{background:rgba(8,23,31,.65);border-color:#ffffffa0}
+@media(max-width:700px){
+ .dash.dash-lite,.embedded .dash.dash-lite{padding:22px 24px 40px}
+ .dash-lite .dash-top{margin-bottom:48px}
+ .dash-lite h1{font-size:2.6rem;margin-bottom:28px;max-width:14ch}
+ .dash-lite .dash-hero{padding:24px;gap:22px}
+ .dash-lite .dash-links{margin-top:14px;gap:8px 20px}
+ .dash-lite .dash-logo{width:118px}
+ .dash-lite .ab-tools>.ab-btn,.dash-lite .aa-menu .aa-btn{padding:10px 12px}
+ .dash-lite .dash-top .ab-row{gap:12px;flex-wrap:wrap}
+}
+@media(max-height:500px){.dash-lite .dash-top{margin-bottom:28px}.dash-lite h1{font-size:2.4rem;margin-bottom:24px}}
 </style><div class="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main id="app" tabindex="-1"></main>
 <script>
 /* =====================================================================
@@ -1664,7 +2105,7 @@ D('g-wound','GREEN','Cut forearm',33,'M','Trauma','Cut his forearm on broken gla
 D('g-ankle','GREEN','Twisted ankle',26,'F','Trauma','Twisted her ankle stepping off a kerb. Walking with a limp.',['Ottawa ankle rules negative','Paracetamol 1 g PO given','Cold pack and elevation advised'],[],['Paracetamol given','Walking with a limp'],'');
 D('g-refuse','GREEN','Declines transport',45,'M','Trauma','Minor graze to the knee after tripping. Declines transport after assessment.',['Superficial graze cleaned and dressed','Full assessment: no other injury','Patient declines transport'],[],['Patient declines transport','Graze cleaned and dressed'],'GREEN comes from the clinical findings, not from the refusal.',{refusal:true});
 D('g-inf22','GREEN','Sore throat and fever',31,'F','Medical','Two days of sore throat and fever. Eating and drinking.',['Provisional diagnosis: suspected acute infection (tonsillitis)','Paracetamol 1 g PO given','Final respiratory rate 22/min'],[],['Suspected acute infection','Paracetamol given'],'Suspected infection is only YELLOW when the final RR is over 22/min. Here it is exactly 22.',{v:{rr:22,temp:38.3,hr:96}});
-D('g-head','GREEN','Minor head bump',30,'F','Trauma','Stood up into an open cupboard door.',['No loss of consciousness, amnesia, vomiting or seizure','Not on anticoagulants; neurological exam normal','Cold pack applied'],[],['Head injury','Cold pack applied'],'A head injury is only YELLOW when it needs ED assessment (LOC, amnesia, vomiting, seizure, neurological findings or anticoagulants). None are present.');
+D('g-head','GREEN','Minor head bump',30,'F','Trauma','While putting shopping away, she stood up and hit her forehead on the lower edge of an open cupboard door. She did not fall and remembers the event.',['Small localised swelling to the forehead; skin intact, with no bleeding','Mild tenderness at the impact site; no other injury reported','No loss of consciousness, amnesia, vomiting or seizure','Alert and orientated; GCS 15; neurological examination normal','Not taking anticoagulants'],[],['Head injury','Cold pack applied'],'For this draft matrix exercise, no listed head-injury discriminator is present. GREEN is the matrix classification; it does not by itself establish suitability for non-conveyance.',{management:['Cold pack applied to the forehead for comfort','Reassessed after the cold pack; remains alert with no new symptoms','Crew assessed that IV access was not required for the care provided in this scenario; no IV cannula inserted'],clinicalReview:true});
 D('g-oldop','GREEN','Knee pain after old surgery',57,'M','Medical','Aching knee three weeks after a knee arthroscopy.',['Knee arthroscopy 3 weeks ago','Wound healed; no swelling or redness','Paracetamol 1 g PO given'],[],['Previous surgery','Paracetamol given'],'Recent surgery is only YELLOW within 7 days of the procedure. Three weeks ago does not count.');
 D('g-hypo','GREEN','Low blood sugar, recovered',45,'M','Medical','Known diabetic, found sweaty and confused by his wife. Fully recovered after treatment.',['RBS 2.8 mmol/L on arrival','Oral glucose gel and a meal; post-treatment RBS 6.1 mmol/L','Back to normal, with family present'],[],['Initial RBS 2.8 mmol/L','Oral glucose given'],'Acuity uses post-treatment physiology. The final RBS of 6.1 mmol/L is in the GREEN range.',{v:{rbs:6.1}});
 D('g-nose','GREEN','Nosebleed, now stopped',38,'F','Medical','Nosebleed for 15 minutes, stopped with pressure.',['Bleeding stopped with first aid','Not on anticoagulants or antiplatelets','Advice given on nose care'],[],['Bleeding stopped','Not on anticoagulants'],'');
@@ -1767,7 +2208,7 @@ function explain(c,vs,fs,lvl,dl,brief){const out=[];
   if(dl>0&&dl<lvl)fs.filter(f=>f.level===dl).forEach(f=>out.push(`${f.text} is a ${LV[dl]} discriminator, but higher acuity overrides lower acuity.`))}
  else{if(!brief)out.push('No RED or YELLOW discriminator is present and every post-treatment observation is in the GREEN range.');if(c.why)out.push(c.why)}
  return out.join(' ')}
-function dispExplain(m){const c=m.c;let t=m.disp==='transport'?`${LV[m.lvl]} acuity: transport as per the Disposition Matrix.`:m.disp==='ex'?`Acuity is GREEN, but ${c.ex} is an exemption from non-conveyance. The patient is not eligible for Treat &amp; Refer: transport as per the Disposition Matrix.`:'GREEN acuity with no exemption: consider Treat &amp; Refer.';if(c.refusal)t+=' Patient refusal does not change the assigned acuity and must be documented per the applicable SOP.';return t}
+function dispExplain(m){const c=m.c;let t=m.disp==='transport'?`${LV[m.lvl]} acuity: transport as per the Disposition Matrix.`:m.disp==='ex'?`Acuity is GREEN, but ${c.ex} is an exemption from non-conveyance. The patient is not eligible for Treat &amp; Refer: transport as per the Disposition Matrix.`:'GREEN is the matrix classification, not confirmation that the patient is safe for non-conveyance. Consider Treat &amp; Refer only after the applicable eligibility checks, full assessment and clinical judgment.';if(c.refusal)t+=' Patient refusal does not change the assigned acuity and must be documented per the applicable SOP.';return t}
 function pathText(m){let t=`Step 1 RED discriminator: ${m.s1?'Yes':'No'}`;if(!m.s1)t+=` → Step 2 YELLOW discriminator: ${m.s2?'Yes':'No'}`;if((!m.s1&&!m.s2)||m.s3>m.dl)t+=` → Step 3 physiology: ${LV[m.s3]}${m.s3>m.dl&&m.dl>0?' (overrides)':''}`;if(m.lvl===0)t+=` → Exemption: ${m.c.ex?'Yes':'No'}`;return t+` → <b>${LV[m.lvl]}</b>: ${DISP[m.disp]}`}
 
 /* ---------------------------------------------------------------------
@@ -1779,35 +2220,11 @@ const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function rtime(id,i){const h=hsh(id+'~'+(state.salt||''));let m=420+h%600;for(let j=0;j<=i;j++)m+=3+((h>>>(j*3))%5);return `${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`}
 function icoFill(d){try{return {[I_GUIDE]:I_GUIDE,[I_FLAG]:F_FLAG,[I_CHECK]:F_CIRC,[I_SHIELD]:I_SHIELD,[I_TARGET]:F_CIRC,[I_TROPHY]:F_TROPHY,[I_BOOK]:F_BOOK}[d]||''}catch(e){return ''}}
 function hsh(s){let h=7;for(const ch of String(s||''))h=(h*31+ch.charCodeAt(0))>>>0;return h}
-/* skin: [face top, face bottom, neck, ear, line] */
-const TONES=[['#f1cdb0','#dcaa86','#d39a74','#e0ac88','#b9805c'],['#e8b892','#cf966f','#c78b64','#d39c76','#ad7350'],['#c18d68','#9c6845','#8e5d3d','#a8724e','#744a2e']];
-const WRAPS=[['#4b5a80','#323e5c'],['#7d5d97','#5a3f72'],['#36707a','#245159'],['#8a5560','#673b45']];
-/* Illustrated patient portrait: sex, age band (older = 65+), and a stable per-case look (skin tone, hijab, ghutra) */
-function portrait(s,a,id){const f=s==='F',old=a>=65,h=id?hsh(id):0,tone=id?h%3:1,T=TONES[tone],wear=!id?'':f?((h>>>3)%2?'hijab':''):((h>>>3)%3===0?'ghutra':''),W=WRAPS[(h>>>5)%4];
- const hair=old?(f?'#c9c2ba':'#d3cec8'):(f?'#3b2a22':'#2a201b'),hairS=old?'#a79f96':'#17110e',k=(f?'f':'m')+(old?'o':'y')+tone+wear+(wear==='hijab'?(h>>>5)%4:'');
- const cloth=wear==='ghutra'?['#f6f8fa','#d5dce2']:wear==='hijab'?['#3a4150','#252a35']:f?['#a98ae0','#7552bf']:['#6f97c2','#3f6a96'];
- const backHair=wear?'':f?(old?`<path d="M28 44c-3-18 6-28 20-28s23 10 20 28c0 6-1 11-3 15H31c-2-4-3-9-3-15z" fill="${hair}"/><circle cx="48" cy="16" r="8" fill="${hair}"/><circle cx="48" cy="16" r="8" fill="none" stroke="${hairS}" stroke-width="1" opacity=".5"/>`:`<path d="M26 46c-3-21 6-31 22-31s25 10 22 31c1 13 3 23 6 31H20c3-8 5-18 6-31z" fill="${hair}"/>`):'';
- const front=wear?'':f?(old?`<path d="M30 41c0-14 8-20 18-20s18 6 18 20c-4-6-10-9-18-9s-14 3-18 9z" fill="${hair}"/><path d="M36 30q6-3 12-3M50 27q7 0 11 4" stroke="${hairS}" stroke-width="1" fill="none" opacity=".6"/>`:`<path d="M29 44c-1-15 8-23 19-23s20 8 19 23c-7-3-13-9-15-15-5 8-13 13-23 15z" fill="${hair}"/>`)
-  :(old?`<path d="M30 41c-1-12 6-19 18-19s19 7 18 19c-1-4-3-7-5-8-4-1-6-3-7-5-5 3-14 4-19 8-2 1-4 3-5 5z" fill="${hair}"/>`:`<path d="M30 41c-2-14 6-22 18-22s21 8 18 22c-1-5-4-8-7-9-6 2-15 2-22 0-3 1-6 4-7 9z" fill="${hair}"/>`);
- const beard=f?'':old?`<path d="M31 48c0 12 7 20 17 20s17-8 17-20c-2 4-5 6-8 6-3-2-6-3-9-3s-6 1-9 3c-3 0-6-2-8-6z" fill="${hair}"/><path d="M42 57q6-3 12 0" stroke="#8d5a46" stroke-width="1.5" fill="none" stroke-linecap="round"/>`:`<path d="M31 48c0 12 7 20 17 20s17-8 17-20c-2 4-5 7-9 7-2-2-5-3-8-3s-6 1-8 3c-4 0-7-3-9-7z" fill="${wear==='ghutra'?'#2a201b':hair}" opacity="${wear==='ghutra'?.6:.35}"/>`;
- const lines=old?`<path d="M40 33q8-2 16 0M38 50q-1 4 1 7M58 50q1 4-1 7M37 46l-2 1M59 46l2 1" stroke="${T[4]}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".55"/>`:'';
- const ears=wear?'':`<ellipse cx="30" cy="46" rx="4" ry="6" fill="${T[3]}"/><ellipse cx="66" cy="46" rx="4" ry="6" fill="${T[3]}"/>`;
- const neck=wear==='hijab'?'':`<path d="M40 58h16v13c0 4-4 7-8 7s-8-3-8-7z" fill="${T[2]}"/><path d="M40 64q8 5 16 0" stroke="${T[4]}" stroke-width="2" fill="none" opacity=".5"/>`;
- const collar=wear==='hijab'?'':`<path d="M38 73l10 11 10-11" fill="none" stroke="${wear==='ghutra'?'#b9c3cc':'#ffffffb0'}" stroke-width="2.5" stroke-linejoin="round"/>`;
- const drape=wear==='hijab'?`<path d="M48 15C33 15 25 27 26 45c0 8-2 14-6 20-4 7-8 16-8 31h72c0-15-4-24-8-31-4-6-6-12-6-20 1-18-7-30-22-30z" fill="${W[0]}"/><path d="M28 70q20 14 40 0M34 82q14 7 28 0" stroke="${W[1]}" stroke-width="1.6" fill="none" opacity=".6"/>`
-  :wear==='ghutra'?`<path d="M48 14c-14 0-22 10-22 26l-3 22c-2 10-6 19-8 34h14l4-38h30l4 38h14c-2-15-6-24-8-34l-3-22c0-16-8-26-22-26z" fill="#f4f6f8" stroke="#c9d1d8" stroke-width="1"/><path d="M27 52l-3 26M69 52l3 26" stroke="#d8dee4" stroke-width="1.4" fill="none"/>`:'';
- const cap=wear==='hijab'?`<path d="M30 41c0-13 8-20 18-20s18 7 18 20c-4-7-10-10-18-10s-14 3-18 10z" fill="${W[0]}"/><path d="M31.5 37.5c3.5-6 9.5-8.5 16.5-8.5s13 2.5 16.5 8.5" stroke="#ffffff38" stroke-width="1.4" fill="none"/>`
-  :wear==='ghutra'?`<path d="M29 41c0-14 8-21 19-21s19 7 19 21c-5-6-11-9-19-9s-14 3-19 9z" fill="#fbfcfd" stroke="#c9d1d8" stroke-width=".9"/><path d="M30.5 29q17.5-10 35 0" stroke="#1f1f22" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M32 33.5q16-8.5 32 0" stroke="#1f1f22" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:'';
- return `<svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="pbg${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf5fd"/><stop offset="1" stop-color="#cfe4f3"/></linearGradient><linearGradient id="psk${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T[0]}"/><stop offset="1" stop-color="${T[1]}"/></linearGradient><linearGradient id="pcl${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cloth[0]}"/><stop offset="1" stop-color="${cloth[1]}"/></linearGradient></defs>
-<rect width="96" height="96" fill="url(#pbg${k})"/><circle cx="78" cy="14" r="22" fill="#fff" opacity=".35"/>${backHair}
-<path d="M12 96c2-15 14-23 36-23s34 8 36 23z" fill="url(#pcl${k})"/>${collar}${neck}${drape}${ears}
-<ellipse cx="48" cy="44" rx="18" ry="22" fill="url(#psk${k})"/>${beard}${front}${cap}${lines}
-<path d="M37 40q4-2.2 8 0M51 40q4-2.2 8 0" stroke="${old?hairS:'#2a201b'}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-<ellipse cx="41" cy="45.5" rx="1.9" ry="2.2" fill="#2a1d17"/><ellipse cx="55" cy="45.5" rx="1.9" ry="2.2" fill="#2a1d17"/><circle cx="41.6" cy="44.8" r=".6" fill="#fff"/><circle cx="55.6" cy="44.8" r=".6" fill="#fff"/>
-<path d="M48 46v6.5q-2.5 1.2-.5 2" stroke="${T[4]}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-<ellipse cx="38" cy="53" rx="3.5" ry="2" fill="#e58f7a" opacity=".25"/><ellipse cx="58" cy="53" rx="3.5" ry="2" fill="#e58f7a" opacity=".25"/>
-<path d="M43 ${f||!old?58:60}q5 2.6 10 0" stroke="${f?'#b4535a':'#94554a'}" stroke-width="${f?2:1.6}" fill="none" stroke-linecap="round"/></svg>`}
+/* Neutral patient identity artwork; age and sex remain explicit in case text. */
+
+function portrait(s,a,id){return '<svg viewBox="0 0 64 76" role="img" aria-label="Simulated patient"><circle cx="32" cy="25" r="12" fill="#c8d4dd"/><path d="M12 68v-9a20 20 0 0 1 40 0v9" fill="#c8d4dd"/><path d="M22 23a10 10 0 0 1 20 0M16 62a16 16 0 0 1 32 0" fill="none" stroke="#8297a6" stroke-width="1.5"/></svg>'}
 const clamp01=x=>Math.max(0,Math.min(1,x));
+
 function vitalChart(k,v){const c=vitalStyle[k][0],id='g'+k;const grad=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>`;
  const ring=p=>{const L=2*Math.PI*22;return `<svg viewBox="0 0 56 56" aria-hidden="true">${grad}<circle cx="28" cy="28" r="22" fill="none" stroke="${vitalStyle[k][1]}" stroke-width="7"/><circle cx="28" cy="28" r="22" fill="none" stroke="url(#${id}s)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(L*clamp01(p)).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 28 28)"/></svg>`};
  if(k==='spo2')return ring(v/100);
@@ -1820,20 +2237,25 @@ function vitalChart(k,v){const c=vitalStyle[k][0],id='g'+k;const grad=`<defs><li
 const VSHORT={rr:'Resp rate',spo2:'SpO₂',hr:'Heart rate',sbp:'Sys BP',temp:'Temp',rbs:'RBS'};
 function vitalCard(k,v){return `<div class="vital vt" data-k="${k}" style="--accent:${vitalStyle[k][0]};--tint:${vitalStyle[k][1]}"><span class="sr">${SAY[k][0]}: ${v} ${SAY[k][1]}.</span><div class="vt-top" aria-hidden="true"><span>${VSHORT[k]}</span>${vitalIcon(k)}</div><div class="vt-v" aria-hidden="true"><b>${v}</b><small>${labels[k][1]}</small></div></div>`}
 /* Patient-monitor style vitals: numeric boxes + static traces paced to the readings */
-const MON={hr:['HR','/min','#5fe05f','II'],spo2:['SpO₂','%','#4fb3ff','Pleth'],rr:['RR','/min','#ffb347','CO₂'],sbp:['NIBP SYS','mmHg','#f1f1f1'],temp:['TEMP','°C','#f1f1f1'],rbs:['RBS','mmol/L','#e08cff']};
+const MON={hr:['HR','/min','#5fe05f','II'],spo2:['SpO₂','%','#4fb3ff','Pleth'],rr:['RR','/min','#ffb347','RESP'],sbp:['NIBP SYS','mmHg','#f1f1f1'],temp:['TEMP','°C','#f1f1f1'],rbs:['RBS','mmol/L','#e08cff']};
 function wave(k,v){const W=300,H=60,c=MON[k][2];let d='',x=10;
  if(k==='hr'){const w=6000/Math.max(v,20),f=Math.min(1,w/66);while(x<W){const p=(a,y)=>`${(x+a*f).toFixed(1)} ${y}`;d+=`${d?'L':'M'}${p(0,40)} L${p(8,40)} Q${p(13,33)} ${p(18,40)} L${p(24,40)} L${p(26,44)} L${p(29,6)} L${p(32,54)} L${p(35,40)} L${p(44,40)} Q${p(52,28)} ${p(60,40)} `;x+=w}d+=`L${W} 40`}
  else if(k==='spo2'){const w=6000/Math.max(v===undefined?72:v,20);while(x<W){const p=(a,y)=>`${(x+a*w).toFixed(1)} ${y}`;d+=`${d?'L':'M'}${p(0,48)} Q${p(.12,14)} ${p(.26,13)} Q${p(.42,26)} ${p(.52,30)} Q${p(.58,25)} ${p(.64,29)} Q${p(.8,44)} ${p(1,48)} `;x+=w}}
- else{const w=1200/Math.max(v,4);while(x<W){const p=(a,y)=>`${(x+a*w).toFixed(1)} ${y}`;d+=`${d?'L':'M'}${p(0,52)} L${p(.38,52)} Q${p(.42,16)} ${p(.5,14)} L${p(.84,10)} Q${p(.88,12)} ${p(.92,52)} `;x+=w}}
+ else{const w=1200/Math.max(v,4);while(x<W){const p=(a,y)=>`${(x+a*w).toFixed(1)} ${y}`;d+=`${d?'L':'M'}${p(0,43)} C${p(.12,43)} ${p(.15,12)} ${p(.32,12)} C${p(.52,12)} ${p(.58,43)} ${p(.78,43)} L${p(1,43)} `;x+=w}}
  return `<svg class="sweep" style="--sw:${k==='rr'?15:3}s" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
 const fmtV=(k,x)=>(k==='temp'||k==='rbs')?Number(x).toFixed(1):x;
-function mBox(k,v,set){const M=MON[k];v=fmtV(k,v);return `<div class="mv" data-k="${k}" data-set="${set}" style="--mc:${M[2]}"><span class="sr">${SAY[k][0]}: ${v} ${SAY[k][1]} ${set===1?'on arrival':'after treatment'}.</span><div class="mon-l" aria-hidden="true"><span>${M[0]}${k==='hr'?`<i class="mon-beat" style="animation-duration:${(60/Math.max(v,20)).toFixed(2)}s">♥</i>`:''}</span><small>${M[1]}</small></div><b class="mon-v" aria-hidden="true">${v}</b></div>`}
-function monitor(v,v1,t1,t2){v1=v1||v;
+/* Synthetic display-only DBP. Keep it outside v/v1: those keys drive scoring.
+   Educators can supply approved diastolic values as c.bp={1:arrival,2:post}. */
+function trainingDBP(sys,explicit){if(Number.isFinite(explicit)&&explicit>0&&explicit<sys)return explicit;return Math.min(sys-10,Math.max(35,Math.min(110,Math.round(sys*.65))))}
+function bpText(v,explicit){return `${v.sbp}/${trainingDBP(v.sbp,explicit)}`}
+function managementHTML(c){return c.management&&c.management.length?`<section class="record management"><div class="epcr-h"><h2>Treatment and management</h2></div><ul>${c.management.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>`:''}
+function mBox(k,v,set,dbp){const M=MON[k],isBP=k==='sbp',spoken=isBP?`Blood pressure: ${v} systolic, ${trainingDBP(v,dbp)} diastolic`:SAY[k][0]+': '+fmtV(k,v);v=fmtV(k,v);return `<div class="mv" data-k="${k}" data-set="${set}" style="--mc:${M[2]}"><span class="sr">${spoken} ${SAY[k][1]} ${set===1?'on arrival':'after treatment'}.</span><div class="mon-l" aria-hidden="true"><span>${isBP?'NIBP':M[0]}${k==='hr'?`<i class="mon-beat" style="animation-duration:${(60/Math.max(v,20)).toFixed(2)}s">♥</i>`:''}</span><small>${M[1]}</small></div><b class="mon-v${isBP?' mon-bp':''}" aria-hidden="true">${v}${isBP?`<small>/${trainingDBP(v,dbp)}</small>`:''}</b></div>`}
+function monitor(v,v1,t1,t2,bp={}){v1=v1||v;
  const panel=(set,vals,t)=>{const row=k=>`<div class="mon-row">${mBox(k,vals[k],set)}<div class="mon-w"><span class="mon-wl" style="color:${MON[k][2]}" aria-hidden="true">${MON[k][3]}</span>${k==='spo2'?wave('spo2',vals.hr):wave(k,vals[k])}</div></div>`;
-  return `<div class="mon-p" role="tabpanel" id="monp${set}" aria-labelledby="mont${set}" tabindex="0"${set===2?' hidden':''}>${row('hr')}${row('spo2')}${row('rr')}<div class="mon-foot">${mBox('sbp',vals.sbp,set)}${mBox('temp',vals.temp,set)}${mBox('rbs',vals.rbs,set)}</div></div>`};
+  return `<div class="mon-p" role="tabpanel" id="monp${set}" aria-labelledby="mont${set}" tabindex="0"${set===2?' hidden':''}>${row('hr')}${row('spo2')}${row('rr')}<div class="mon-foot">${mBox('sbp',vals.sbp,set,bp[set])}${mBox('temp',vals.temp,set)}${mBox('rbs',vals.rbs,set)}</div></div>`};
  const tab=(set,label,t)=>`<button type="button" role="tab" class="mon-tab" id="mont${set}" aria-controls="monp${set}" aria-selected="${set===1}" tabindex="${set===1?0:-1}" onclick="monTab(${set},1)" onkeydown="monKey(event)"><b>SET ${set}</b><span>${label}${t?' · '+t:''}</span></button>`;
- return `<div class="monitor" role="group" aria-labelledby="obs"><div class="mon-top"><div class="mon-tabs" role="tablist" aria-label="Sets of vital signs">${tab(1,'On arrival',t1)}${tab(2,'Post-treatment',t2)}</div><button type="button" class="mon-pause" data-pref="still" aria-pressed="false" aria-label="Pause animations" title="Pause animations" onclick="togglePref('still')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button></div>${panel(2,v,t2)}${panel(1,v1,t1)}</div>`}
-function monTab(n,focus){svShow(n);[1,2].forEach(i=>{const t=document.getElementById('mont'+i),p=document.getElementById('monp'+i);if(!t||!p)return;const on=i===n;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;p.hidden=!on});if(focus){const t=document.getElementById('mont'+n);if(t&&t.focus)t.focus()}}
+ return `<div class="lp-device"><div class="lp-display"><div class="lp-status"><b>PATIENT MONITOR</b><span>TRAINING DISPLAY · ILLUSTRATIVE TRACES</span></div><div class="monitor" role="group" aria-labelledby="obs"><div class="mon-top"><div class="mon-tabs" role="tablist" aria-label="Sets of vital signs">${tab(1,'On arrival',t1)}${tab(2,'Post-treatment',t2)}</div><button type="button" class="mon-pause" data-pref="still" aria-pressed="false" aria-label="Pause animations" title="Pause animations" onclick="togglePref('still')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button></div>${panel(2,v,t2)}${panel(1,v1,t1)}</div></div><div class="lp-hardware" aria-hidden="true"><span class="lp-key on">1 &nbsp; ON</span><span class="lp-key">ENERGY</span><span class="lp-key yellow">CHARGE</span><span class="lp-key red">ϟ</span><span class="lp-key">NIBP</span><span class="lp-key yellow">ALARMS</span><span class="lp-key">OPTIONS</span><span class="lp-key">EVENT</span><div class="lp-knob"></div></div><div class="lp-base"><span>SIMULATED OBSERVATIONS</span><div class="lp-printer" aria-hidden="true"></div></div></div>`}
+function monTab(n,focus){svShow(n);caseView.set=n;const context=document.getElementById('context-vitals');if(context)context.textContent=n===1?'Vitals: on arrival':'Vitals: post-treatment';[1,2].forEach(i=>{const t=document.getElementById('mont'+i),p=document.getElementById('monp'+i);if(!t||!p)return;const on=i===n;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;p.hidden=!on});if(focus){const t=document.getElementById('mont'+n);if(t&&t.focus)t.focus()}}
 function monKey(e){const k=e.key;if(!['ArrowLeft','ArrowRight','Home','End'].includes(k))return;e.preventDefault();const cur=document.getElementById('mont1').getAttribute('aria-selected')==='true'?1:2;monTab(k==='Home'?1:k==='End'?2:cur===1?2:1,1)}
 const tile=(i,cl,v,t,x)=>`<div class="vital">${ICO(i,cl)}<b class="${x||''}">${v}</b><span>${t}</span></div>`;
 
@@ -1857,7 +2279,7 @@ const app=document.getElementById('app');
 const PH={intro:'Practice patient',practice:'Targeted practice',final:'Final check'},STAGE={intro:1,practice:2,final:3},STL={intro:'Learn how it works',practice:'Skills from your final check',final:'10 patients · pass 9 of 10'};
 const PREF='patientSidePrefs';let prefs={};try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function applyPrefs(){const h=document.documentElement;if(!h)return;h.classList.toggle('big',!!prefs.big);h.classList.toggle('solid',!!prefs.solid);h.classList.toggle('still',!!prefs.still);['big','solid','still'].forEach(k=>(document.querySelectorAll('[data-pref="'+k+'"]')||[]).forEach(b=>b.setAttribute('aria-pressed',String(!!prefs[k]))))}
-function setImm(on){if(document.body&&document.body.classList){document.body.classList.toggle('immersive',on);document.body.classList.remove('on-enc','sheet-open','on-next','compact')}}
+function setImm(on){if(document.body&&document.body.classList){document.body.classList.toggle('immersive',on);document.body.classList.remove('on-enc','sheet-open','on-next','compact','case-navigation')}}
 function togglePref(k){prefs[k]=!prefs[k];try{localStorage.setItem(PREF,JSON.stringify(prefs))}catch(e){}applyPrefs()}
 const smooth=()=>(prefs.still||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))?'auto':'smooth';
 let firstPaint=true;
@@ -1878,21 +2300,21 @@ function splashHome(){setImm(true);const {s,live,done}=progressOf();
  const btns=live?`<button class="light go" onclick="resume()">Resume · ${PH[s.phase]}, patient ${Math.min(s.idx+(s.results.length>s.idx?2:1),s.queue.length)} of ${s.queue.length}</button><button class="ghost" onclick="onboard(0,1)">How it works</button><button class="link" onclick="start('intro')">Start again from the first patient</button>`
   :done?`<button class="light go" onclick="resume()">View my last results</button><button class="ghost" onclick="onboard(0,1)">How it works</button><button class="link" onclick="start('intro')">Start again from the first patient</button>`
   :seen()?`<button class="light go" onclick="start('intro')">Meet your first patient</button><button class="ghost" onclick="onboard(0,1)">How it works</button>`
-  :`<button class="light go" onclick="onboard(0,1)">Get started</button>`;
+  :`<button class="light go" onclick="start('intro')">Start guided practice</button><button class="ghost" onclick="onboard(0,1)">How it works (optional)</button>`;
  app.innerHTML=`<section class="dark splash" aria-labelledby="ptitle">
 <div class="sp-tools" role="group" aria-label="Display options"><button class="ghost round" data-pref="big" aria-pressed="false" aria-label="Larger text" title="Larger text" onclick="togglePref('big')"><span aria-hidden="true">A+</span></button><button class="ghost round" data-pref="solid" aria-pressed="false" aria-label="High contrast" title="High contrast" onclick="togglePref('solid')">${CONTRAST_ICO}</button></div>
 <div class="sp-photo"><img src="assets/img/crew.jpg" width="800" height="481" alt="A Hamad Ambulance crew loading a patient on a stretcher into an ambulance"></div>
-<div class="sp-body"><span class="sp-logo"><img src="assets/hamad-ambulance-logo.png" width="418" height="101" alt="Hamad Ambulance Service"></span><span class="sp-pill">EXERCISE</span><h1 id="ptitle" tabindex="-1">Acuity Decision<br><em>Practice</em></h1><p class="sp-sub">HMCAS Adult Acuity Decision Process · V3.1</p>
+<span class="sp-logo"><img src="assets/hamad-ambulance-logo.png" width="418" height="101" alt="Hamad Ambulance Service"></span><div class="sp-body"><span class="sp-pill">POSTER &middot; VIDEO &middot; PRACTICE</span><h1 id="ptitle" tabindex="-1">Acuity Decision<br><em>Practice</em></h1><p class="sp-sub">Apply the matrix from the poster and video: choose acuity, the deciding finding and the next step. Guided practice, a final check and feedback help you improve.</p>
 <div class="sp-actions">${btns}</div>
 </div></section>`;applyPrefs();screen('Home')}
 
 /* App-style walkthrough: one idea per screen */
 const glow=c=>`<i class="a-glow" style="--g:${c}"></i>`;
 const SLIDES=[
- {t:'Take the call',d:'Each patient starts with a call. Tap Arrive on scene.',art:()=>`${glow('#2a9bd4')}<div class="a-card a-call"><div class="a-call-top"><span><i></i>INCOMING CALL</span><span>14:06</span></div><div class="dsp-map">${mapSVG('demo-call','Al Sadd')}</div><b>Call 1</b></div>`},
- {t:'Read the patient',d:'Check the record and the monitor.',art:()=>`${glow('#2f8fd0')}<div class="a-wrap"><div class="a-card a-pt"><div class="a-portrait">${portrait('M',58)}</div><div><b>58-year-old man</b><span>Post-treatment review</span></div></div><div class="a-chip c1">${vitalIcon('hr')}<b>72</b><span>HR</span></div><div class="a-chip c2">${vitalIcon('spo2')}<b>96%</b><span>SpO₂</span></div><div class="a-chip c3">${vitalIcon('sbp')}<b>118</b><span>SBP</span></div></div>`},
+ {t:'Take the call',d:'Review the call details. Your first call includes an Arrive on scene introduction; later calls appear with the patient information.',art:()=>`${glow('#2a9bd4')}<div class="a-card a-call"><div class="a-call-top"><span><i></i>INCOMING CALL</span><span>14:06</span></div><div class="dsp-map">${mapSVG('demo-call','Al Sadd')}</div><b>Call 1</b></div>`},
+ {t:'Read the patient information',d:'Review the history, assessment findings and monitor.',art:()=>`${glow('#2f8fd0')}<div class="a-wrap"><div class="a-card a-pt"><div class="a-portrait">${portrait('M',58)}</div><div><b>58-year-old man</b><span>Post-treatment review</span></div></div><div class="a-chip c1">${vitalIcon('hr')}<b>72</b><span>HR</span></div><div class="a-chip c2">${vitalIcon('spo2')}<b>96%</b><span>SpO₂</span></div><div class="a-chip c3">${vitalIcon('sbp')}<b>118</b><span>SBP</span></div></div>`},
  {t:'Make your call',d:'Pick the acuity and the deciding finding, then tap how sure you are.',art:()=>`${glow('#74be39')}<div class="a-qs">${[['1','Assign acuity','YELLOW'],['2','Deciding finding','New oxygen need'],['3','Next step','Transport']].map(([n,t,v])=>`<div class="a-card a-q"><i>${n}</i><div><span>${t}</span><b>${v}</b></div></div>`).join('')}<div class="a-card a-q a-sure"><span>How sure are you?</span><div><em>Guessing</em><em class="on">Fairly sure</em><em>Certain</em></div></div></div>`},
- {t:'Practice, then your final',d:'One practice patient to learn the steps, then a final check of 10 patients.',art:()=>`${glow('#d9702a')}<div class="a-stages">${[[1,'Practice','c-blue',I_GUIDE],[10,'Final check','c-orange',I_FLAG]].map(([n,t,c,ic],i)=>`<div class="a-card a-st ${i===1?'hi':''}">${ICO(ic,c)}<b>${n}</b><span>${t}</span></div>`).join('')}</div>`}];
+ {t:'Put the matrix into practice',d:'After the poster and video, work through one guided patient, then 10 patients independently. Use feedback and targeted practice to improve, then retry.',art:()=>`${glow('#d9702a')}<div class="a-stages">${[[1,'Practice','c-blue',I_GUIDE],[10,'Final check','c-orange',I_FLAG]].map(([n,t,c,ic],i)=>`<div class="a-card a-st ${i===1?'hi':''}">${ICO(ic,c)}<b>${n}</b><span>${t}</span></div>`).join('')}</div>`}];
 let ob=0,obX=null;
 function onboard(i,dir){ob=i;setImm(true);const S=SLIDES[i],last=i===SLIDES.length-1,{live,done}=progressOf();
  const endLabel=live?'Back to my shift':done?'Back to home':'Meet your first patient';
@@ -1913,7 +2335,7 @@ const I_TROPHY='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M1
 const STG=[['intro','Practice patient','Learn how it works','c-blue',I_GUIDE],['final','Final check','10 patients · pass 9 of 10','c-orange',I_FLAG],['practice','Targeted practice','Skills you missed','c-green',I_LOOP]];
 function miniRing(p){const R=18,L=2*Math.PI*R;return `<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${R}" fill="none" stroke="#e3ecf2" stroke-width="5"/>${p>0?`<circle cx="22" cy="22" r="${R}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 22 22)"/>`:''}</svg>`}
 /* ---------- Display options menu (Aa) ---------- */
-function aaMenu(){return `<div class="aa-menu"><button class="ab-btn aa-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="aa-pop" aria-label="Display options" title="Display options" onclick="toggleAa()"><span class="aa" aria-hidden="true">Aa</span></button><div class="aa-pop" id="aa-pop" role="group" aria-label="Display options" hidden><button type="button" data-pref="big" aria-pressed="false" onclick="togglePref('big')"><span class="aa-i" aria-hidden="true">A+</span>Larger text</button><button type="button" data-pref="solid" aria-pressed="false" onclick="togglePref('solid')"><span class="aa-i" aria-hidden="true">${CONTRAST_ICO}</span>High contrast</button><button type="button" data-pref="still" aria-pressed="false" onclick="togglePref('still')"><span class="aa-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></span>Pause animations</button></div></div>`}
+function aaMenu(){return `<div class="aa-menu"><button class="ab-btn aa-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="aa-pop" aria-label="Display and help" title="Display and help" onclick="toggleAa()"><span class="tools-label">Display &amp; help</span></button><div class="aa-pop" id="aa-pop" role="group" aria-label="Display options" hidden><button type="button" data-pref="big" aria-pressed="false" onclick="togglePref('big')"><span class="aa-i" aria-hidden="true">A+</span>Larger text</button><button type="button" data-pref="solid" aria-pressed="false" onclick="togglePref('solid')"><span class="aa-i" aria-hidden="true">${CONTRAST_ICO}</span>High contrast</button><button type="button" data-pref="still" aria-pressed="false" onclick="togglePref('still')"><span class="aa-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></span>Pause animations</button><button type="button" onclick="toggleAa(false);showHelp()">How it works</button></div></div>`}
 function toggleAa(force){const pop=document.getElementById('aa-pop'),b=document.querySelector('.aa-btn');if(!pop||!b)return;const open=force===undefined?pop.hidden:force;pop.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const f=pop.querySelector('button');if(f)f.focus()}}
 if(document.addEventListener){document.addEventListener('click',e=>{const m=document.querySelector('.aa-menu');if(m&&!m.contains(e.target))toggleAa(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('aa-pop')&&!document.getElementById('aa-pop').hidden){toggleAa(false);const b=document.querySelector('.aa-btn');if(b)b.focus()}})}
 
@@ -1990,7 +2412,7 @@ ${live?`<g>${amb}<animateMotion dur="4.5s" repeatCount="indefinite" keyPoints="0
 </svg><span class="dsp-eta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="duo" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg>${min} min · ${km} km</span>`}
 /* ---------- Motion helpers ---------- */
 const reduced=()=>!!(prefs.still||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches));
-function countUp(){if(reduced()||!window.requestAnimationFrame)return;document.querySelectorAll('#monp2 .mon-v').forEach(el=>{const txt=el.textContent,to=parseFloat(txt);if(isNaN(to))return;const dp=(txt.split('.')[1]||'').length,from=to*.55,t0=performance.now(),D=750;
+function countUp(){if(reduced()||!window.requestAnimationFrame)return;document.querySelectorAll('#monp2 .mon-v:not(.mon-bp)').forEach(el=>{const txt=el.textContent,to=parseFloat(txt);if(isNaN(to))return;const dp=(txt.split('.')[1]||'').length,from=to*.55,t0=performance.now(),D=750;
  const step=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,3);el.textContent=(from+(to-from)*e).toFixed(dp);if(q<1)requestAnimationFrame(step);else el.textContent=txt};requestAnimationFrame(step)})}
 /* ---------- Pass celebration: badges + confetti ---------- */
 const MEDAL_DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#cf8f00"/></linearGradient></defs></svg>';
@@ -2020,7 +2442,7 @@ function refHTML(){const col=(cls,t,secs,foot)=>`<section class="rf-col ${cls}">
  const rows=['rr','spo2','hr','sbp','temp','rbs'].map(k=>`<tr><th scope="row">${labels[k][0]} <small>${labels[k][1]}</small></th><td>${RANGE[k][0]}</td><td>${RANGE[k][1]}</td><td>${RANGE[k][2]==='none'?'—':RANGE[k][2]}</td></tr>`).join('');
  const grn=`<section class="rf-col rf-grn"><h3>GREEN</h3><ul class="rf-checks"><li>No RED discriminator</li><li>No YELLOW discriminator</li><li>Every post-treatment vital GREEN</li></ul><div class="rf-tbl"><table><caption class="sr">Post-treatment vital sign ranges</caption><thead><tr><th scope="col">Post-treatment</th><th scope="col" class="g">GREEN</th><th scope="col" class="y">YELLOW</th><th scope="col" class="r">RED</th></tr></thead><tbody>${rows}</tbody></table></div><h4 class="rf-ex">And not an exemption (never Treat &amp; Refer)</h4><ul><li>Mental health crisis</li><li>OBGYN emergency</li><li>Safeguarding concern</li><li>Suspected abuse or maltreatment</li></ul>${out('CONSIDER TREAT &amp; REFER','to alternative receiving facility','g')}</section>`;
  return `<div class="rf-top"><b>Assess and treat the patient as per CPG</b><span>Arrival at patient side → clinical approach, assessment and management as per CPG</span></div><div class="rf-grid">${red}${yel}${grn}</div>
-<div class="rf-rules"><h3>Golden rules</h3><ul><li>Higher acuity always wins</li><li>One red or yellow finding is enough</li><li>Refusal does not change acuity: document as per SOP</li><li>At least 2 full sets of vital signs</li><li>Document in the ePCR as per SOP</li><li>Children (&lt;14) are not covered by this process</li></ul></div><p class="rf-note">From the draft HMCAS Adult Acuity Decision Process V3.1 poster. Check against the approved version.</p>`}
+<div class="rf-rules"><h3>Golden rules</h3><ul><li>Higher acuity always wins</li><li>One red or yellow finding is enough</li><li>Refusal does not change acuity: document as per SOP</li><li>At least 2 full sets of vital signs</li><li>Document in the ePCR as per SOP</li><li>Children (&lt;14) are not covered by this process</li></ul></div><p class="matrix-note"><b>Practice reminder:</b> GREEN describes the matrix category. It does not by itself establish suitability for non-conveyance; use the full assessment, applicable eligibility checks and clinical judgment.</p><p class="rf-note">From the draft HMCAS Adult Acuity Decision Process V3.1 poster. Check against the approved version.</p>`}
 let refPos=0;
 function openRef(){if(!refAllowed()||!document.createElement||!document.body.appendChild)return;const back=document.activeElement,main=document.getElementById('app');
  const ov=document.createElement('div');ov.className='ref-wrap';ov.innerHTML=`<div class="ref" role="dialog" aria-modal="true" aria-labelledby="ref-t"><div class="ref-h"><div><span class="eyebrow">QUICK REFERENCE</span><h2 id="ref-t">Adult Acuity Decision Process V3.1</h2></div><button class="ab-btn ref-x" aria-label="Close quick reference"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><nav class="rf-nav" aria-label="Jump to section">${[['.rf-red','RED'],['.rf-yel','YELLOW'],['.rf-tbl','Vital ranges'],['.rf-ex','Exemptions'],['.rf-rules','Golden rules']].map(([q,t])=>`<button type="button" data-q="${q}">${t}</button>`).join('')}</nav><div class="ref-b" tabindex="0" role="region" aria-labelledby="ref-t">${refHTML()}</div></div>`;
@@ -2032,8 +2454,8 @@ function openRef(){if(!refAllowed()||!document.createElement||!document.body.app
 
 /* ---------- Confidence rating ---------- */
 const CONF={g:'Guessing',f:'Fairly sure',c:'Certain'};
-function selectConf(k){if(submitted)return;conf=k;sel('conf',k);enable();if(qi===3&&!missing().length)setTimeout(()=>{if(!submitted&&conf===k)submit()},reduced()?0:240)}
-function confHTML(){return `<div class="conf" role="group" aria-labelledby="cf-q"><p class="conf-q" id="cf-q">How sure are you? <span>Tapping one submits your decision.</span></p><div class="conf-row">${Object.entries(CONF).map(([k,t])=>`<button data-conf="${k}" aria-pressed="false" onclick="selectConf('${k}')"><i class="cf-${k}" aria-hidden="true"></i>${t}</button>`).join('')}</div></div>`}
+function selectConf(k){if(submitted)return;conf=k;sel('conf',k);enable()}
+function confHTML(){return `<div class="conf" role="group" aria-labelledby="cf-q"><p class="conf-q" id="cf-q">How sure are you? <span>Choose your confidence, then select Submit decision.</span></p><div class="conf-row">${Object.entries(CONF).map(([k,t])=>`<button data-conf="${k}" aria-pressed="false" onclick="selectConf('${k}')"><i class="cf-${k}" aria-hidden="true"></i>${t}</button>`).join('')}</div></div>`}
 function confNote(ok,under){if(conf==='c'&&!ok)return `<p class="fb-conf warn">${under?'You were certain, and this was under-triage: the most dangerous kind of error. Slow down on cases like this.':'You were certain about this one. Confident errors are the ones to slow down on.'}</p>`;
  if(conf==='g'&&ok)return '<p class="fb-conf">Correct, but you were guessing. Open More detail to lock in why.</p>';return ''}
 
@@ -2053,7 +2475,7 @@ function logDecision(m,r){const api=SCORM.api;if(!api)return;try{const n=parseIn
  SCORM.set(p+'result',r.ok?'correct':'wrong');SCORM.set(p+'latency',tspan(Date.now()-(m.shown||Date.now())));api.LMSCommit('')}catch(e){}}
 
 /* ---------- Bottom sheet: closed / half / full, drag or tap ---------- */
-const isSheet=()=>!!(window.matchMedia&&window.matchMedia('(max-width:1023px)').matches);
+const isSheet=()=>!document.body.classList.contains('case-navigation')&&!document.documentElement.classList.contains('embedded')&&!!(window.matchMedia&&window.matchMedia('(max-width:1023px)').matches);
 const sheetState=()=>{const d=document.getElementById('decide');return !d||!d.classList||!d.classList.contains('open')?0:d.classList.contains('full')?2:1};
 function setSheet(n){const d=document.getElementById('decide'),b=document.getElementById('sheetbar');if(!d||!b||!d.classList||d.classList.contains('done'))return;const was=sheetState();
  d.classList.toggle('open',n>0);d.classList.toggle('full',n===2);document.body.classList.toggle('sheet-open',n>0);b.setAttribute('aria-expanded',String(n>0));
@@ -2071,7 +2493,7 @@ if(document.addEventListener){
 const JUMPS='<div class="jumps" role="group" aria-label="Jump to section"><button type="button" data-sec="sec-pt" onclick="jumpSec(\'sec-pt\')">Patient</button><button type="button" data-sec="sec-epcr" onclick="jumpSec(\'sec-epcr\')">Record</button><button type="button" data-sec="obs" onclick="jumpSec(\'obs\')">Vitals</button></div>';
 function jumpSec(id){const el=document.getElementById(id);if(!el)return;if(sheetState()===2)setSheet(1);const bar=document.querySelector('.appbar:not(.dash-top)'),off=(bar?Math.min(bar.offsetHeight,76):0)+12;
  window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-off),behavior:smooth()});const f=el.matches('h2,h1')?el:el.querySelector('h1,h2');if(f){if(!f.hasAttribute('tabindex'))f.setAttribute('tabindex','-1');f.focus({preventScroll:true})}}
-function onScrollNav(){const b=document.body;if(!b||!b.classList)return;const bar=document.querySelector('.appbar:not(.dash-top)');if(!bar){b.classList.remove('compact');return}
+function onScrollNav(){const b=document.body;if(!b||!b.classList)return;if(b.classList.contains('case-navigation')){b.classList.remove('compact');return}const bar=document.querySelector('.appbar:not(.dash-top)');if(!bar){b.classList.remove('compact');return}
  const y=window.scrollY;if(y>140)b.classList.add('compact');else if(y<30)b.classList.remove('compact');
  const chips=bar.querySelectorAll('.jumps button');if(!chips.length)return;const lim=bar.getBoundingClientRect().bottom+60;let cur='sec-pt';
  ['sec-pt','sec-epcr','obs'].forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=lim)cur=id});
@@ -2083,12 +2505,12 @@ const SNAP={};
 function reviewPast(i){const r=state.results[i];if(!r||state.phase==='final'||!document.createElement||!document.body.appendChild)return;const key=state.phase+':'+i,snap=SNAP[key]&&SNAP[key].id===r.id?SNAP[key]:null,m=snap||make(byId[r.id]),c=m.c;
  const back=document.activeElement,main=document.getElementById('app'),sex=c.s==='F'?'woman':'man',ks=['rr','spo2','hr','sbp','temp','rbs'];
  const rec=c.rec.map(x=>{const mk=x[0]==='!'?x[1]:'';return `<li class="${mk?'pm-'+mk:''}">${mk?x.slice(3):x}${mk?` <span class="rtag t-${mk}">${mk==='R'?'RED':mk==='Y'?'YELLOW':'EXEMPTION'}</span>`:''}</li>`}).join('');
- const vt=ks.map(k=>`<tr><th scope="row">${labels[k][0]} <small>${labels[k][1]}</small></th><td class="pb${phys(k,m.v1[k])}">${fmtV(k,m.v1[k])}</td><td class="pb${phys(k,m.v[k])}">${fmtV(k,m.v[k])}</td></tr>`).join('');
+ const vt=ks.map(k=>`<tr><th scope="row">${labels[k][0]} <small>${labels[k][1]}</small></th><td class="pb${phys(k,m.v1[k])}">${k==='sbp'?bpText(m.v1,c.bp&&c.bp[1]):fmtV(k,m.v1[k])}</td><td class="pb${phys(k,m.v[k])}">${k==='sbp'?bpText(m.v,c.bp&&c.bp[2]):fmtV(k,m.v[k])}</td></tr>`).join('');
  const mark=(ok,corr)=>ok?' <span class="pa-ok">✓</span>':` <span class="pa-bad">✗</span> <small>Correct: ${corr}</small>`;
  const ov=document.createElement('div');ov.className='ref-wrap';
  ov.innerHTML=`<div class="ref past" role="dialog" aria-modal="true" aria-labelledby="past-t"><div class="ref-h"><div><span class="eyebrow">PATIENT ${i+1} · REVIEW</span><h2 id="past-t">${c.a}-year-old ${sex}</h2></div><button class="ab-btn ref-x" aria-label="Close review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ref-b" tabindex="0" role="region" aria-labelledby="past-t">
 <p class="pa-verdict ${r.ok?'ok':'bad'}">${r.imm?(r.ok?'✓ Correct decision':'✗ Needs review'):'Decision recorded'}</p>
-<div class="pa-grid"><section><h3>Chief complaint</h3><p>${c.story}</p><h3>Encounter record</h3><ul class="pa-rec">${rec}</ul></section>
+<div class="pa-grid"><section><h3>Chief complaint</h3><p>${c.story}</p><h3>History and assessment findings</h3><ul class="pa-rec">${rec}</ul>${managementHTML(c)}</section>
 <section><h3>Vital signs</h3><table class="pa-vt"><thead><tr><th scope="col"><span class="sr">Vital</span></th><th scope="col">Set 1 · on arrival</th><th scope="col">Set 2 · post-treatment</th></tr></thead><tbody>${vt}</tbody></table>${snap?'':'<p class="pa-note">Normal readings are regenerated, so they may differ slightly from what you saw.</p>'}
 <h3>Your call</h3><dl class="pa-call"><dt>Acuity</dt><dd>${LV[r.ans]}${mark(r.ans===r.lvl,LV[r.lvl])}</dd><dt>Deciding finding</dt><dd>${r.reason||'—'}${r.rOk?' <span class="pa-ok">✓</span>':' <span class="pa-bad">✗</span>'}</dd><dt>Next step</dt><dd>${DSHORT[r.dAns]}${mark(r.dAns===r.disp,DSHORT[r.disp])}</dd>${r.conf?`<dt>How sure</dt><dd>${CONF[r.conf]}</dd>`:''}</dl></section></div>
 <p class="pa-key">${m.key}</p><p class="path">${pathText(m)}</p><p class="pa-full">${m.full}</p></div></div>`;
@@ -2108,14 +2530,14 @@ function reviewMissed(){const r=document.querySelector('.res'),b=document.queryS
 function onlyReview(btn){const r=document.querySelector('.res');if(!r)return;const on=!r.classList.contains('only-bad');r.classList.toggle('only-bad',on);btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Show all cases':'Show only cases to review'}
 
 /* ---------- Keyboard shortcuts (desktop) ---------- */
-if(document.addEventListener)document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(document.querySelector('.dsp-wrap,.ref-wrap'))return;const tg=e.target;
- if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable||(tg.closest&&tg.closest('.mon-tabs,summary'))))return;
- if(!document.getElementById('decide'))return;const k=(e.key||'').toLowerCase();
+if(document.addEventListener)document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(document.querySelector('.dsp-wrap,.ref-wrap,.ifb-wrap'))return;const tg=e.target;
+ if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable||(tg.closest&&tg.closest('.mon-tabs,summary,.aa-menu'))))return;
+ if(document.body.dataset.caseView!=='decision'&&window.matchMedia('(max-width:1023px)').matches)return;if(!document.getElementById('decide'))return;const k=(e.key||'').toLowerCase();
  if(submitted){if(k==='n'){e.preventDefault();next()}return}
  const qs=document.getElementById('qs');if(!qs||qs.classList.contains('hidden'))return;
  if(qi===0&&k.length===1&&'ryg'.includes(k)){e.preventDefault();selectLevel({r:2,y:1,g:0}[k]);return}
  if(/^[1-9]$/.test(k)){const n=+k-1;if(qi===1&&n<state.current.opts.length){e.preventDefault();selectReason(n)}else if(qi===2&&n<3){e.preventDefault();selectDisp(Object.keys(DISP)[n])}else if(qi===3&&n<3){e.preventDefault();selectConf(Object.keys(CONF)[n])}return}
- if(k==='enter'&&qi===3&&!(tg&&tg.tagName==='BUTTON')){e.preventDefault();submit()}});
+ if(k==='enter'&&!(tg&&tg.tagName==='BUTTON')){e.preventDefault();if(qi===3)submit();else continueDecision()}});
 
 /* ---------- Skills and mastery (adaptive path) ---------- */
 const SKILLS=[['red','RED discriminators'],['yellow','YELLOW discriminators'],['vitals','Vitals decide'],['sets','Two sets of vitals'],['green','True GREEN'],['exempt','Exemptions'],['override','Higher acuity & refusal']];
@@ -2196,54 +2618,66 @@ const HF={cc:F_CLIP,rec:F_DOC,obs:F_HEART,pin:F_PIN,pt:F_PT,ty:F_TAG};
 const HI=(k,d)=>`<span class="hico k-${k}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${HF[k]?`<path class="duo" d="${HF[k]}"/>`:''}<path d="${d}"/></svg></span>`;
 const H_CC=HI('cc','M9 3h6v3H9zM7 4.5H5.5V21h13V4.5H17M8.5 11h7M8.5 15h4.5'),H_REC=HI('rec','M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 12.5h7M9 16.5h7'),H_OBS=HI('obs','M20.8 8.6a5 5 0 0 0-8.8-3.2 5 5 0 0 0-8.8 3.2c0 5.4 8.8 10.4 8.8 10.4s8.8-5 8.8-10.4M3.5 12.5h4l2-3 3 6 2-3h6');
 const CHEV_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-function appBar(title,sub,extra,dots,jumps){return `<nav class="appbar" aria-label="Activity"><div class="ab-row"><button class="ab-btn ab-home" onclick="goHome()" aria-label="Home. Your progress is saved.">${CHEV_L}<span class="ab-hl" aria-hidden="true">Home</span></button><span class="ab-logo"><img src="assets/hamad-ambulance-logo.png" width="418" height="101" alt="Hamad Ambulance Service"></span><div class="ab-mid"><b>${title}</b><span>${sub}</span></div>${jumps?JUMPS:''}<div class="ab-tools" role="group" aria-label="Tools">${QR_BTN()}<button class="ab-btn" data-pref="big" aria-pressed="false" aria-label="Larger text" title="Larger text" onclick="togglePref('big')"><span class="aa" aria-hidden="true">A+</span></button><button class="ab-btn" data-pref="solid" aria-pressed="false" aria-label="High contrast" title="High contrast" onclick="togglePref('solid')">${CONTRAST_ICO}</button></div>${extra||''}</div>${dots||''}</nav>`}
-function draw(){setImm(false);document.body.classList.add('on-enc');const m=state.current,c=m.c,ph=state.phase,help=ph==='practice'&&(state.idx<3||lastWrong(1)),guide=ph==='intro'||(ph==='practice'&&lastWrong(2)),n=state.idx+1,N=state.queue.length;
+function appBar(title,sub,extra,dots,jumps){return `<nav class="appbar" aria-label="Activity"><div class="ab-row"><button class="ab-btn ab-home" onclick="goHome()" aria-label="Home. Your progress is saved.">${CHEV_L}<span class="ab-hl" aria-hidden="true">Home</span></button><span class="ab-logo"><img src="assets/hamad-ambulance-logo.png" width="418" height="101" alt="Hamad Ambulance Service"></span><div class="ab-mid"><b>${title}</b><span>${sub}</span></div><div class="ab-tools" role="group" aria-label="Tools">${QR_BTN()}${aaMenu()}</div>${extra||''}</div>${dots||''}</nav>`}
+/* Clinical views preserve the encounter DOM and selections; only visibility
+   changes on small screens. Desktop retains all three content areas. */
+let caseView={name:'patient',scrolls:{},set:1};
+const smallCase=()=>window.matchMedia('(max-width:1023px)').matches;
+function caseViewsHTML(m,n,N){return `<div class="case-navigation-bar"><span class="case-progress">${state.phase==='intro'?'Guided practice':state.phase==='practice'?`Practice patient ${n}`:`Patient ${n} of ${N}`}</span><div class="case-views" role="group" aria-label="Patient workspace"><button type="button" data-case-view="patient" aria-controls="panel-patient" aria-pressed="true" onclick="showCaseView('patient')">Patient</button><button type="button" data-case-view="vitals" aria-controls="panel-vitals" aria-pressed="false" onclick="showCaseView('vitals')">Vitals</button><button type="button" data-case-view="decision" aria-controls="decide" aria-pressed="false" onclick="showCaseView('decision')">Decision</button></div></div>`}
+function callBriefHTML(m,n){const c=m.c,h=hsh(c.id+'~'+(state.salt||''));return `<div class="call-brief"><span>CALL ${n} · ${esc(AREAS[h%AREAS.length])}</span><b>${esc(c.t)}</b></div>`}
+function showCaseView(name,focus=true){if(!['patient','vitals','decision'].includes(name)||!document.getElementById('decide'))return;const mobile=smallCase();if(mobile)caseView.scrolls[caseView.name]=window.scrollY;caseView.name=name;document.body.dataset.caseView=name;document.querySelectorAll('[data-case-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseView===name)));const panel=document.querySelector(`[data-case-panel="${name}"]`);if(!panel)return;if(mobile)window.scrollTo({top:caseView.scrolls[name]||0,behavior:'instant'});else if(focus)panel.scrollIntoView({block:'start',behavior:smooth()});if(focus){const heading=name==='decision'?panel.querySelector('.gstep:not(.hidden) p,.qstep:not([hidden]) h2'):panel.querySelector('h1,h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}}
+function initCaseViews(){const patient=document.getElementById('panel-patient'),vitals=document.getElementById('panel-vitals');if(patient)patient.insertAdjacentHTML('beforeend','<div class="view-actions"><button type="button" class="primary" onclick="showCaseView(\'vitals\')">Review vital signs</button></div>');if(vitals)vitals.insertAdjacentHTML('beforeend','<div class="view-actions"><button type="button" class="primary" onclick="showCaseView(\'decision\')">Make decision</button></div>')}
+function showHelp(){if(!document.getElementById('decide')){onboard(0,1);return}const back=document.activeElement,main=document.getElementById('app'),ov=document.createElement('div');ov.className='ref-wrap';ov.innerHTML=`<section class="ref navigation-help" role="dialog" aria-modal="true" aria-labelledby="help-title"><div class="ref-h"><h2 id="help-title">How to use this practice</h2><button type="button" class="ab-btn ref-x" aria-label="Close help">Close</button></div><div class="ref-b"><ol><li>Review the patient information, treatment and both observation sets.</li><li>Choose an answer, then select Continue. Use Back to change an earlier answer.</li><li>Review your decisions and choose your confidence. Only Submit decision records your answer.</li><li>Read the feedback, then select Next patient. During the final check, feedback follows at the end.</li></ol><p>You can revisit Patient or Vitals without losing your choices.</p><details><summary>Keyboard shortcuts</summary><p>R, Y, G select acuity; number keys select answers or confidence. Enter continues or submits when a control does not already have focus. N moves to the next patient after submission.</p></details></div></section>`;document.body.appendChild(ov);main.inert=true;const close=()=>{ov.remove();main.inert=false;if(back&&back.isConnected)back.focus()};ov.querySelector('.ref-x').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}if(e.key==='Tab'){const items=[...ov.querySelectorAll('button,summary')];if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}}});ov.querySelector('.ref-x').focus()}
+function draw(){setImm(false);document.body.classList.add('on-enc','case-navigation');caseView={name:'patient',scrolls:{},set:1};document.body.dataset.caseView='patient';const m=state.current,c=m.c,ph=state.phase,help=ph==='practice'&&(state.idx<3||lastWrong(1)),guide=ph==='intro'||(ph==='practice'&&lastWrong(2)),n=state.idx+1,N=state.queue.length;
  app.innerHTML=`${appBar(PH[ph],STL[ph],ph==='practice'?`<span class="ab-count" title="Skills mastered"><span class="sr">Skills mastered: </span>${nMastered()}<span aria-hidden="true">/</span><span class="sr"> of </span>${SKILLS.length}<span aria-hidden="true"> ✓</span></span>`:`<span class="ab-count"><span class="sr">Patient </span>${n}<span aria-hidden="true">/</span><span class="sr"> of </span>${N}</span>`,ph==='final'?progBar():dotsHTML(),1)}
-<section class="encounter" aria-labelledby="ptitle"><div class="enc-case">
- <div class="phead" id="sec-pt"><div class="portrait">${portrait(c.s,c.a,c.id+(state.salt||''))}</div><div class="pinfo"><span class="eyebrow">${ph==='intro'?'PRACTICE PATIENT':`PATIENT ${n}${ph==='practice'?'':' OF '+N}`}</span><h1 id="ptitle" tabindex="-1">${c.a}-year-old ${c.s==='F'?'woman':'man'}</h1><div class="chips"><span class="chipt ${c.ty==='Trauma'?'trauma':''}">${c.ty}</span><span class="chipt soft">Post-treatment review</span></div></div></div>
+${caseViewsHTML(m,n,N)}<section class="encounter" aria-labelledby="ptitle"><div class="enc-case" id="panel-patient" data-case-panel="patient">${callBriefHTML(m,n)}
+ <div class="phead" id="sec-pt"><div class="portrait">${portrait(c.s,c.a,c.id+(state.salt||''))}</div><div class="pinfo"><span class="eyebrow">${ph==='intro'?'GUIDED CASE':`CASE ${String(n).padStart(2,'0')}${ph==='practice'?'':' / '+String(N).padStart(2,'0')}`}</span><h1 id="ptitle" tabindex="-1">${c.a}-year-old ${c.s==='F'?'woman':'man'}</h1><div class="chips"><span class="chipt ${c.ty==='Trauma'?'trauma':''}">${c.ty}</span><span class="chipt soft">Post-treatment review</span></div></div></div>
  <div class="cc"><h2>${H_CC}Chief complaint</h2><p>${c.story}</p></div>
- <div class="record epcr" id="sec-epcr"><div class="epcr-h"><h2>${H_REC}Encounter record</h2></div><ul>${c.rec.map((r,i)=>{const mk=r[0]==='!'?r[1]:'';return `<li data-m="${mk}"><time>${rtime(c.id,i)}</time><span>${mk?r.slice(3):r}</span></li>`}).join('')}</ul></div>
- </div><div class="enc-vitals"><h2 class="obs-h" id="obs">${H_OBS}Vital signs</h2>${monitor(m.v,m.v1,rtime(c.id,0),rtime(c.id,c.rec.length))}
+ <div class="record epcr" id="sec-epcr"><div class="epcr-h"><h2>${H_REC}History and assessment findings</h2></div><ul>${c.rec.map((r,i)=>{const mk=r[0]==='!'?r[1]:'';return `<li data-m="${mk}"><time>${rtime(c.id,i)}</time><span>${mk?r.slice(3):r}</span></li>`}).join('')}</ul></div>
+ ${managementHTML(c)}<p class="matrix-note"><b>Use the whole assessment.</b> GREEN is a matrix category, not a declaration that the patient is clinically well or suitable for non-conveyance. Apply eligibility checks and clinical judgment.</p>
+ </div><div class="enc-vitals" id="panel-vitals" data-case-panel="vitals"><h2 class="obs-h" id="obs">${H_OBS}Vital signs</h2>${monitor(m.v,m.v1,rtime(c.id,0),rtime(c.id,c.rec.length),c.bp)}<p class="bp-note">BP shown as systolic/diastolic. This matrix uses systolic BP for acuity.</p>
  ${help?`<details><summary>Request a clinical prompt</summary><p>${hint(m)}</p></details>`:''}
-</div><div class="enc-decide" id="decide" role="region" aria-label="Your decision">
+</div><div class="enc-decide" id="decide" data-case-panel="decision" role="region" aria-label="Your decision">
 <div class="sheet-dock${guide?'':' has-acu'}"><button class="sheet-bar" id="sheetbar" aria-expanded="false" aria-controls="sheetbody" onclick="sheet()" onpointerdown="sheetDown(event)"><span class="grab" aria-hidden="true"></span><span class="sr" id="sb-size"></span><span class="sb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="duo" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l2.7 2.7L16 9.8"/></svg></span><span class="sb-txt"><b>${guide?'Walk the pathway':'Make your call'}</b><span id="sbs">${guide?'Guided steps, then 3 quick questions':'3 quick questions'}</span></span><svg class="sb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>${guide?'':`<div class="sb-acu" role="group" aria-label="Assign acuity">${BTN.map(x=>`<button type="button" style="--c:${x.c};--fg:${x.fg}" onclick="quickAcu(${x.l})">${x.n}</button>`).join('')}</div>`}</div>
-<div class="sheet-body" id="sheetbody"><div class="sheet-sum"><b>${c.a}-year-old ${c.s==='F'?'woman':'man'}</b><div class="ss-links" role="group" aria-label="Look back at the patient"><button type="button" class="ss-rec" aria-expanded="false" aria-controls="sv-rec" onclick="svRec(this)">Record</button>${refAllowed()?`<button type="button" class="ss-qr" onclick="openRef()" aria-label="Quick reference"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="duo" d="${F_BOOK}"/><path d="${I_BOOK}"/></svg></button>`:''}</div>${svHTML(m)}</div>${guide?guideHTML():''}<div id="qs" class="${guide?'hidden':''}">
- <div class="qnav"><button class="qback" id="qback" onclick="qGo(qi-1)"><span aria-hidden="true">‹ </span>Back</button><div class="qdots" aria-hidden="true"><i></i><i></i><i></i></div><span class="qcount" id="qcount" aria-hidden="true"></span></div>
+<div class="sheet-body" id="sheetbody"><div class="decision-context"><span>${esc(c.t)} &middot; ${c.a}-year-old ${c.s==='F'?'woman':'man'}</span><button type="button" class="lnk" id="context-vitals" onclick="showCaseView('vitals')">Vitals: on arrival</button></div><div class="sheet-sum"><b>${c.a}-year-old ${c.s==='F'?'woman':'man'}</b><div class="ss-links" role="group" aria-label="Look back at the patient"><button type="button" class="ss-rec" aria-expanded="false" aria-controls="sv-rec" onclick="svRec(this)">Record</button>${refAllowed()?`<button type="button" class="ss-qr" onclick="openRef()" aria-label="Quick reference"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="duo" d="${F_BOOK}"/><path d="${I_BOOK}"/></svg></button>`:''}</div>${svHTML(m)}</div>${guide?guideHTML():''}<div id="qs" class="${guide?'hidden':''}">
+ <div class="qnav"><span class="question-caption">YOUR DECISION</span><div class="qdots" aria-hidden="true"><i></i><i></i><i></i></div><span class="qcount" id="qcount" aria-hidden="true"></span></div>
  <div class="qstep" id="qs0"><h2 class="q" id="q1" tabindex="-1"><span class="sr">Question 1: </span>Assign acuity</h2><div class="row acuity" role="group" aria-labelledby="q1">${BTN.map(b=>`<button style="--c:${b.c};--fg:${b.fg};--soft:${b.soft};--glow:${b.glow}" data-level="${b.l}" aria-pressed="false" onclick="selectLevel(${b.l})">${b.n}</button>`).join('')}</div></div>
  <div class="qstep" id="qs1" hidden><h2 class="q" id="q2" tabindex="-1"><span class="sr">Question 2: </span>Which finding decides it?</h2><div class="choices" role="group" aria-labelledby="q2">${m.opts.map((o,i)=>`<button data-reason="${i}" aria-pressed="false" onclick="selectReason(${i})">${o.text}</button>`).join('')}</div></div>
  <div class="qstep" id="qs2" hidden><h2 class="q" id="q3" tabindex="-1"><span class="sr">Question 3: </span>What next?</h2><div class="choices disp" role="group" aria-labelledby="q3">${Object.entries(DISP).map(([k,t])=>`<button data-disp="${k}" aria-pressed="false" onclick="selectDisp('${k}')">${t}</button>`).join('')}</div></div>
  <div class="qstep" id="qs3" hidden><h2 class="q" id="q4" tabindex="-1">Your call</h2><div class="rv" id="rv"></div>${confHTML()}</div>
  <p class="need hidden" id="need" aria-live="polite"></p>
  <div id="feedback"></div>
- <button id="submit" class="primary actions" onclick="submit()" hidden>Commit decision</button><details class="kbd-hint"><summary><span aria-hidden="true">⌨ </span>Keyboard shortcuts</summary><p>R · Y · G for acuity, 1–4 to choose, 1–3 for how sure (submits), N for next patient.</p></details>
+ <div class="decision-actions"><button type="button" class="qback" id="qback" onclick="qGo(qi-1)">Back</button><button type="button" id="decision-continue" class="primary" onclick="continueDecision()">Continue</button><button id="submit" class="primary" onclick="submit()" hidden>Submit decision</button></div><details class="kbd-hint"><summary><span aria-hidden="true">⌨ </span>Keyboard shortcuts</summary><p>R, Y, G for acuity; number keys choose answers or confidence. Enter continues or submits; N moves to the next patient after submission.</p></details>
 </div></div></div></section>`;
- qGo(0,1);window.scrollTo(0,0);centerDots();setTimeout(pinCase,60);screen(`Patient ${n}${ph==='practice'?'':' of '+N} · ${PH[ph]}`);if(!m.called){m.called=1;dispatchCard()}}
+ qGo(0,1);window.scrollTo(0,0);centerDots();setTimeout(pinCase,60);screen(`Patient ${n}${ph==='practice'?'':' of '+N} · ${PH[ph]}`);applyPrefs();initCaseViews();if(!m.called){m.called=1;if(!state.callIntroduced){state.callIntroduced=true;dispatchCard()}}}
 
 /* One question at a time */
 let qi=0;const QT=['Assign acuity','Deciding finding','Next step'];
 function qGo(i,silent){if(i<0)return;if(i===2&&ans!==null&&ans!==0)i=qi>2?1:3;qi=i;const tot=ans!==null&&ans!==0?2:3;for(let j=0;j<4;j++){const s=document.getElementById('qs'+j);if(s)s.hidden=j!==i}
  const b=document.getElementById('qback');if(b&&b.style)b.style.visibility=i>0&&!submitted?'visible':'hidden';
  document.querySelectorAll('.qdots i').forEach((d,j)=>{d.className=i===3||j<i?'done':j===i?'on':'';if(d.style)d.style.display=j===2&&tot===2?'none':''});
- const qc=document.getElementById('qcount');if(qc)qc.textContent=i<3?`${i+1} of ${tot}`:'Review';
- const sb=document.getElementById('sbs');if(sb&&!submitted&&!(state.phase==='intro'&&document.getElementById('qs')&&document.getElementById('qs').classList.contains('hidden')))sb.textContent=i<3?`Question ${i+1} of ${tot} · ${QT[i]}`:'Tap how sure you are to submit';
- const sub=document.getElementById('submit');if(sub&&!submitted)sub.hidden=true;
+ const qc=document.getElementById('qcount');if(qc)qc.textContent=i<3?QT[i]:'Review and confidence';
+ const sb=document.getElementById('sbs');if(sb&&!submitted&&!(state.phase==='intro'&&document.getElementById('qs')&&document.getElementById('qs').classList.contains('hidden')))sb.textContent=i<3?`Question ${i+1} of ${tot} · ${QT[i]}`:'Review your answers, then submit';
+ updateDecisionAction();
  if(i===3){renderReview();if(!submitted&&isSheet()&&sheetState()===1)setSheet(2);setTimeout(()=>{const c=document.querySelector('#qs3 .conf');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest',behavior:smooth()})},60)}
- if(!silent)focusEl(document.getElementById('q'+(i+1)))}
+ if(!silent){showCaseView('decision',false);focusEl(document.getElementById('q'+(i+1)))}}
 function renderReview(){const m=state.current,el=document.getElementById('rv');if(!el)return;const o=reason!==null?m.opts[reason]:null,imm=submitted&&isImm(),right=m.opts.find(x=>x.ok);
  const row=(i,lab,val,ok,corr,auto)=>`<div class="rv-row ${imm?(ok?'ok':'bad'):''}"><span class="rv-l">${lab}</span><span class="rv-v">${val}${imm&&!ok?`<small>Correct: ${corr}</small>`:''}</span>${submitted?(imm?`<span class="rv-m" aria-hidden="true">${ok?'✓':'✗'}</span><span class="sr">${ok?'correct':'incorrect'}</span>`:''):auto?'<span class="rv-auto">Automatic for RED and YELLOW</span>':`<button class="rv-c" onclick="qGo(${i})" aria-label="Change ${lab.toLowerCase()}">Change</button>`}</div>`;
  el.innerHTML=row(0,'Acuity',ans===null?'Not chosen':`<span class="lv-dot lv-${ans}" aria-hidden="true"></span>${LV[ans]}`,ans===m.lvl,LV[m.lvl])+row(1,'Deciding finding',o?o.text:'Not chosen',!!(o&&o.ok),right?right.text:'')+row(2,'Next step',dsel===null?'Not chosen':DSHORT[dsel],dsel===m.disp,DSHORT[m.disp],ans!==null&&ans!==0)}
-function afterPick(cur){if(submitted)return;const ms=missing(),later=ms.find(i=>i>cur),nx=ms.length?(later!==undefined?later:ms[0]):3;setTimeout(()=>{if(!submitted&&qi===cur)qGo(nx)},smooth()==='auto'?60:280)}
+function afterPick(cur){if(submitted)return;updateDecisionAction()}
+function updateDecisionAction(){const qs=document.getElementById('qs'),next=document.getElementById('decision-continue'),sub=document.getElementById('submit');if(!qs)return;const guided=qs.classList.contains('hidden');if(next){next.hidden=guided||submitted||qi===3;next.textContent=qi===2||(qi===1&&ans>0)?'Review decision':'Continue'}if(sub&&!submitted){sub.hidden=guided||qi!==3;sub.textContent='Submit decision';sub.disabled=false}}
+function continueDecision(){if(submitted)return;const value=[ans,reason,dsel][qi];if(value===null){const el=document.getElementById('need');el.className='need warn';el.textContent=['Choose an acuity to continue.','Choose the deciding finding to continue.','Choose the next step to continue.'][qi];focusEl(document.getElementById('q'+(qi+1)));return}const el=document.getElementById('need');el.className='need hidden';el.textContent='';qGo(qi+1)}
 
 /* Phone + tablet: decision lives in a bottom sheet */
 function sheetDone(){const d=document.getElementById('decide');if(!d||!d.classList)return;d.classList.add('done');d.classList.remove('open','full');document.body.classList.remove('sheet-open','on-enc')}
 if(document.addEventListener)document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.getElementById('decide');if(d&&d.classList.contains('open')&&!d.classList.contains('done')){const b=document.getElementById('sheetbar');if(b&&b.offsetParent!==null){sheet(false);b.focus()}}});
-function hint(m){return m.lvl===2?'Read every line of the encounter record. Is a RED diagnosis, care pathway, intervention or medication listed? If not, check whether any vital is in the RED range.':m.lvl===1?'Look for a YELLOW discriminator in the record, then make sure no vital is in the RED range. Higher acuity overrides lower.':'Check all three steps: no RED or YELLOW discriminator and every vital in the GREEN range. Then check for exemptions before considering Treat & Refer.'}
+function hint(m){return m.lvl===2?'Review the history, assessment findings, and any treatment or management. Is a RED diagnosis, care pathway, intervention or medication listed? If not, check whether any vital is in the RED range.':m.lvl===1?'Look for a YELLOW discriminator in the patient information, then make sure no vital is in the RED range. Higher acuity overrides lower.':'Check all three steps: no RED or YELLOW discriminator and every vital in the GREEN range. Then check for exemptions before considering Treat & Refer.'}
 
 /* Guided walk-through for supported encounters */
 function gStep(n,q,opts,hide){return `<div class="gstep ${hide?'hidden':''}" id="g${n}"><p id="gq${n}" tabindex="-1">${q}</p><div class="row" role="group" aria-labelledby="gq${n}">${opts.map(([t,v])=>`<button data-g="${n}" onclick="gAnswer(${n},${v},this)">${t}</button>`).join('')}</div><div class="gfb" aria-live="polite"></div></div>`}
 function guideHTML(){return `<div class="guide" id="guide"><span class="eyebrow">WALK THE PATHWAY</span>
 ${state.setsOk?'':gStep(0,'First · Which set of vital signs decides acuity?',[['Set 1 · on arrival',0],['Set 2 · post-treatment',1]])}
-${gStep(1,'Step 1 · Is there a RED discriminator in the record?',[['Yes',1],['No',0]],state.setsOk?0:1)}
+${gStep(1,'Step 1 · Is there a RED discriminator in the patient information?',[['Yes',1],['No',0]],state.setsOk?0:1)}
 ${gStep(2,'Step 2 · Is there a YELLOW discriminator?',[['Yes',1],['No',0]],1)}
 ${gStep(3,'Step 3 · What is the highest post-treatment physiology range?',[['RED',2],['YELLOW',1],['GREEN',0]],1)}
 ${gStep(4,'Exemption check · Mental health crisis, OBGYN emergency, safeguarding concern or suspected abuse?',[['Yes',1],['No',0]],1)}
@@ -2251,7 +2685,7 @@ ${gStep(4,'Exemption check · Mental health crisis, OBGYN emergency, safeguardin
 function gAnswer(n,v,btn){const m=state.current,truth=n===0?1:n===1?+m.s1:n===2?+m.s2:n===3?m.s3:+!!m.c.ex,el=document.getElementById('g'+n),fb=el.querySelector('.gfb'),ok=v===truth;
  if(n===0&&ok){state.setsOk=true;SCORM.save()}
  el.querySelectorAll('button').forEach(b=>b.disabled=true);btn.classList.add('selected',ok?'right':'wrong');
- const notes={0:'Acuity always uses the post-treatment set (Set 2). Set 1 shows how the patient arrived. Now Step 1.',1:m.s1?'Yes. The record contains a RED discriminator, so the pathway stops here: RED.':'No RED discriminator. Move to Step 2.',2:m.s2?'Yes. A YELLOW discriminator is present, so acuity is at least YELLOW. Glance at the vitals: higher acuity overrides lower.':'No YELLOW discriminator. Move to Step 3.',3:`The highest post-treatment range is ${LV[m.s3]}.`+(m.s3===0?' Now check for exemptions.':''),4:m.c.ex?`Yes: ${m.c.ex}. The patient is not eligible for Treat &amp; Refer.`:'No exemption applies, so Treat &amp; Refer can be considered.'};
+ const notes={0:'Acuity always uses the post-treatment set (Set 2). Set 1 shows how the patient arrived. Now Step 1.',1:m.s1?'Yes. The patient information contains a RED discriminator, so the pathway stops here: RED.':'No RED discriminator. Move to Step 2.',2:m.s2?'Yes. A YELLOW discriminator is present, so acuity is at least YELLOW. Glance at the vitals: higher acuity overrides lower.':'No YELLOW discriminator. Move to Step 3.',3:`The highest post-treatment range is ${LV[m.s3]}.`+(m.s3===0?' Now check for exemptions.':''),4:m.c.ex?`Yes: ${m.c.ex}. The patient is not eligible for Treat &amp; Refer.`:'No exemption applies, so Treat &amp; Refer can be considered.'};
  fb.className='gfb '+(ok?'ok':'bad');fb.innerHTML=(ok?'✓ ':'✗ Not quite. ')+notes[n];
  const nx=n===0?1:n===1?(m.s1?0:2):n===2?(m.s2?0:3):n===3?(m.s3===0?4:0):0;
  if(nx){const g=document.getElementById('g'+nx);g.classList.remove('hidden');focusEl(g.querySelector('p'))}else{const gd=document.getElementById('guide');setTimeout(()=>{if(gd&&gd.classList)gd.classList.add('done')},smooth()==='auto'?0:900);document.getElementById('gdone').innerHTML='<p class="gfb ok g-sum"><span aria-hidden="true">✓ </span>Pathway complete. Now make the full call. <button type="button" class="lnk g-tog" aria-expanded="false" onclick="const g=this.closest(\'.guide\'),o=g.classList.toggle(\'open\');this.setAttribute(\'aria-expanded\',o);this.textContent=o?\'Hide steps\':\'Show steps\'">Show steps</button></p>';document.getElementById('qs').classList.remove('hidden');qGo(0)}}
@@ -2281,11 +2715,11 @@ function submit(){if(submitted)return;const ms=missing();if(ms.length){enable(tr
  document.querySelectorAll('[data-level],[data-reason],[data-disp],[data-conf]').forEach(b=>b.disabled=true);
  const fb=document.getElementById('feedback');
  if(imm){const part=!ok&&aOk&&!under&&!unsafe,head=ok?'Correct decision':under?'Under-triage: review the higher-acuity finding':unsafe?'Unsafe: this patient is not eligible for Treat &amp; Refer':!aOk?'Review the assigned acuity':!rOk?'Acuity correct; review the deciding finding':'Review the next step';
-  fb.innerHTML=`<div class="feedback ${ok?'':part?'error partial':'error'}"><h2 class="fb-h" id="fbh" tabindex="-1"><span class="fb-ic" aria-hidden="true">${ok?'✓':part?'!':'✗'}</span>${head}</h2><div class="fb-verdict"><span class="lv-pill lv-${m.lvl}"><span class="sr">Assigned acuity: </span>${LV[m.lvl]}</span><span class="fb-arrow" aria-hidden="true">→</span><span class="dp-pill dp-${m.disp}"><span class="sr">Next step: </span>${DSHORT[m.disp]}</span></div><p class="fb-key">${m.key}${m.c.refusal?' Refusal does not change acuity.':''}</p>${trendViz(m)}${rOk?'':`<p class="fb-why"><b>Your answer:</b> ${whyNot(m,o)}</p>`}${confNote(ok,under)}${ok?'':'<p class="fb-again">A similar case will come back in practice.</p>'}<details class="fb-more"><summary>More detail</summary>${m.exp?`<p>${m.exp}</p>`:''}<p>${dispExplain(m)}</p>${!rOk&&o.k&&m.lvl===0?'<p>One normal reading is not enough on its own. GREEN means no discriminators and every observation in range.</p>':''}</details></div>${state.phase==='intro'?'':flowHTML(m)}`;reveal(m)}
+  fb.innerHTML=`<div class="feedback ${ok?'':part?'error partial':'error'}"><h2 class="fb-h" id="fbh" tabindex="-1"><span class="fb-ic" aria-hidden="true">${ok?'✓':part?'!':'✗'}</span>${head}</h2><div class="fb-verdict"><span class="lv-pill lv-${m.lvl}"><span class="sr">Assigned acuity: </span>${LV[m.lvl]}</span><span class="fb-arrow" aria-hidden="true">→</span><span class="dp-pill dp-${m.disp}"><span class="sr">Next step: </span>${DSHORT[m.disp]}</span></div><p class="fb-key">${m.key}${m.c.refusal?' Refusal does not change acuity.':''}</p>${rOk?'':`<p class="fb-why"><b>Your answer:</b> ${whyNot(m,o)}</p>`}<details class="fb-more"><summary>Why this decision?</summary>${trendViz(m)}${confNote(ok,under)}${m.exp?`<p>${m.exp}</p>`:''}<p>${dispExplain(m)}</p>${!rOk&&o.k&&m.lvl===0?'<p>One normal reading is not enough on its own. GREEN means no discriminators and every observation in range.</p>':''}</details></div>${state.phase==='intro'?'':`<details class="pathway-details"><summary>Review the pathway</summary>${flowHTML(m)}</details>`}`;reveal(m)}
  else fb.innerHTML='<div class="feedback info" id="fbh" tabindex="-1">Decision recorded. Feedback follows at the end of this shift.</div>';
  {const pb=document.querySelector('.ab-prog');if(pb)pb.outerHTML=progBar()}const d=document.querySelector('.dots');if(d){d.outerHTML=dotsHTML();centerDots(state.idx)}else if(state.queue.length>1&&state.phase!=='final'){const nv=document.querySelector('.appbar');if(nv&&nv.insertAdjacentHTML){nv.insertAdjacentHTML('beforeend',dotsHTML());centerDots(state.idx)}}
  const nd=document.getElementById('need');if(nd){nd.textContent='';nd.className='hidden'}
- const b=document.getElementById('submit');b.textContent=state.idx===state.queue.length-1?'Review shift':'Next patient';b.onclick=next;b.disabled=false;b.hidden=false;qGo(3,1);const qn=document.querySelector('.qnav');if(qn)qn.hidden=true;const cf=document.querySelector('#qs3 .conf');if(cf)cf.hidden=true;sheetDone();nextDock(b.textContent);if(state.phase==='intro'&&state.idx===1&&state.results.length===2&&state.results.every(r=>r.ok)&&state.queue.length>2)fb.insertAdjacentHTML('beforeend','<p class="skip-row"><button type="button" class="lnk" onclick="start(\'practice\')">You’re doing well. Skip the rest of the guided shift →</button></p>');
+ const b=document.getElementById('submit');b.textContent=state.idx===state.queue.length-1?'View results':'Next patient';b.onclick=next;b.disabled=false;b.hidden=false;qGo(3,1);const qn=document.querySelector('.qnav');if(qn)qn.hidden=true;const cf=document.querySelector('#qs3 .conf');if(cf)cf.hidden=true;sheetDone();updateDecisionAction();showCaseView('decision',false);if(state.phase==='intro'&&state.idx===1&&state.results.length===2&&state.results.every(r=>r.ok)&&state.queue.length>2)fb.insertAdjacentHTML('beforeend','<p class="skip-row"><button type="button" class="lnk" onclick="start(\'practice\')">You’re doing well. Skip the rest of the guided shift →</button></p>');
  focusEl(document.getElementById('fbh'))}
 function next(){if(++state.idx===state.queue.length){state.done=true;SCORM.save();summary()}else render()}
 
@@ -2301,7 +2735,9 @@ function coachHTML(r,m){const o=(m.opts||[]).find(x=>x.text===r.reason),lv=o?o.l
  else if(!r.rOk)t=`Right acuity, but ${q(r.reason)} is not the deciding finding. ${m.key}`;
  return t?`<p class="rx-coach"><b>Your answer:</b> ${t}</p>`:''}
 function cmpL(l,y,e){return y===e?`${l}: <b>${y}</b> <span aria-hidden="true">✓</span><span class="sr">(correct)</span>`:`${l}: <b>${y}</b> <span aria-hidden="true">✗</span><span class="sr">(incorrect)</span> · Expected: <b>${e}</b>`}
+function notifyRiseComplete(){if(window.self!==window.top)window.parent.postMessage({type:'complete'},'*')}
 function summary(){setImm(false);if(io)io.disconnect();const rs=state.results,n=rs.length,ok=rs.filter(r=>r.ok).length,under=rs.filter(r=>r.under).length,unsafe=rs.filter(r=>r.unsafe).length,over=rs.filter(r=>r.ans>r.lvl).length,final=state.phase==='final',pass=n>0&&ok/n>=.9&&under===0&&unsafe===0;
+ if(final&&pass)notifyRiseComplete();
  state.best=state.best||{};{const b=state.best[state.phase];if(n&&(!b||ok/n>b.ok/b.n||(final&&pass&&!b.pass)))state.best[state.phase]={ok,n,pass:final?(pass||!!(b&&b.pass)):null}}SCORM.save();
  if(final){SCORM.set('cmi.core.score.min',0);SCORM.set('cmi.core.score.max',100);SCORM.set('cmi.core.score.raw',Math.round(ok/n*100));SCORM.set('cmi.core.lesson_status',pass?'passed':'failed');SCORM.save()}
  const cats={};rs.forEach(r=>skillsOf(byId[r.id]).forEach(k=>{const l=(SKILLS.find(x=>x[0]===k)||[k,k])[1];cats[l]=cats[l]||[0,0];cats[l][1]++;if(r.ok)cats[l][0]++}));if(final&&n){state.lastSk=cats;SCORM.save()}
@@ -2325,14 +2761,14 @@ ${focus}
 ${final?`<h2 class="sub">By skill</h2><div class="cats">`:'<div class="cats" hidden>'}${Object.entries(cats).map(([k,[a,b]])=>`<div class="cat"><span>${k}</span><b>${a}/${b}</b><div class="bar"><i class="${a/b<.75?'low':''}" style="width:${Math.max(6,a/b*100)}%"></i></div></div>`).join('')}</div>
 <div class="each-h"><h2 class="sub">Each patient</h2>${rs.some(r=>r.ok)&&rs.some(r=>!r.ok)?'<button type="button" class="lnk" aria-pressed="false" onclick="onlyReview(this)">Show only cases to review</button>':''}</div>${rs.map((r,i)=>{const c=byId[r.id],sn=SNAP[state.phase+':'+i],m=sn&&sn.id===r.id?sn:make(c);return `<details class="${r.ok?'r-ok':'r-bad'}" ${r.ok?'':'open'}><summary>${i+1}. ${c.t}<span class="${r.ok?'ok-tag':'bad-tag'}">${r.ok?'Correct':'Review'}</span></summary><p>${cmpL('Acuity',LV[r.ans],LV[r.lvl])}<br>${cmpL('Next step',DSHORT[r.dAns]||'Not chosen',DSHORT[r.disp])}${r.reason?`<br>Deciding finding: ${r.reason} ${r.rOk?'<span aria-hidden="true">✓</span><span class="sr">(correct)</span>':'<span aria-hidden="true">✗</span><span class="sr">(incorrect)</span>'}`:''}</p><p class="path">${pathText(m)}</p>${r.ok?'':coachHTML(r,m)}<p class="rx-why"><b>Why:</b> ${m.why}</p>${trendViz(m)}<p class="rx-next"><b>Next step:</b> ${dispExplain(m)}</p></details>`}).join('')}
 <div class="row actions">${acts.replace('class="primary" ','')}<button onclick="goHome()">Home</button></div>
-${final&&pass?'<p class="notice">Your certificate will be issued by the LMS. This result supports training review; clinical performance must be observed and assessed separately.</p>':''}${SCORM.api?'<p class="notice">Your result has been saved. You may close the activity.</p>':''}</section>`;window.scrollTo(0,0);screen(`Shift review · ${PH[state.phase]}`);if(final&&pass)setTimeout(confetti,350)}
+${final&&pass?'<p class="notice">Your certificate will be issued by the LMS. This result supports training review; clinical performance must be observed and assessed separately.</p>':''}${SCORM.api?'<p class="notice">Your result has been saved. You may close the activity.</p>':''}</section>`;window.scrollTo(0,0);screen(`Shift review · ${PH[state.phase]}`);/* Results remain calm; badges and score provide the completion feedback. */}
 window.addEventListener('pagehide',()=>{const sec=Math.floor((Date.now()-started)/1000);SCORM.set('cmi.core.session_time',`${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor(sec/60)%60).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`);SCORM.finish()});
 
 /* Vitals strip + record inside the decision panel (phones and tablets) */
-const SVK=[['hr','HR'],['spo2','SpO₂'],['rr','RR'],['sbp','SBP'],['temp','T'],['rbs','RBS']];
-const svVals=v=>SVK.map(([k,l])=>`<span><small>${l}</small><b>${fmtV(k,v[k])}</b></span>`).join('');
-function svHTML(m){const c=m.c;return `<div class="sv"><div class="sv-tabs" role="group" aria-label="Set of vital signs shown"><button type="button" data-sv="1" aria-pressed="true" onclick="monTab(1)">Set 1</button><button type="button" data-sv="2" aria-pressed="false" onclick="monTab(2)">Set 2</button></div><div class="sv-vals" id="sv-vals" aria-live="polite">${svVals(m.v1)}</div></div><div class="sv-rec" id="sv-rec" hidden><ul>${c.rec.map((r,i)=>`<li><time>${rtime(c.id,i)}</time><span>${r[0]==='!'?r.slice(3):r}</span></li>`).join('')}</ul></div>`}
-function svShow(n){const el=document.getElementById('sv-vals'),m=state.current;if(!el||!m)return;el.innerHTML=svVals(n===1?m.v1:m.v);document.querySelectorAll('[data-sv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sv===n)))}
+const SVK=[['hr','HR'],['spo2','SpO₂'],['rr','RR'],['sbp','BP'],['temp','T'],['rbs','RBS']];
+const svVals=(v,dbp)=>SVK.map(([k,l])=>`<span><small>${l}</small><b>${k==='sbp'?bpText(v,dbp):fmtV(k,v[k])}</b></span>`).join('');
+function svHTML(m){const c=m.c;return `<div class="sv"><div class="sv-tabs" role="group" aria-label="Set of vital signs shown"><button type="button" data-sv="1" aria-pressed="true" onclick="monTab(1)">Set 1</button><button type="button" data-sv="2" aria-pressed="false" onclick="monTab(2)">Set 2</button></div><div class="sv-vals" id="sv-vals" aria-live="polite">${svVals(m.v1,c.bp&&c.bp[1])}</div></div><div class="sv-rec" id="sv-rec" hidden><ul>${c.rec.map((r,i)=>`<li><time>${rtime(c.id,i)}</time><span>${r[0]==='!'?r.slice(3):r}</span></li>`).join('')}</ul>${managementHTML(c)}</div>`}
+function svShow(n){const el=document.getElementById('sv-vals'),m=state.current;if(!el||!m)return;el.innerHTML=svVals(n===1?m.v1:m.v,m.c.bp&&m.c.bp[n]);document.querySelectorAll('[data-sv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sv===n)))}
 function svRec(b){const r=document.getElementById('sv-rec');if(!r)return;const o=r.hidden;r.hidden=!o;b.setAttribute('aria-expanded',String(o))}
 
 (()=>{if(!document.addEventListener)return;let sx=null,sy=0;
@@ -2342,7 +2778,7 @@ function svRec(b){const r=document.getElementById('sv-rec');if(!r)return;const o
 
 /* Phone and browser Back button: step back inside the activity instead of leaving it */
 let navG=false;
-function navGuard(){if(navG||!window.history||!history.pushState)return;try{history.pushState({adp:1},'');navG=true}catch(e){}}
+function navGuard(){if(document.documentElement.classList.contains('embedded')||navG||!window.history||!history.pushState)return;try{history.pushState({adp:1},'');navG=true}catch(e){}}
 function navBack(){const q=x=>document.querySelector(x);
  const fw=q('#ifbWrap');if(fw){fw.remove();return true}
  const cf=document.getElementById('cf-no');if(cf){cf.click();return true}
@@ -2353,7 +2789,7 @@ function navBack(){const q=x=>document.querySelector(x);
  if(q('.onb')){if(ob>0)onboard(ob-1,-1);else home();return true}
  if(q('.dash-lite')||q('.splash'))return false;
  goHome();return true}
-if(typeof addEventListener==='function'&&document.addEventListener){addEventListener('popstate',()=>{navG=false;if(navBack())navGuard();else toast('Press Back again to leave the activity')});document.addEventListener('click',navGuard,true)}
+if(!document.documentElement.classList.contains('embedded')&&typeof addEventListener==='function'&&document.addEventListener){addEventListener('popstate',()=>{navG=false;if(navBack())navGuard();else toast('Press Back again to leave the activity')});document.addEventListener('click',navGuard,true)}
 
 /* ============================ INSTRUCTOR FEEDBACK ============================
    Only in instructor mode: open the activity once with ?instructor=1 (remembered on that device; ?instructor=0 turns it off).

@@ -1,0 +1,105 @@
+# Acuity practice activity handoff
+
+Last updated: 6 December 2026, Asia/Qatar.
+
+This repository contains the HMCAS Adult Acuity Decision Process V3.1 draft practice activity. `index.html` is the editable source: its CSS, case bank, monitor, scoring, navigation, and feedback are in one file. Images are in `assets/`.
+
+## Agreed learning purpose
+
+Learners see a poster and explanatory video before this activity. Here they apply the matrix, select acuity and the deciding finding, choose the next step, and receive feedback. Keep the guided introductory patient, independent 10-patient final check, targeted practice, and retries. The existing final pass rule remains 9/10 fully correct, no under-triage, and no unsafe Treat & Refer.
+
+The user excluded the helicopter comment. They also asked to stop packaging for Rise until local changes are reviewed. Do not regenerate ZIPs without their request. ZIPs already in `output/` are historical and do not include all current source changes.
+
+## Instructor feedback source
+
+[Cpg update feedback](https://docs.google.com/spreadsheets/d/1Q-m44JcqTTCnEDclBtzRfvaPjF48bY2mNDzLRmDQcdA/edit), `Feedback!A1:K15`, read on 6 December 2026. Twelve feedback entries were present, dated 5–6 December. The other tab, `Sheet1`, was empty in the inspected range. Feedback was read-only; no sheet statuses were changed. See `FEEDBACK-TRACKER.md` for individual dispositions.
+
+## Current changes and rationale
+
+- The opening and walkthrough explicitly connect the activity to the preceding poster/video. Practice and retries are intentional.
+- Patient-facing headings use “Read the patient information” and “History and assessment findings.” Hints also refer to patient information and treatment.
+- `g-head` now describes the cupboard-door impact, a small intact-skin forehead swelling, tenderness, negative symptoms, GCS/neuro assessment, and anticoagulant status. It has an explicit treatment/management section for a cold pack, reassessment, and a scenario-specific decision not to insert an IV. These additions are draft fictional details requiring instructor approval, not general treatment advice.
+- `managementHTML(c)` renders an optional `c.management` array on the active patient screen, past-case review, and compact record. Only `g-head` currently uses this new field. Other cases retain their existing combined record content; they have not all been clinically rewritten.
+- GREEN is explained as a matrix category, not proof that a patient is clinically well or suitable for non-conveyance. The reminder appears with patient information, in the quick reference as a separate practice note, and in relevant disposition feedback. Matrix thresholds were not changed.
+- On wide desktop screens (1200px viewport and above), the case and monitor sit side by side and the decision panel spans the full row beneath them. Guided steps and questions can sit side by side; review answers use three columns. Phones remain stacked. Case copy is larger.
+- The LP15-inspired monitor uses a dark display, colour-coded values, numeric channels with adjacent illustrative traces, grey casing, decorative hardware controls, observation-set tabs, and pause. Decorative controls hide on narrow containers. RESP is a respiratory illustration, not a CO2 measurement or diagnostic waveform.
+- Full BP is shown as systolic/diastolic on the monitor, compact strip, and past-patient table. `trainingDBP(sys, explicit)` returns an approved explicit value when provided, otherwise a deterministic synthetic display value. It is not an estimate to use clinically. `c.bp={1:arrivalDBP,2:postTreatmentDBP}` permits educator-approved overrides. Systolic remains the only BP input to acuity scoring.
+- The numeric count-up effect skips the composite BP value so it cannot erase the diastolic element.
+- Short phone onboarding screens allow natural scrolling and keep Continue from shrinking. Following the navigation revision, both embedded and standalone phone/tablet encounters use Patient / Vitals / Decision views in document flow instead of the original fixed bottom drawer.
+- Earlier embed work removed width caps inside iframes, added compact opening screens/height-constrained dialogs, avoided taking over browser Back inside an iframe, and added Rise's completion message after a passing final check. This source support remains; it does not imply current Rise hosting has been verified or that numeric scores are sent through the completion message.
+
+## Code map
+
+Search these anchors in `index.html` rather than relying on line numbers:
+
+| Anchor | Responsibility |
+| --- | --- |
+| `Instructor review: readable case copy` | Latest desktop layout/readability rules |
+| `LP15-inspired training monitor` | Device styling and responsive hardware rail |
+| `const RANGE`, `function phys` | Existing draft V3.1 physiology bands |
+| `D('g-head'` | Reviewed head-injury case |
+| `function make` | Randomised encounter values and expected answers |
+| `trainingDBP`, `bpText` | Display-only diastolic handling |
+| `managementHTML` | Optional separate treatment section |
+| `monitor`, `mBox`, `monTab`, `svVals` | Full monitor and compact observations |
+| `SLIDES`, `onboard`, `obFinish` | Walkthrough and entry to guided practice |
+| `draw`, `guideHTML`, `qGo`, `submit`, `summary` | Encounter, decisions, feedback, final result |
+| `SCORM` | Existing standalone SCORM 1.2 integration and local persistence |
+| `notifyRiseComplete` | Parent completion signal on a passing final check |
+
+## Verification and limits
+
+Run `node scripts/verify-activity.cjs`. The script uses Chrome DevTools through a local pipe; it requires no downloaded npm packages. Set `CHROME_PATH` for a different Chrome/Edge installation. It writes `output/local-review/verification.json` plus screenshots. A separate disposable Chrome profile prevents changes to the user's browser profile.
+
+The checks cover the 402×404 embedded layout, all onboarding steps and reachable Continue buttons, opening a guided patient, draft head-injury treatment presentation, BP elements, submission and review, desktop decision layout, case-bank acuity stability over repeated generation, and unchanged boundary classifications. Expanded workflow checks also exercise pass/fail final results and entry to targeted practice; consult the latest JSON for the actual successful run.
+
+The completed run is preserved in [verification-2026-12-06.json](verification-2026-12-06.json), including the source SHA-256. It also checks that all four short-screen illustrations avoid their headings and that standalone phone onboarding step 2 can scroll its Continue button into view. Review screenshots in `output/local-review/`: `desktop-patient.png`, `desktop-decisions.png`, `phone-monitor.png`, `phone-onboarding-step-2.png`, and `phone-standalone-step-2.png`. They were visually inspected; the first review exposed an illustration overlap, which was corrected and retested.
+
+The reported physical iPhone freeze has not been reproduced on an actual iPhone. Passing desktop Chrome checks is evidence of local behavior, not a Safari or hosted Rise sign-off. Do not label the issue universally fixed. Playwright installation was unavailable because npm network access was refused; the installed Chrome fallback was used.
+
+## Navigation revision implemented after feedback
+
+The user requested all recommendations in NAVIGATION-PLAN.md. The source now uses explicit Continue for each answer and a separate Submit decision action. Confidence is an editable choice and never submits by itself. Missing answers show inline guidance; Back and review Change retain selections. Keyboard number keys select confidence only; Enter deliberately continues/submits when no button owns the key event.
+
+On phone/tablet widths up to 1023px, Patient, Vitals and Decision are labelled workspace buttons. They switch existing DOM panels rather than rebuilding the encounter, preserving answer state, confidence, selected observation set and per-view scroll positions. The view switcher remains sticky within the document; `overflow-x: clip` on the encounter body avoids an accidental scroll container that previously prevented sticky positioning. Action controls are inline below 500px height to avoid covering short screens. On desktop, all panels remain available and the decision panel spans both columns on wide screens.
+
+The opening primary action starts guided practice directly; the four-screen walkthrough is optional. An incoming-call overlay is shown once per saved activity journey; subsequent calls are presented inline with location and complaint. The guided introductory patient itself is retained. Help during a case opens a dismissible dialog instead of leaving the current case. Display/help groups text size, contrast, animation pause and instructions. Quick reference remains directly accessible when allowed; it remains unavailable during an unfinished final check.
+
+The decision area shows age/complaint context and a link indicating which observation set is selected. Current question labels are separate from patient-count progress. RED/YELLOW transport assignment remains automatic and explained on review. After submission, brief feedback is shown with expandable rationale; final-check feedback remains delayed until results. One primary action continues to the next patient or results. Old drawer/duplicate Next controls are hidden for the revised workspace.
+
+The source changes do not alter clinical thresholds, case selection, mastery logic, pass criteria or draft clinical review requirements. Navigation verification is preserved separately as `docs/verification-navigation-2026-12-06.json`; the original `verification-2026-12-06.json` is a historical pre-navigation report.
+
+The completed navigation run passed with no uncaught page errors and a matching source SHA-256. It covers deliberate mouse/programmatic selection and actual keyboard events, state/scroll preservation, reference/help dialogs, single primary feedback action, full passing/failing finals, targeted-practice entry, all 114 cases over 20 generations, and submit reachability at 320×568, 736×414 and 402×404 with larger text. This uses desktop Chrome viewports, not physical-device emulation or a hosted Rise course. One earlier final capture timed out; the runner now brings its tab to the front and allows 30 seconds for screenshot capture, and the complete suite succeeded after that adjustment.
+
+Current preview files under `output/local-review/`: `phone-opening.png`, `phone-patient.png`, `phone-monitor.png`, `phone-decision.png`, `phone-review.png`, `phone-feedback.png`, `desktop-patient.png`, `desktop-decisions.png`, and `desktop-review.png`. These reflect the revised navigation and supersede the earlier screenshot set. They are generated review aids and are not committed; rerun the script to regenerate them.
+
+## Required next reviews
+
+The [visual direction](VISUAL-DIRECTION.md) has now been implemented locally at the user's request. The background is neutral, major surfaces use subtle borders and smaller radii, assessment entries are flat separated rows, the patient header uses a compact neutral silhouette, and decisions use crisp selection states and solid-blue primary actions. The bundled Plus Jakarta Sans remains the common offline UI font; the monitor retains its specialist display styling. The opening keeps real ambulance photography with straightforward title treatment. Feedback, reference/help, dashboard and results surfaces use the same visual language, and confetti is no longer invoked. Navigation, case data and clinical scoring remain intact.
+
+Visual verification is recorded separately in `docs/verification-visual-2026-12-06.json`; navigation-only and pre-navigation JSON reports are historical snapshots. Main palette contrast calculations are listed in VISUAL-DIRECTION.md and do not constitute a comprehensive accessibility audit. The generated `output/local-review/` screenshot set now reflects the visual revision; additional files include `desktop-opening.png`, `phone-results-pass.png` and `phone-results-practice.png`.
+
+The [navigation plan](NAVIGATION-PLAN.md) is now implemented locally at the user's request. It retains the source examples and rationale. User/learner review and physical iPhone/Rise tests are still required before release.
+
+1. User review of local desktop and phone presentation, especially the full-width decision panel.
+2. Clinical educator approval of added `g-head` findings, IV wording, and synthetic/override diastolic values. Do not treat the synthetic DBP algorithm as clinical physiology.
+3. Physical iPhone Safari check at the previously reported short viewport: opening, onboarding step 2, all Continue controls, arrival overlay, decision entry, submission, and Next.
+4. Test larger-text preference, landscape, quick-reference scrolling, keyboard focus, and slow loading in the intended host before release.
+5. Confirm whether other case records should be split into separate assessment/treatment sections. This pass adds the structure and applies it to the specifically reviewed head-injury case.
+6. Only when requested, build a fresh Rise package from the reviewed source; test the uploaded block, padding/height, persistence, and completion behavior. A standalone SCORM package is a separate delivery route.
+
+## Change tracking rules
+
+Append substantive work to `CHANGELOG.md`. Update feedback status in `FEEDBACK-TRACKER.md` using “implemented,” “locally verified,” “pending instructor review,” or “pending host/device test,” rather than claiming completion from a code edit alone. Preserve source thresholds and the user's no-ZIP instruction.
+
+## 8 December 2026 - Intro slide reference implementation
+
+The intro now follows the user-supplied photographic hero reference: full-slide existing ambulance photograph, dark overlay, top logo/display controls, white lower-left title, rounded start button and a bottom hairline. Learning-purpose copy and optional walkthrough remain. Narrow/short screens permit document scrolling. No clinical logic or ZIP changed. Final local Chrome verification passed, including full practice/pass/fail/targeted-practice workflows and unchanged scoring checks, with no uncaught page errors. Desktop and short-phone opening screenshots were visually inspected. Source-matched report: `docs/verification-intro-2026-12-08.json`; preview: `output/local-review/desktop-opening.png`. Physical iPhone Safari, hosted Rise and existing clinical sign-off remain outstanding.
+
+## 8 December 2026 - Dashboard photo treatment
+
+Implemented the user-requested full-screen ambulance photograph on the returning-learner home. Existing button positions/order are retained, with white text, a dark progress surface and rounded primary/outlined secondary controls consistent with the intro. Local Chrome verification passed with no uncaught page errors and a matching source checksum (`docs/verification-dashboard-2026-12-08.json`). Desktop and short-phone screenshots were visually reviewed; the progress title and Display & help control were corrected after the first capture. Preview: `output/local-review/desktop-dashboard.png`. Clinical behavior is unchanged; existing clinical approval, physical iPhone Safari and hosted Rise checks remain pending. No ZIP created.
+
+## 8 December 2026 - Dashboard visual polish
+
+Implemented the requested professional visual refinement: generous header/content spacing, larger headline, restrained dark card, clear white primary action, quieter secondary text links and consistent outlined utility controls. Full-screen photo and control arrangement are retained. Locally verified: all 123 Chrome checks passed with no uncaught page errors and a matching source checksum. Desktop and short-phone screenshots were visually inspected; short screens scroll naturally. Report: `docs/verification-dashboard-polish-2026-12-08.json`. Clinical behavior is unchanged; educator sign-off and physical iPhone Safari/host checks remain pending. No ZIP created.

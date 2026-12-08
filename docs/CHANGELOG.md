@@ -1,0 +1,110 @@
+# Activity change log
+
+## 8 December 2026 - Dashboard visual polish
+
+- Refined the photographic dashboard with a wider aligned header, more space before the greeting, a larger regular-weight headline and a restrained dark progress card.
+- Established clearer hierarchy: white primary action with an arrow, quieter underlined secondary links, fine outlined utility controls, and softer supporting text.
+- Kept the full-screen photograph, existing control arrangement, phone stacking, offline font and all activity behavior. Short screens retain natural scrolling.
+- All 123 local Chrome checks passed with no uncaught page errors and a matching source checksum. Final desktop and short-phone screenshots were visually inspected; report: `verification-dashboard-polish-2026-12-08.json`. No ZIP created; clinical and physical-device/host review requirements remain unchanged.
+
+
+## 8 December 2026 - Full-screen returning-learner dashboard
+
+- Expanded the dashboard ambulance photograph to cover the full screen, matching the intro overlay and white typography.
+- Preserved the top tools, greeting, progress card, primary action and secondary-link ordering/placement; kept the existing stacked phone behavior.
+- Matched primary actions to white pill buttons and secondary controls to outlined dark pills. The progress surface uses a quiet dark fill and rounded border; the display menu retains its readable existing interior.
+- Added local checks and screenshots for full-screen coverage, matching primary shape, phone overflow and action reachability. Final Chrome suite passed, including readable progress title, rounded display control, workflow/scoring regressions, and a matching source checksum. Desktop/short-phone screenshots were inspected; report: `verification-dashboard-2026-12-08.json`.
+- No training sequence, clinical content, scoring or ZIP changed. Existing educator and physical-device/host reviews remain pending.
+
+
+## 8 December 2026 - Photo-led intro slide
+
+- Replaced the split opening with a full-slide ambulance photograph, dark overlay, top branding/display tools, large white lower-left title, rounded start action and a thin bottom rule, following the user-supplied screenshot as a visual reference.
+- Retained the existing ambulance asset, learning-purpose copy, guided-practice action and optional walkthrough. Compact screens scroll naturally; high contrast strengthens the overlay.
+- Updated opening verification for the rounded action and full-slide image/visible overlay. No clinical data, scoring, thresholds or training sequence changed. No Rise ZIP created.
+- Verification: final local Chrome run and screenshot review recorded in the handoff. Physical iPhone Safari/Rise checks and existing educator sign-off remain pending.
+
+
+## 6 December 2026 — Clinical casebook visual implementation
+
+- Applied the agreed visual direction across the opening, case information, decision controls, help/reference surfaces, feedback, dashboard and results.
+- Removed background colour fields/orbs and reduced floating surfaces, gradients, large radii and decorative shadows.
+- Retained bundled Plus Jakarta Sans for offline consistency; introduced no external font dependency.
+- Replaced cartoon patient artwork with one compact neutral silhouette and removed its unused legacy renderer/palette tables. Age/sex remain explicit in case text.
+- Added document-like case identification and flattened assessment entries into aligned, separated rows with a narrow time column. Treatment remains a distinct section.
+- Refined answer/selection states and primary buttons; kept the LP15 equipment identity and meaningful acuity/channel colours.
+- Gave mobile workspace navigation and toolbar controls the same border/radius/spacing system.
+- Reduced results decoration: no confetti invocation, quieter achievement items, and consistent feedback/debrief surfaces.
+- Extended visual/browser checks for neutral background, removed decoration, button radius, neutral artwork and flat record rows. Existing workflow/scoring checks remain in place.
+- Calculated intended text/filled-control palette contrast; full accessibility, physical iPhone and Rise verification remain pending.
+- Updated the handoff and visual-direction record. No Rise ZIP or deployment was created.
+
+Validation completed and saved as `docs/verification-visual-2026-12-06.json` with the final source checksum. The full practice/pass/fail/targeted-practice journeys, keyboard/state preservation, narrow/larger-text/landscape controls and all 114 case acuity checks pass. Added checks confirm the neutral background, hidden decorative field, flat record rows, neutral patient artwork and opaque sticky workspace navigation. Supplementary chart renderers were checked after the portrait cleanup. Desktop, opening, phone decision and result screenshots were inspected. No uncaught page errors were recorded. Main palette contrast checks are documented separately; this is not a full accessibility audit.
+
+## 6 December 2026 — Visual design research
+
+- Reviewed Dribbble/Behance clinical-interface references and Nielsen Norman Group visual-design guidance against the current desktop/phone screenshots. Pinterest access was unavailable through the browsing tool.
+- Added `VISUAL-DIRECTION.md` with a proposed clinical casebook style, specific component changes, prototype tokens, reference links and validation scope.
+- Identified inconsistent decorative surfaces, pill shapes, cartoon portraits and gradients as the main visual-coherence issues around the realistic monitor.
+- No activity code, clinical behavior, verification baseline or ZIP was changed in this research pass. The visual direction is proposed, not implemented.
+
+## 6 December 2026 — Navigation plan implementation
+
+- Implemented all navigation recommendations after the user requested the complete plan.
+- Replaced answer auto-advance with explicit Continue / Review decision controls; confidence selection no longer submits. Submit decision is a separate action.
+- Added mobile/tablet Patient, Vitals and Decision workspace views without rebuilding the encounter. Selections, confidence, observation set and scroll positions persist between views.
+- Added inline missing-answer guidance, retained editable review/Back behavior and explained automatic transport assignment.
+- Preserved the full-width desktop decision panel; added compact patient context and selected-observation-set link.
+- Made the opening walkthrough optional while retaining guided practice. Showed the incoming-call introduction once per journey and later calls inline.
+- Grouped secondary controls under Display and help; in-case instructions open without leaving the encounter. Kept permitted quick-reference access directly available.
+- Simplified feedback to a short verdict with expandable explanation/pathway. Kept final-check feedback delayed and a single primary Next patient / View results control.
+- Removed duplicate in-question Back controls and overrode the old drawer's rule that hid the post-submission primary button.
+- Fixed mobile header label sizing and body overflow so the sticky clinical-view navigation stays visible while scrolling. Short screens use inline action bars.
+- Updated keyboard shortcuts: answer/confidence keys select only; Enter deliberately progresses/submits. Clinical scoring and thresholds were not changed.
+- Extended local Chrome checks for view/scroll state, deliberate submission, conditional transport, optional help, repeated-call behavior, narrower/larger-text/landscape layouts, and full pass/fail/targeted-practice journeys.
+- Updated handoff and feedback records. No Rise ZIP, deployment, or instructor-sheet edit was made.
+
+Validation completed: source-matched report saved as `docs/verification-navigation-2026-12-06.json`; full passing/failing final checks and targeted-practice entry pass, selections/confidence/observation set/scroll survive clinical-view switching, keyboard selection does not submit, Enter continues deliberately, quick reference and help preserve state, feedback has one primary action, narrow/landscape/larger-text layouts retain reachable Submit controls, and 114 cases preserve acuity across 20 generations. Final screenshots were inspected. No uncaught page errors were recorded. Physical iPhone Safari and actual Rise-host testing remain pending.
+
+## 6 December 2026 — Navigation research and proposal
+
+- Reviewed question/review patterns from GOV.UK, progress guidance from USWDS, predictable input guidance from W3C, and Articulate's scenario interaction example.
+- Added `NAVIGATION-PLAN.md` with ranked recommendations, source links, implementation boundaries and validation tasks.
+- Main proposals are explicit Continue/Submit buttons, separate confidence selection, and state-preserving Patient/Vitals/Decision views on mobile.
+- No activity code, clinical logic, or ZIP was changed in this research pass. These proposals have not been implemented or user-tested.
+
+## 6 December 2026 — Instructor feedback implementation, local review
+
+### Changed
+
+- Expanded the head-injury case with explicit mechanism, injury/assessment details, and separate treatment/management including the scenario's IV decision.
+- Added a reusable optional management renderer to active, compact, and past-case views.
+- Added deterministic synthetic diastolic BP and per-set educator overrides. Displayed full BP consistently without adding fields to acuity-scoring objects.
+- Preserved systolic-only BP scoring and all draft matrix thresholds. Prevented numeric animation from overwriting the composite BP display.
+- Increased case-text readability and moved wide-desktop decisions to a full-width row with horizontal review cards.
+- Clarified GREEN versus non-conveyance eligibility in case guidance, disposition feedback, and a separate quick-reference practice reminder.
+- Adapted short phone walkthroughs for natural scrolling. Kept embedded decisions in page flow.
+- Changed the illustrative RESP trace to a smooth respiratory shape rather than a capnography-shaped trace; no CO2 value was added.
+- Added `scripts/verify-activity.cjs` for repeatable local browser checks and screenshots.
+- Added `AGENTS.md` and these handoff/feedback records so later agents retain user decisions and review limits.
+
+### Why
+
+Instructor feedback asked for clearer patient information, fuller clinical scenarios, realistic monitor presentation, less congested decisions, and safer interpretation of GREEN classification. The user confirmed this is practice after a poster and video, requested local review before Rise packaging, and excluded the helicopter comment.
+
+### Validation and outstanding review
+
+Local headless Chrome checks and screenshots are recorded under `output/local-review/`; consult `verification.json` for the latest successful run. Scenario additions and DBP remain drafts for educator review. Physical iPhone Safari and hosted Rise testing remain outstanding. No new ZIP was created during this implementation pass.
+
+The completed report is also retained as `docs/verification-2026-12-06.json`, with a source checksum. The run passed onboarding reachability and artwork separation at 402×404, guided submission/review, a full passing final, a full failing final, targeted-practice entry, standalone short-phone Continue reachability, wide-desktop layout, and 20 generations of each of 114 cases with preserved acuity. No uncaught page errors were recorded. Visual review found an initial compact-art overlap; the artwork was contained/scaled and the checks rerun successfully.
+
+## 6 December 2026 — Earlier work in this conversation
+
+- Added automatic iframe embed mode plus an explicit `?embed=1` preview option.
+- Removed embedded width caps and opening-screen outer spacing; added compact phone/tablet openings, dialog height limits, and scrolling embedded decisions.
+- Added Rise parent completion notification after a passing final check, and disabled standalone browser-history interception in embedded mode.
+- Clarified the opening practice purpose and walkthrough wording; explicitly described the cupboard-door mechanism.
+- Restyled the monitor with LP15-inspired casing, colour-coded readings and illustrative waveforms, decorative hardware rail, and existing observation tabs/pause controls.
+- Produced several historical Rise ZIPs before the user asked to stop packaging. They are stale relative to the current source. Do not use them as the latest deliverable.
+
+Earlier changes had script/markup checks, with limited visual verification until the installed-Chrome test runner was added. No deployment or instructor-sheet edits were performed.

@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-12-06T13:36:26.112Z",
+  "checks": [
+    "Opening screen renders at 402x404",
+    "Onboarding step 1 reachable",
+    "Onboarding artwork 1 does not overlap heading",
+    "Onboarding Continue 1 can scroll into frame",
+    "Onboarding step 2 reachable",
+    "Onboarding artwork 2 does not overlap heading",
+    "Onboarding Continue 2 can scroll into frame",
+    "Onboarding step 3 reachable",
+    "Onboarding artwork 3 does not overlap heading",
+    "Onboarding Continue 3 can scroll into frame",
+    "Onboarding step 4 reachable",
+    "Onboarding artwork 4 does not overlap heading",
+    "Onboarding Continue 4 can scroll into frame",
+    "Guided patient opens after onboarding",
+    "Head-injury case shows treatment section",
+    "Mobile decisions are in document flow",
+    "BP has systolic and diastolic in both sets",
+    "Guided answer submits correctly",
+    "Next navigation available after feedback",
+    "Guided patient reaches review",
+    "Full 10-patient check passes with correct answers",
+    "Failed check offers targeted practice",
+    "Targeted practice opens after failed final",
+    "All 114 cases preserve acuity over 20 generations",
+    "GREEN boundary values remain unchanged",
+    "Desktop decisions span the two content columns",
+    "Standalone phone step 2 Continue is reachable",
+    "No uncaught page errors"
+  ],
+  "errors": [],
+  "regression": {
+    "cases": 114,
+    "failures": []
+  },
+  "limitations": [
+    "Chrome desktop engine with resized viewport; physical iPhone Safari and Rise host not tested.",
+    "Clinical scenario additions and synthetic DBP require educator review."
+  ],
+  "sourceSha256": "d6bd1ce81a8d6346661cecb9dd881c4088bfba2b7ba426bfd7645b6bfbb3e6ae"
+}

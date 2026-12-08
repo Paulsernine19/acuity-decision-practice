@@ -1,0 +1,38 @@
+# Instructor feedback tracker
+
+Source: [Cpg update feedback, Feedback tab](https://docs.google.com/spreadsheets/d/1Q-m44JcqTTCnEDclBtzRfvaPjF48bY2mNDzLRmDQcdA/edit). Row references are the source rows read on 6 December 2026. No source-sheet statuses have been edited.
+
+| ID / source row | Feedback | Action and reason | Current status |
+| --- | --- | --- | --- |
+| F01 / 4 | iPhone stuck on second page; reported 402×404 | Compact short-screen onboarding, preserve scrolling and reachable Continue buttons; embedded decisions use document flow. Exercise all four walkthrough steps and guided submission in resized Chrome. | Locally checked; physical iPhone/Safari and Rise retest pending. Source sheet itself already says Fixed. |
+| F02 / 5 | More screen space, larger wording, LP15 monitor, realistic BP, less congested horizontal decision area | Wider desktop canvas; larger case copy; full-row desktop decisions; LP15-inspired responsive display; consistent systolic/diastolic presentation without changing scoring. | Implemented; visual review and educator review of synthetic DBP pending. |
+| F03 / 6 | Clarify objective; teaching versus assessment; question retries | User confirmed poster → video → practice. Keep guided practice and retries; explain application objectives and feedback cycle in opening/walkthrough. Do not convert into a one-attempt assessment. | Resolved by user decision; copy implemented. |
+| F04 / 7 | GREEN boundary readings can still be concerning; make clinical judgment clear | Preserve draft matrix bands. Add a separate practice reminder and more explicit GREEN disposition explanation. Do not call GREEN equivalent to clinically normal or safe for non-conveyance. | Implemented; educator wording review pending. |
+| F05 / 8 | Remove helicopter skids | User explicitly said this comment is irrelevant. | Excluded by user; do not implement. |
+| F06 / 9 | “Read the patient INFORMATION” | Walkthrough heading now “Read the patient information.” | Implemented; walkthrough locally exercised. |
+| F07 / 10 | Explicitly say she hit her head on cupboard door | `g-head` describes standing up into the lower edge of the open cupboard door while putting shopping away. | Implemented; draft scenario approval pending. |
+| F08 / 11 | Replace “Encounter record” | Active case and past-case review use “History and assessment findings”; relevant hints use patient-information wording. | Implemented. Old terms in code comments are technical history, not learner-facing headings. |
+| F09 / 12 | More injury detail | Draft forehead swelling, intact skin/no bleeding, local tenderness, recall/no fall, GCS and neurological findings added. | Implemented; clinical educator sign-off pending. |
+| F10 / 13 | Separate treatment section | Optional `management` field and reusable renderer; `g-head` has a visible Treatment and management section on current/past/compact views. | Implemented for this case. Other case records are unchanged. |
+| F11 / 14 | Include crew decision that IV not required | Scenario-specific IV decision included alongside cold pack and reassessment. This does not assert a universal rule about head injuries. | Implemented as draft; educator sign-off pending. |
+| F12 / 15 | Add diastolic BP | Monitor, compact strip, and past-case table use matching full BP. Synthetic DBP stays outside six-key scoring vitals; explicit per-set overrides supported. | Implemented; clinical approval of values pending. |
+
+## Release gate
+
+The subsequent clinical casebook visual revision is also implemented locally. It refines F02 through neutral surfaces, larger readable case copy, flat assessment rows, consistent controls, a compact patient identity and an integrated LP15 display. Local screenshots were reviewed; user/instructor acceptance and actual-device/host checks remain pending. The visual verification snapshot is `verification-visual-2026-12-06.json`.
+
+The subsequent navigation revision implements the recommendations in NAVIGATION-PLAN.md: explicit Continue/Submit, state-preserving clinical views, optional walkthrough, inline subsequent calls, grouped display/help and brief feedback. These support F01–F03 but do not replace the physical phone/host and clinical reviews listed above. The latest navigation verification is recorded separately in verification-navigation-2026-12-06.json.
+
+Review source locally with the user, obtain clinical approval for the additions, and test the reported physical phone/host combination. Do not create another Rise ZIP until explicitly asked.
+
+## 8 December 2026 - User intro reference
+
+Implemented the requested photographic hero opening locally, using the existing ambulance image and the supplied screenshot for layout direction. Guided practice and optional instructions remain available. Opening-specific local Chrome checks and desktop/short-phone screenshot review passed (`verification-intro-2026-12-08.json`); this does not change instructor feedback dispositions or pending clinical/device/host review.
+
+## 8 December 2026 - Dashboard photo treatment
+
+Implemented the user-requested full-screen ambulance photograph on the returning-learner home. Existing button positions/order are retained, with white text, a dark progress surface and rounded primary/outlined secondary controls consistent with the intro. Local Chrome verification passed with no uncaught page errors and a matching source checksum (`docs/verification-dashboard-2026-12-08.json`). Desktop and short-phone screenshots were visually reviewed; the progress title and Display & help control were corrected after the first capture. Preview: `output/local-review/desktop-dashboard.png`. Clinical behavior is unchanged; existing clinical approval, physical iPhone Safari and hosted Rise checks remain pending. No ZIP created.
+
+## 8 December 2026 - Dashboard visual polish
+
+Implemented the requested professional visual refinement: generous header/content spacing, larger headline, restrained dark card, clear white primary action, quieter secondary text links and consistent outlined utility controls. Full-screen photo and control arrangement are retained. Locally verified: all 123 Chrome checks passed with no uncaught page errors and a matching source checksum. Desktop and short-phone screenshots were visually inspected; short screens scroll naturally. Report: `docs/verification-dashboard-polish-2026-12-08.json`. Clinical behavior is unchanged; educator sign-off and physical iPhone Safari/host checks remain pending. No ZIP created.
