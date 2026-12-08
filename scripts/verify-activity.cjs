@@ -52,7 +52,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('Decorative colour field is removed',await js(`getComputedStyle(document.body,'::before').display==='none'`));
     check('Opening primary button follows reference pill shape',await js(`getComputedStyle(document.querySelector('.sp-actions button')).borderRadius==='999px'`));
     check('Opening screen renders at 402x404',await js(`!!document.querySelector('.sp-actions button')`));
-    check('Guided practice is available without walkthrough',await js(`document.querySelector('.sp-actions button').getAttribute('onclick').includes("start('intro')")`));
+    check('The cover starts practice, with no guided stage first',await js(`document.querySelector('.sp-actions button').getAttribute('onclick').includes("start('practice')")`));
     check('Opening photo fills the slide with a visible overlay',await js(`(()=>{const p=document.querySelector('.sp-photo'),s=document.querySelector('.splash');return getComputedStyle(p).position==='absolute'&&getComputedStyle(p,'::after').display!=='none'&&Math.abs(p.getBoundingClientRect().height-s.getBoundingClientRect().height)<2})()`));
     await shot('phone-opening');
     await click('.sp-actions button:nth-child(2)');
@@ -65,8 +65,8 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
       await click('.onb .cta');
     }
     await waitFor(`!!document.querySelector('#dsp-go')`);await click('#dsp-go');
-    check('Guided patient opens after onboarding',await js(`state.phase==='intro'&&!!state.current&&!document.getElementById('app').inert`));
-    // The intro patient is randomised. Use the reviewed head-injury case for
+    check('Practice opens straight after onboarding',await js(`state.phase==='practice'&&!!state.current&&!document.getElementById('app').inert`));
+    // The first practice patient is randomised. Use the reviewed head-injury case for
     // deterministic clinical presentation and guided-answer checks below.
     await js(`state.queue=['g-head'];state.idx=0;state.setsOk=false;render()`);await delay(200);
     check('Subsequent calls are inline without mandatory overlay',await js(`!document.querySelector('#dsp-go')&&!!document.querySelector('.call-brief')`));
@@ -98,8 +98,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('The chip highlight follows the section being read',await js(`(document.querySelector('.case-views [aria-current="true"]')||{}).dataset.caseView==='decision'`));
     check('Scrolling back up moves the highlight with the reader',await js(`(()=>{window.scrollTo(0,0);syncSection();return (document.querySelector('.case-views [aria-current="true"]')||{}).dataset.caseView==='patient'})()`));
     await click('.case-views [data-case-view="decision"]');
-    for(const [n,v] of [[0,1],[1,0],[2,0],[3,0],[4,0]])await click(`#g${n} button[onclick*="gAnswer(${n},${v},"]`);
-    await delay(950);
+    check('The first practice patient goes straight to the questions',await js(`!document.querySelector('#g0')&&!!document.getElementById('qs')&&!document.getElementById('qs').classList.contains('hidden')`));
     await click('#decision-continue');
     check('Missing selection stays on current question with guidance',await js(`qi===0&&!document.getElementById('need').classList.contains('hidden')`));
     await click('[data-level="0"]');
@@ -139,12 +138,12 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('Folding does not move the header the learner is reading',await js(`(()=>{const h=document.querySelector('#panel-patient>.fold-h');showCaseView('patient');window.scrollTo(0,window.scrollY);const before=h.getBoundingClientRect().top;h.click();const after=h.getBoundingClientRect().top;h.click();return Math.abs(after-before)<3})()`));
     await click('.case-views [data-case-view="decision"]');
     await click('#submit');
-    check('Guided answer submits correctly',await js(`state.results.length===1&&state.results[0].ok`));
+    check('The first practice answer submits correctly',await js(`state.results.length===1&&state.results[0].ok`));
     check('Next navigation available after feedback',await js(`!document.getElementById('submit').hidden&&!document.getElementById('submit').disabled`));
     check('Feedback has one visible primary action',await js(`[...document.querySelectorAll('button.primary')].filter(b=>b.getClientRects().length&&!b.hidden).length===1`));
     await shot('phone-feedback');
     await click('#submit');
-    check('Guided patient reaches review',await js(`!!document.querySelector('.res')`));
+    check('Practice carries straight on to the next patient',await js(`state.phase==='practice'&&!document.querySelector('.res')&&!!document.getElementById('decide')&&state.idx===1`));
     for(const correct of [true,false]){
       await js(`start('final')`);await delay(200);
       for(let i=0;i<10;i++){
@@ -171,7 +170,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
       }
     }
     // A new journey reintroduces the arrival call; a new phase within one journey does not.
-    await js(`start('intro')`);await delay(200);
+    await js(`state.best={};start('practice')`);await delay(200);
     check('Arrival introduction returns for a new journey',await js(`state.callIntroduced===true&&!!document.querySelector('#dsp-go')`));
     await click('#dsp-go');
     check('Arrival introduction is dismissed and not repeated',await js(`!document.querySelector('#dsp-go')`));
@@ -205,7 +204,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     await js(`document.querySelector('.dash-hero button.primary').scrollIntoView({block:'center'})`);
     check('Phone dashboard primary action is reachable',await js(`(()=>{const r=document.querySelector('.dash-hero button.primary').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()`));
     await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
-    await js(`state.phase='intro';state.queue=['g-head'];state.idx=0;state.results=[];state.done=false;state.setsOk=false;render()`);await delay(200);
+    await js(`state.phase='practice';state.queue=['g-head'];state.idx=0;state.results=[];state.done=false;state.setsOk=false;render()`);await delay(200);
     check('Desktop decisions span the two content columns',await js(`getComputedStyle(document.querySelector('.encounter')).gridTemplateAreas.includes('"dec dec"')`));
     await shot('desktop-patient');
     await js(`document.getElementById('decide').scrollIntoView({block:'start'})`);await shot('desktop-decisions');
@@ -221,7 +220,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     }
     // Practice comes before the final check; the final opens when every skill is ready.
     await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
-    await js(`(()=>{state.phase='intro';state.idx=0;state.done=true;state.results=[];state.queue=[];state.best={intro:{ok:1,n:1,pass:null}};state.mast={};state.need=null;state.focus=[];state.seen=[];SCORM.save();localStorage.setItem(SEEN,'1')})()`);
+    await js(`(()=>{state.phase='practice';state.idx=0;state.done=true;state.results=[];state.queue=[];state.best={practice:{ok:1,n:1,pass:null}};state.mast={};state.need=null;state.focus=[];state.seen=[];SCORM.save();localStorage.setItem(SEEN,'1')})()`);
     await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0'});
     await waitFor(`!!document.querySelector('.dash-lite')`);
     check('Final check is locked until practice is done',await js(`!finalUnlocked()`));
@@ -249,11 +248,52 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     await js(`document.getElementById('decide').scrollIntoView({block:'start'})`);await shot('desktop-practice-feedback');
     await click('#endprac');
     check('End practice goes straight to the results',await js(`state.done&&!!document.querySelector('.res')`));
-    await js(`(()=>{SKILLS.forEach(([k])=>{state.mast[k]={s:9,n:1,m:true}});state.phase='intro';state.queue=[];state.results=[];state.done=false;SCORM.save()})()`);
+    {
+      // The guided pathway is no longer a stage of its own. It returns inside
+      // practice when a learner gets two patients wrong in a row.
+      const wrong=`(()=>{const m=state.current;selectLevel(m.lvl===2?0:2);selectReason(m.opts.findIndex(o=>!o.ok));selectDisp(m.disp==='tr'?'transport':'tr');const c=document.querySelector('[data-conf="g"]');if(c)c.click();submit();return state.results[state.results.length-1].ok===false})()`;
+      await js(`start('practice')`);await delay(300);
+      await js(`const g=document.getElementById('dsp-go');if(g)g.click()`);await delay(300);
+      // Step g0 only exists until the learner has answered "which set" once,
+      // so the guide is detected by its container, not by its first step.
+      check('A fresh practice patient is not guided',await js(`!document.querySelector('#guide')`));
+      check('First wrong answer recorded',await js(wrong));
+      check('One wrong answer does not reopen the guided pathway',await js(`(()=>{next();return !document.querySelector('#guide')})()`));
+      check('Second wrong answer recorded',await js(wrong));
+      check('Two wrong in a row brings the guided pathway back',await js(`(()=>{next();return !!document.querySelector('#guide')&&document.getElementById('qs').classList.contains('hidden')})()`));
+      await js(`(()=>{for(let i=0;i<12&&document.getElementById('qs').classList.contains('hidden');i++){const step=[...document.querySelectorAll('#guide .gstep')].find(x=>!x.classList.contains('hidden')&&[...x.querySelectorAll('button')].some(b=>!b.disabled));if(!step)break;const b=[...step.querySelectorAll('button')].find(x=>!x.disabled);if(!b)break;b.click()}})()`);await delay(950);
+      check('The guided pathway hands over to the questions',await js(`!document.getElementById('qs').classList.contains('hidden')`));
+      await js(`SKILLS.forEach(([k])=>{state.mast[k]={s:9,n:1,m:true}});state.done=true;state.results=[];state.queue=[];SCORM.save()`);
+    }
+    await js(`(()=>{SKILLS.forEach(([k])=>{state.mast[k]={s:9,n:1,m:true}});state.phase='practice';state.queue=[];state.results=[];state.done=false;SCORM.save()})()`);
     await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0'});
     await waitFor(`!!document.querySelector('.dash-lite')`);
     check('Final check opens once every skill is ready',await js(`finalUnlocked()`));
+    check('One skill short still keeps the final check locked',await js(`(()=>{const q=state.queue,m=state.mast,b=state.best;state.queue=['g-head'];state.mast={};SKILLS.forEach(([k])=>{state.mast[k]={s:9,n:1,m:true}});state.mast[SKILLS[0][0]]={s:0,n:1,m:false};state.best={final:{ok:9,n:10,pass:false}};const locked=!finalUnlocked();state.queue=q;state.mast=m;state.best=b;return locked})()`));
+    check('A previous final attempt does not unlock it on its own',await js(`(()=>{const q=state.queue,m=state.mast,b=state.best;state.queue=['g-head'];state.mast={};state.best={final:{ok:10,n:10,pass:true}};const locked=!finalUnlocked();state.queue=q;state.mast=m;state.best=b;return locked})()`));
+    check('Every skill ready unlocks it',await js(`(()=>{const q=state.queue,m=state.mast,b=state.best;state.queue=['g-head'];state.mast={};SKILLS.forEach(([k])=>{state.mast[k]={s:9,n:1,m:true}});state.best={};const open=finalUnlocked();state.queue=q;state.mast=m;state.best=b;return open})()`));
     check('A truncated LMS record falls back to the local copy',await js(`(()=>{const good=localStorage.getItem(KEY);if(!good)return false;const cut=good.slice(0,Math.floor(good.length*0.6));const real=SCORM.api;SCORM.api={LMSGetValue:k=>k==='cmi.suspend_data'?cut:'',LMSSetValue:()=>'true',LMSCommit:()=>'true'};const s=SCORM.load();SCORM.api=real;return !!s&&Array.isArray(s.queue)})()`));
+    check('Saved progress no longer carries the unused weak field',await js(`(()=>{SCORM.save();const o=JSON.parse(localStorage.getItem(KEY)||'{}');return !('weak' in o)})()`));
+    check('Suspend data stays inside the SCORM 1.2 limit under load',await js(`(()=>{const keep=JSON.parse(localStorage.getItem(KEY)||'{}');let out='';const real=SCORM.api;
+      SCORM.api={LMSGetValue:()=>'',LMSSetValue:(k,v)=>{if(k==='cmi.suspend_data')out=v;return 'true'},LMSCommit:()=>'true'};
+      state.mast=state.mast||{};SKILLS.forEach(([k])=>{state.mast[k]=state.mast[k]||{s:1,n:1,m:true}});
+      state.seen=Array.from({length:C.length},(_,i)=>i);
+      state.hist=Array.from({length:12},(_,i)=>['f',i%11,10,i%2]);
+      state.results=Array.from({length:12},(_,i)=>({id:C[i].id,lvl:1,ans:1,disp:'transport',dAns:'transport',rOk:true,ok:true,under:false,unsafe:false,imm:true,conf:'c'}));
+      state.queue=C.slice(0,12).map(c=>c.id);
+      SCORM.save();SCORM.api=real;
+      const p=JSON.parse(out),ok=out.length<=4096&&p.results.length===12&&p.queue.length===12&&!!p.mast&&(p.seen||[]).length===C.length;
+      Object.assign(state,keep);SCORM.save();return ok})()`));
+    check('An oversized record sheds history and seen patients, never answers',await js(`(()=>{const keep=JSON.parse(localStorage.getItem(KEY)||'{}');let out='';const real=SCORM.api;
+      SCORM.api={LMSGetValue:()=>'',LMSSetValue:(k,v)=>{if(k==='cmi.suspend_data')out=v;return 'true'},LMSCommit:()=>'true'};
+      state.mast=state.mast||{};
+      state.seen=Array.from({length:C.length},(_,i)=>i);
+      state.hist=Array.from({length:60},(_,i)=>['f',i%11,10,i%2]);
+      state.results=Array.from({length:90},(_,i)=>({id:C[i%C.length].id,lvl:1,ans:1,disp:'transport',dAns:'transport',rOk:true,ok:true,under:false,unsafe:false,imm:true,conf:'c'}));
+      state.queue=C.slice(0,90).map(c=>c.id);
+      SCORM.save();SCORM.api=real;
+      const p=JSON.parse(out),ok=out.length<=4096&&p.results.length===90&&p.queue.length===90&&(p.hist||[]).length===0&&(p.seen||[]).length===0;
+      Object.assign(state,keep);SCORM.save();return ok})()`));
     check('A record that is gone everywhere reads as a fresh start',await js(`(()=>{const good=localStorage.getItem(KEY);const real=SCORM.api;localStorage.removeItem(KEY);SCORM.api={LMSGetValue:()=>'{broken',LMSSetValue:()=>'true',LMSCommit:()=>'true'};const s=SCORM.load();SCORM.api=real;localStorage.setItem(KEY,good);return s===null})()`));
     check('Home invites the final challenge',await js(`document.querySelector('.dh-txt b').textContent.includes('Final challenge')`));
     check('Home still offers more practice when ready',await js(`[...document.querySelectorAll('.dash-links .lnk')].some(b=>/Keep practising/.test(b.textContent))`));
@@ -271,7 +311,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
     await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?lms=0'});
     await waitFor(`!!document.querySelector('.splash,.dash-lite')`);
-    await js(`localStorage.setItem('patientSideSeenIntro','1');localStorage.setItem('patientSidePrefs',JSON.stringify({big:true}));state.phase='intro';state.queue=['g-head'];state.idx=0;state.results=[];state.done=false;state.callIntroduced=true;render();SCORM.save()`);
+    await js(`localStorage.setItem('patientSideSeenIntro','1');localStorage.setItem('patientSidePrefs',JSON.stringify({big:true}));state.phase='practice';state.queue=['g-head'];state.idx=0;state.results=[];state.done=false;state.callIntroduced=true;render();SCORM.save()`);
     await delay(300);
     check('Reset is offered on a plain URL, with no author flag',await js(`!!document.querySelector('.aa-pop .aa-reset')`));
     check('Reset starts in its resting state',await js(`(()=>{const b=document.querySelector('.aa-reset');return !b.classList.contains('armed')&&/Reset and start over/.test(b.textContent)})()`));
@@ -287,7 +327,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('Reset forgets that the cover was seen',await js(`!localStorage.getItem('patientSideSeenIntro')`));
     check('Reset keeps display preferences',await js(`!!localStorage.getItem('patientSidePrefs')`));
     check('Reset lands on the cover, not the dashboard',await js(`!!document.querySelector('.splash')&&!document.querySelector('.dash-lite')`));
-    check('Cover after reset offers the first-time start',await js(`/Start guided practice/.test(document.body.textContent)`));
+    check('Cover after reset offers the first-time start',await js(`/Start practice/.test(document.body.textContent)&&document.querySelector('.sp-actions button').getAttribute('onclick').includes("start('practice')")`));
     check('No uncaught page errors',errors.length===0);
     check('Source remained unchanged during browser verification',sourceHash()===testedSourceHash);
     fs.writeFileSync(path.join(out,'verification.json'),JSON.stringify({checkedAt:new Date().toISOString(),sourceSha256:testedSourceHash,checks,errors,regression,limitations:['Chrome desktop engine with resized viewport; physical iPhone Safari and Rise host not tested.','Clinical scenario additions and synthetic DBP require educator review.']},null,2));

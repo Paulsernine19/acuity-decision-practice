@@ -65,3 +65,13 @@ The user asked for the activity to be tested. Two defects were found and fixed (
 
 5. The folding section headers on phones are `<button>` elements rather than a button inside a heading, so a screen-reader user navigating by heading does not find "Patient information". The decision section already uses a heading.
 6. Folded sections reopen on the next patient. Defensible either way; worth asking learners.
+
+## 8 December 2026 - Practice first and a strict skills gate
+
+The user asked for the learner to start directly with practice, with no guided-practice stage, and for the final check to open only once every skill is acquired. Both are implemented. This reverses the earlier user decision "Keep guided practice..." recorded in `AGENTS.md`, which is now marked superseded there.
+
+The two technical items raised in the test pass are closed: `state.weak` is removed, and `suspend_data` now sheds history and the seen-patient list before it can cross the 4096-character SCORM 1.2 limit, never shedding answers.
+
+**Raised by this change, for trials:** a learner who answers correctly from the start now never sees the pathway walked, because the guided steps only appear after two wrong answers in a row. The clinical prompt on the first three practice patients and the "How it works" walkthrough are the only other scaffolding. If first-timers struggle, the cheapest fix is to make the first practice patient guided, which is a one-line condition in `draw()`.
+
+Clinical items 3 and 4 from the test pass (the 94% oxygen wording and the redundant RR>22 discriminator) are unchanged and still need an educator decision.

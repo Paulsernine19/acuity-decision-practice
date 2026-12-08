@@ -1,5 +1,25 @@
 # Activity change log
 
+## 8 December 2026 - Practice first, a strict skills gate, and two storage cleanups
+
+Four changes the user asked for after the test pass.
+
+**The learner starts with practice. There is no separate guided-practice stage.** The cover's first button, the end of the walkthrough and the home card all begin a practice run. `STG` now lists two stages, Practice and Final check, and the dashboard's "START HERE" branch is gone. **This reverses the earlier decision recorded in `AGENTS.md` to keep guided practice as a stage**; that line is now marked superseded.
+
+**What a first-time learner still gets.** The guided pathway was not deleted: it still opens inside practice when a learner gets two patients wrong in a row, and the clinical prompt is offered on the first three practice patients. What has gone is the one guided patient everybody used to walk through before anything else. **A learner who answers correctly from the start now never sees the pathway walked.** That is the direct consequence of the change, and worth watching in trials.
+
+**The final check opens only when every skill is ready.** `finalUnlocked()` was `!need && (allMastered || a previous final attempt)`. It is now `allMastered`, full stop. A previous attempt no longer unlocks it, so after a failed final the missed skills are reset and have to be earned again before a retry.
+
+**`state.weak` is gone.** It was written on every submission and persisted, and nothing read it. Targeted practice runs on `state.focus`, which is separate and unaffected.
+
+**`suspend_data` now has a budget.** SCORM 1.2 only promises 4096 characters. `save()` packs the record and, if it exceeds 3900, sheds in order: older shift history, then the list of patients already seen (which only stops repeats), then the rest of the history. Results, queue, mastery and best scores are never dropped, and localStorage always keeps the full record. Measured: a realistic heavy record is about 1,566 characters and sheds nothing; a deliberately absurd one with 90 results sheds history and seen and lands at 3,927, still inside the limit, with all 90 answers intact.
+
+**The arrival call follows the journey.** It used to be reintroduced when the guided stage started. That reset now happens when practice starts on a fresh journey, so the dispatch card is not lost and does not repeat.
+
+Checks are now 175. New ones cover: the cover starting practice, practice opening straight after the walkthrough, a fresh practice patient not being guided, one wrong answer not reopening the pathway, two wrong in a row bringing it back and handing over to the questions, the final staying locked one skill short, a previous attempt not unlocking it, every skill unlocking it, the weak field being absent from saved progress, and both suspend-data budget cases. One earlier check was wrong rather than the app: `#g0` only exists until a learner has answered "which set" once, so the guide is now detected by its container.
+
+Verified: 175 of 175 local Chrome checks pass, no uncaught page errors, matching source checksum. Report: `verification-practice-first-2026-12-08.json`. Physiology, discriminators, scoring and the 9-of-10 pass rule are unchanged. No ZIP created.
+
 ## 8 December 2026 - Test pass: two defects fixed, several reported
 
 The user asked for the activity to be tested and for feedback. Everything below was measured, not judged by eye. Two defects were found and fixed; the rest are reported in `FEEDBACK-TRACKER.md` because they are either clinical decisions or changes to saved-state shape.

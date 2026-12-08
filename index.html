@@ -2414,20 +2414,33 @@ const tile=(i,cl,v,t,x)=>`<div class="vital">${ICO(i,cl)}<b class="${x||''}">${v
 /* ---------------------------------------------------------------------
    SCORM 1.2 + persistence
    --------------------------------------------------------------------- */
-const KEY='patientSideV32';
+const SD_MAX=3900;const KEY='patientSideV32';
 const SCORM={api:null,init(){try{if(window.ADP_NO_LMS||/[?&]lms=0/.test(location.search))return;let w=window;for(let i=0;i<10;i++){if(w.API){this.api=w.API;break}if(w.parent===w)break;w=w.parent}if(!this.api&&window.opener)this.api=window.opener.API;if(this.api){this.api.LMSInitialize('');if(['','not attempted'].includes(this.api.LMSGetValue('cmi.core.lesson_status')))this.set('cmi.core.lesson_status','incomplete')}}catch(e){}},
  set(k,v){try{this.api&&this.api.LMSSetValue(k,String(v))}catch(e){}},
- save(){const lean={...state,current:undefined};try{localStorage.setItem(KEY,JSON.stringify(lean))}catch(e){}const DC={transport:'t',tr:'r',ex:'e'},enc=r=>[r.id,r.lvl,r.ans,DC[r.disp],DC[r.dAns],+r.rOk,+r.ok,+r.under,+r.unsafe,+r.imm,r.conf||'-'].join('|');this.set('cmi.suspend_data',JSON.stringify({...lean,results:lean.results.map(enc)}));try{this.api&&this.api.LMSCommit('')}catch(e){}},
+ /* SCORM 1.2 only promises 4096 characters of suspend_data, and a host that
+    truncates hands back a string that will not parse. Rather than let that
+    happen, shed the parts a learner can afford to lose: first older shift
+    history, then the list of patients already seen (which only stops
+    repeats), then the rest of the history. Results, queue, mastery and best
+    scores are never dropped. The full record stays in localStorage. */
+ save(){const lean={...state,current:undefined};try{localStorage.setItem(KEY,JSON.stringify(lean))}catch(e){}
+  const DC={transport:'t',tr:'r',ex:'e'},enc=r=>[r.id,r.lvl,r.ans,DC[r.disp],DC[r.dAns],+r.rOk,+r.ok,+r.under,+r.unsafe,+r.imm,r.conf||'-'].join('|');
+  const pack=o=>JSON.stringify({...o,results:(o.results||[]).map(enc)});
+  let out=pack(lean);
+  if(out.length>SD_MAX){const a={...lean,hist:(lean.hist||[]).slice(-6)};out=pack(a);
+   if(out.length>SD_MAX){const b={...a,seen:[]};out=pack(b);
+    if(out.length>SD_MAX)out=pack({...b,hist:[]})}}
+  this.set('cmi.suspend_data',out);try{this.api&&this.api.LMSCommit('')}catch(e){}},
  /* Read the LMS copy first, but fall back to the local one when the LMS
     returns something that will not parse. SCORM 1.2 only guarantees 4096
     characters of suspend_data, and an LMS that truncates it hands back a
     non-empty string: treating that as 'no saved progress' threw away a
     perfectly good local copy and silently reset the learner. */
  load(){const read=raw=>{try{return JSON.parse(raw||'null')}catch(e){return null}};
-  try{let s=read(this.api&&this.api.LMSGetValue('cmi.suspend_data'))||read(localStorage.getItem(KEY));const UC={t:'transport',r:'tr',e:'ex'};if(s&&Array.isArray(s.results))s.results=s.results.map(r=>typeof r==='string'?(a=>({id:a[0],lvl:+a[1],ans:+a[2],disp:UC[a[3]],dAns:UC[a[4]],rOk:a[5]==='1',ok:a[6]==='1',under:a[7]==='1',unsafe:a[8]==='1',imm:a[9]==='1',conf:a[10]==='-'?null:a[10]}))(r.split('|')):r);if(!s||s.v!==2||!Array.isArray(s.queue)||s.queue.some(id=>!byId[id])||s.results.some(r=>!byId[r.id]))return null;s.weak=s.weak||{};if(s.phase==='check'){s.phase='intro';s.queue=[];s.results=[];s.idx=0;s.done=false}delete s.chk;delete s.short;return s}catch(e){return null}},
+  try{let s=read(this.api&&this.api.LMSGetValue('cmi.suspend_data'))||read(localStorage.getItem(KEY));const UC={t:'transport',r:'tr',e:'ex'};if(s&&Array.isArray(s.results))s.results=s.results.map(r=>typeof r==='string'?(a=>({id:a[0],lvl:+a[1],ans:+a[2],disp:UC[a[3]],dAns:UC[a[4]],rOk:a[5]==='1',ok:a[6]==='1',under:a[7]==='1',unsafe:a[8]==='1',imm:a[9]==='1',conf:a[10]==='-'?null:a[10]}))(r.split('|')):r);if(!s||s.v!==2||!Array.isArray(s.queue)||s.queue.some(id=>!byId[id])||s.results.some(r=>!byId[r.id]))return null;if(s.phase==='check'){s.phase='intro';s.queue=[];s.results=[];s.idx=0;s.done=false}delete s.chk;delete s.short;return s}catch(e){return null}},
  name(){try{let s=(this.api&&this.api.LMSGetValue('cmi.core.student_name'))||'';if(s.includes(','))s=s.split(',').map(x=>x.trim()).reverse().join(' ');return s}catch(e){return ''}},
  finish(){try{this.api&&this.api.LMSCommit('');this.api&&this.api.LMSFinish('')}catch(e){}}};
-let state={v:2,phase:'intro',idx:0,queue:[],results:[],done:false,weak:{}},ans=null,reason=null,dsel=null,conf=null,submitted=false,started=Date.now(),io=null;
+let state={v:2,phase:'practice',idx:0,queue:[],results:[],done:false},ans=null,reason=null,dsel=null,conf=null,submitted=false,started=Date.now(),io=null;
 SCORM.init();const saved=SCORM.load();
 const app=document.getElementById('app');
 
@@ -2473,7 +2486,7 @@ function resetAll(){const b=document.querySelector('.aa-reset');
  try{localStorage.removeItem(KEY);localStorage.removeItem(SEEN)}catch(e){}
  SCORM.set('cmi.suspend_data','');SCORM.set('cmi.core.lesson_status','incomplete');
  try{SCORM.api&&SCORM.api.LMSCommit('')}catch(e){}
- try{location.reload()}catch(e){state={v:2,phase:'intro',idx:0,queue:[],results:[],done:false,weak:{}};splashHome()}}
+ try{location.reload()}catch(e){state={v:2,phase:'practice',idx:0,queue:[],results:[],done:false};splashHome()}}
 const SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 const ICO_GUIDE=SV+'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
 const ICO_GROUP=SV+'<path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.2"/><path d="M22 20v-2a4 4 0 0 0-3-3.87M16.5 4.2a3.2 3.2 0 0 1 0 5.6"/></svg>';
@@ -2482,10 +2495,10 @@ const ICO_BOOK=SV+'<path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H10a3 3 0 0 1 3 3v14a2.5 2
 const CONTRAST_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
 function progressOf(){const s=sv(),has=s&&s.queue&&s.queue.length;return {s,live:!!(has&&!s.done),done:!!(has&&s.done)}}
 function splashHome(){setImm(true);const {s,live,done}=progressOf();
- const btns=live?`<button class="light go" onclick="resume()">Resume · ${phName(s.phase,s)}, patient ${Math.min(s.idx+(s.results.length>s.idx?2:1),s.queue.length)} of ${s.queue.length}</button><button class="ghost" onclick="onboard(0,1)">How it works</button><button class="link" onclick="start('intro')">Start again from the first patient</button>`
-  :done?`<button class="light go" onclick="resume()">View my last results</button><button class="ghost" onclick="onboard(0,1)">How it works</button><button class="link" onclick="start('intro')">Start again from the first patient</button>`
-  :seen()?`<button class="light go" onclick="start('intro')">Meet your first patient</button><button class="ghost" onclick="onboard(0,1)">How it works</button>`
-  :`<button class="light go" onclick="start('intro')">Start guided practice</button><button class="ghost" onclick="onboard(0,1)">How it works</button>`;
+ const btns=live?`<button class="light go" onclick="resume()">Resume · ${phName(s.phase,s)}, patient ${Math.min(s.idx+(s.results.length>s.idx?2:1),s.queue.length)} of ${s.queue.length}</button><button class="ghost" onclick="onboard(0,1)">How it works</button><button class="link" onclick="start('practice')">Start again from the first patient</button>`
+  :done?`<button class="light go" onclick="resume()">View my last results</button><button class="ghost" onclick="onboard(0,1)">How it works</button><button class="link" onclick="start('practice')">Start again from the first patient</button>`
+  :seen()?`<button class="light go" onclick="start('practice')">Meet your first patient</button><button class="ghost" onclick="onboard(0,1)">How it works</button>`
+  :`<button class="light go" onclick="start('practice')">Start practice</button><button class="ghost" onclick="onboard(0,1)">How it works</button>`;
  app.innerHTML=`<section class="dark splash" aria-labelledby="ptitle">
 <div class="sp-tools" role="group" aria-label="Display options"><button class="ghost round" data-pref="big" aria-pressed="false" aria-label="Larger text" title="Larger text" onclick="togglePref('big')"><span aria-hidden="true">A+</span></button><button class="ghost round" data-pref="solid" aria-pressed="false" aria-label="High contrast" title="High contrast" onclick="togglePref('solid')">${CONTRAST_ICO}</button></div>
 <div class="sp-photo"><img src="assets/img/crew.jpg" width="800" height="481" alt="A Hamad Ambulance crew loading a patient on a stretcher into an ambulance"></div>
@@ -2509,7 +2522,7 @@ function onboard(i,dir){ob=i;setImm(true);const S=SLIDES[i],last=i===SLIDES.leng
 <div class="onb-dots">${SLIDES.map((x,j)=>`<button aria-label="Step ${j+1}: ${x.t}" ${j===i?'aria-current="step"':''} onclick="onboard(${j},${j<i?-1:1})"><i class="${j===i?'on':''}"></i></button>`).join('')}</div>
 <button class="light cta ${last?'go':''}" onclick="${last?'obFinish()':`onboard(${i+1},1)`}">${last?endLabel:'Continue'}</button></section>`;
  window.scrollTo(0,0);screen(`${S.t} · How it works`)}
-function obFinish(){try{localStorage.setItem(SEEN,'1')}catch(e){}const {live,done}=progressOf();if(live)resume();else if(done)goHome();else start('intro')}
+function obFinish(){try{localStorage.setItem(SEEN,'1')}catch(e){}const {live,done}=progressOf();if(live)resume();else if(done)goHome();else start('practice')}
 if(document.addEventListener){
  document.addEventListener('keydown',e=>{if(!document.querySelector('.onb'))return;if(e.key==='ArrowRight'&&ob<SLIDES.length-1)onboard(ob+1,1);else if(e.key==='ArrowLeft'&&ob>0)onboard(ob-1,-1)});
  document.addEventListener('pointerdown',e=>{obX=e.target&&e.target.closest&&e.target.closest('.onb')?e.clientX:null});
@@ -2518,7 +2531,7 @@ if(document.addEventListener){
 /* Home: first visit gets the splash, returning learners get the dashboard */
 function home(){const {live,done}=progressOf();if(live||done||seen())return dashboard();splashHome()}
 const I_TROPHY='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3';
-const STG=[['intro','Practice patient','Learn how it works','c-blue',I_GUIDE],['final','Final check','10 patients · pass 9 of 10','c-orange',I_FLAG],['practice','Practice','Until every skill is ready','c-green',I_LOOP]];
+const STG=[['practice','Practice','Until every skill is ready','c-green',I_LOOP],['final','Final check','10 patients · pass 9 of 10','c-orange',I_FLAG]];
 function miniRing(p){const R=18,L=2*Math.PI*R;return `<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${R}" fill="none" stroke="#e3ecf2" stroke-width="5"/>${p>0?`<circle cx="22" cy="22" r="${R}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 22 22)"/>`:''}</svg>`}
 /* ---------- Display options menu (Aa) ---------- */
 function aaMenu(){return `<div class="aa-menu"><button class="ab-btn aa-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="aa-pop" aria-label="Display and help" title="Display and help" onclick="toggleAa()"><span class="tools-label">Display &amp; help</span></button><div class="aa-pop" id="aa-pop" role="group" aria-label="Display options" hidden><button type="button" data-pref="big" aria-pressed="false" onclick="togglePref('big')"><span class="aa-i" aria-hidden="true">A+</span>Larger text</button><button type="button" data-pref="solid" aria-pressed="false" onclick="togglePref('solid')"><span class="aa-i" aria-hidden="true">${CONTRAST_ICO}</span>High contrast</button><button type="button" data-pref="still" aria-pressed="false" onclick="togglePref('still')"><span class="aa-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></span>Pause animations</button><button type="button" onclick="toggleAa(false);showHelp()">How it works</button><button type="button" class="aa-reset" aria-live="polite" onclick="resetAll()">${RESET_ICO}${RESET_LABEL}</button></div></div>`}
@@ -2532,7 +2545,6 @@ function dashboard(){setImm(true);const {s,live,done}=progressOf(),src=s||state,
  const fb=best.final,passed=!!(fb&&fb.pass);let ey,tt,sb,p=0,btn,more='';
  if(live){const n=s.results.length,N=s.queue.length,cur=Math.min(s.idx+(s.results.length>s.idx?2:1),N);ey='IN PROGRESS';tt=phName(s.phase,s);sb=s.phase==='practice'?`Patient ${cur}`:`Patient ${cur} of ${N}`;p=s.phase==='practice'?0:n/N;btn=`<button class="primary" onclick="resume()">Continue</button>`}
  else if(src.need){const k=(src.focus||[]).length;ey='NEXT STEP';tt='Targeted practice';sb=`Practise the ${k===1?'skill':k+' skills'} you missed, then a new final check.`;btn=`<button class="primary" onclick="start('practice')">Start practice</button>`}
- else if(!best.intro){ey='START HERE';tt='Practice patient';sb='One guided patient to learn how it works.';btn=`<button class="primary" onclick="start('intro')">Start practice patient</button>`}
  else if(!finalUnlocked()){const r=nMasteredIn(src);ey='NEXT STEP';tt='Practice';sb=`${r} of ${SKILLS.length} skills ready. Practise until you have covered them all, then the final check opens.`;p=r/SKILLS.length;btn=`<button class="primary" onclick="start('practice')">${src.best&&src.best.practice?'Continue practice':'Start practice'}</button>`}
  else if(passed){ey='COMPLETED';tt='Final check passed';sb=`Best result: ${fb.ok} of ${fb.n} fully correct.`;p=fb.ok/fb.n;btn=`<button class="primary" onclick="start('final')">Take another final check</button>`}
  else{ey='READY';tt='Final challenge';sb='You have covered every skill. 10 patients, no feedback until the end. Pass with 9 of 10.';btn=`<button class="primary" onclick="start('final')">Start final check</button>`;more=`<button class="lnk" onclick="start('practice')">Keep practising instead</button>`}
@@ -2747,7 +2759,9 @@ const mastered=k=>masteredIn(state,k);
 const allMastered=()=>allMasteredIn(state);
 const nMastered=()=>nMasteredIn(state);
 function updateMastery(c,r){skillsOf(c).forEach(k=>{const o=mast(k);if(r.ok&&r.conf!=='g')o.s++;else if(!r.ok){o.s=0;o.n=Math.max(o.n,r.conf==='c'?3:2)}o.m=o.s>=o.n})}
-const finalUnlocked=()=>{const s=sv()||state;return !s.need&&(allMasteredIn(s)||!!(s.best&&s.best.final))};
+/* The final check opens only when every skill is ready. There is no
+   earlier route into it: a previous attempt no longer unlocks it. */
+const finalUnlocked=()=>allMasteredIn(sv()||state);
 /* seen cases (prefer new patients, stops memorising) */
 let IDX=null;const cIdx=id=>{if(!IDX)IDX=Object.fromEntries(C.map((c,i)=>[c.id,i]));return IDX[id]};
 function markSeen(id){state.seen=state.seen||[];const i=cIdx(id);if(i!==undefined&&!state.seen.includes(i))state.seen.push(i)}
@@ -2782,9 +2796,9 @@ function resume(){state=sv();if(!state.done&&state.results.length>state.idx){sta
    --------------------------------------------------------------------- */
 const pool=f=>{const a=shuffle(C.filter(f));return [...a.filter(c=>!isSeen(c.id)),...a.filter(c=>isSeen(c.id))]};
 function start(phase){Object.keys(SNAP).forEach(k=>delete SNAP[k]);
- if(!state.queue.length&&saved){['setsOk','salt','need','focus'].forEach(k=>{if(saved[k]&&!state[k])state[k]=saved[k]});state.best=state.best||saved.best;state.hist=state.hist||saved.hist;state.mast=state.mast||saved.mast;state.seen=state.seen||saved.seen;state.stats=state.stats||saved.stats;if(!Object.keys(state.weak).length)state.weak=saved.weak||{}}
+ if(!state.queue.length&&saved){['setsOk','salt','need','focus'].forEach(k=>{if(saved[k]&&!state[k])state[k]=saved[k]});state.best=state.best||saved.best;state.hist=state.hist||saved.hist;state.mast=state.mast||saved.mast;state.seen=state.seen||saved.seen;state.stats=state.stats||saved.stats}
  state.salt=state.salt||Math.random().toString(36).slice(2,9);state.stats=state.stats||{prac:0,finals:0};state.mast=state.mast||{};state.seen=state.seen||[];
- state.phase=phase;state.idx=0;state.done=false;state.results=[];state.scored=false;state.queue=[];if(phase==='intro')state.callIntroduced=false;let ts;
+ state.phase=phase;state.idx=0;state.done=false;state.results=[];state.scored=false;state.queue=[];if(phase==='practice'&&!(state.best&&Object.keys(state.best).length))state.callIntroduced=false;let ts;
  const has=k=>c=>skillsOf(c).includes(k),plain=c=>!skillsOf(c).some(k=>k==='sets'||k==='override'),first=(f,ex)=>{const c=pool(x=>f(x)&&!ex.includes(x.id))[0];return c?c.id:null};
  const pickSet=fs=>{const t=[];fs.forEach(f=>{const id=first(f,t);if(id)t.push(id)});return shuffle(t)};
  if(phase==='intro')ts=pickSet([c=>has('green')(c)&&plain(c)&&kindOf(c)==='disc'&&!c.ex]);
@@ -2946,7 +2960,7 @@ function reveal(m){const orb=document.getElementById('orb');if(orb)orb.classList
 function submit(){if(submitted)return;const ms=missing();if(ms.length){enable(true);qGo(ms[0]);return}submitted=true;const m=state.current,o=m.opts[reason];
  const rOk=!!o.ok,aOk=ans===m.lvl,dOk=dsel===m.disp,ok=aOk&&rOk&&dOk,under=ans<m.lvl,unsafe=dsel==='tr'&&m.disp!=='tr',imm=isImm();
  const rec={id:m.id,lvl:m.lvl,ans,disp:m.disp,dAns:dsel,rOk,ok,under,unsafe,imm,conf,reason:o.text};state.results.push(rec);logDecision(m,rec);if(state.phase!=='final')updateMastery(m.c,rec);if(state.phase==='practice'){state.stats.prac=(state.stats.prac||0)+1;planNext()}
- const cat=m.c.cat;state.weak[cat]=Math.max(0,(state.weak[cat]||0)+(ok?-1:1));SCORM.save();
+ SCORM.save();
  document.querySelectorAll('[data-level],[data-reason],[data-disp],[data-conf]').forEach(b=>b.disabled=true);
  const fb=document.getElementById('feedback');
  if(imm){const part=!ok&&aOk&&!under&&!unsafe,head=ok?'Correct decision':under?'Under-triage: review the higher-acuity finding':unsafe?'Unsafe: this patient is not eligible for Treat &amp; Refer':!aOk?'Review the assigned acuity':!rOk?'Acuity correct; review the deciding finding':'Review the next step';

@@ -5,7 +5,8 @@ Read `docs/HANDOFF.md`, `docs/FEEDBACK-TRACKER.md`, and `docs/CHANGELOG.md` befo
 ## User decisions
 
 - The sequence is poster, explanatory video, then this practice activity.
-- Keep guided practice, the independent 10-patient final check, feedback, targeted practice, and retries.
+- **Superseded 8 December 2026:** the learner now starts directly with practice. There is no separate guided-practice stage. The guided pathway still appears inside practice when a learner gets two patients wrong in a row, and the clinical prompt is offered on the first three practice patients. Keep the independent 10-patient final check, feedback, targeted practice, and retries.
+- The final check opens only when all seven skills are mastered. A previous attempt does not unlock it; after a failed attempt the missed skills are reset and must be re-earned.
 - Ignore the instructor's helicopter/skids comment. It is outside this activity's scope.
 - Work and review locally. **Do not create another Rise ZIP until the user explicitly requests it.** Existing ZIPs in `output/` predate this instruction and are stale.
 - Do not edit the instructor's Google Sheet, change its statuses, or send messages to instructors unless explicitly asked.
