@@ -16,13 +16,13 @@ The user excluded the helicopter comment. They also asked to stop packaging for 
 
 ## Current changes and rationale
 
-- The opening and walkthrough explicitly connect the activity to the preceding poster/video. Practice and retries are intentional.
+- Learners still meet the poster and the video before this activity, but the opening and walkthrough no longer say so: the user asked for the sequence to be dropped from the learner-facing copy because the order is clear from the surrounding course. The intro eyebrow names the standard and version instead, and the slide carries a footer with the draft/simulated/not-for-clinical-use warning. Practice and retries are intentional.
 - Patient-facing headings use “Read the patient information” and “History and assessment findings.” Hints also refer to patient information and treatment.
 - `g-head` now describes the cupboard-door impact, a small intact-skin forehead swelling, tenderness, negative symptoms, GCS/neuro assessment, and anticoagulant status. It has an explicit treatment/management section for a cold pack, reassessment, and a scenario-specific decision not to insert an IV. These additions are draft fictional details requiring instructor approval, not general treatment advice.
 - `managementHTML(c)` renders an optional `c.management` array on the active patient screen, past-case review, and compact record. Only `g-head` currently uses this new field. Other cases retain their existing combined record content; they have not all been clinically rewritten.
 - GREEN is explained as a matrix category, not proof that a patient is clinically well or suitable for non-conveyance. The reminder appears with patient information, in the quick reference as a separate practice note, and in relevant disposition feedback. Matrix thresholds were not changed.
 - On wide desktop screens (1200px viewport and above), the case and monitor sit side by side and the decision panel spans the full row beneath them. Guided steps and questions can sit side by side; review answers use three columns. Phones remain stacked. Case copy is larger.
-- The LP15-inspired monitor uses a dark display, colour-coded values, numeric channels with adjacent illustrative traces, grey casing, decorative hardware controls, observation-set tabs, and pause. Decorative controls hide on narrow containers. RESP is a respiratory illustration, not a CO2 measurement or diagnostic waveform.
+- The monitor is a CSS rendering of a LIFEPAK 15 built against five user-supplied reference photographs: warm grey casing, a bezel with brass screw heads, a black screen with a status strip, a paper slot, a lower soft-key panel with the printer drawer, a right-hand therapy column and a speed dial. All of that is inert and `aria-hidden`; the only controls are the observation-set tabs and the animation pause. The decorative column and lower panel hide below a 560px container. **The reference shows CO2 with a numeric EtCO2 value and a capnography trace, and that was deliberately not copied**: there is no EtCO2 field in `v`/`v1`, and inventing one across 115 cases is an educator decision, not a drawing decision. The third channel stays RESP, carrying the real respiratory rate. The reference energy readout "200J" was replaced with "THERAPY OFF" so nothing implies a working defibrillator.
 - Full BP is shown as systolic/diastolic on the monitor, compact strip, and past-patient table. `trainingDBP(sys, explicit)` returns an approved explicit value when provided, otherwise a deterministic synthetic display value. It is not an estimate to use clinically. `c.bp={1:arrivalDBP,2:postTreatmentDBP}` permits educator-approved overrides. Systolic remains the only BP input to acuity scoring.
 - The numeric count-up effect skips the composite BP value so it cannot erase the diastolic element.
 - Short phone onboarding screens allow natural scrolling and keep Continue from shrinking. Following the navigation revision, both embedded and standalone phone/tablet encounters use Patient / Vitals / Decision views in document flow instead of the original fixed bottom drawer.
@@ -35,7 +35,7 @@ Search these anchors in `index.html` rather than relying on line numbers:
 | Anchor | Responsibility |
 | --- | --- |
 | `Instructor review: readable case copy` | Latest desktop layout/readability rules |
-| `LP15-inspired training monitor` | Device styling and responsive hardware rail |
+| `LIFEPAK 15-style training monitor` | Device chassis, screen and inert hardware |
 | `const RANGE`, `function phys` | Existing draft V3.1 physiology bands |
 | `D('g-head'` | Reviewed head-injury case |
 | `function make` | Randomised encounter values and expected answers |
@@ -127,3 +127,11 @@ Implemented the user-requested full-screen ambulance photograph on the returning
 ## 8 December 2026 - Dashboard visual polish
 
 Implemented the requested professional visual refinement: generous header/content spacing, larger headline, restrained dark card, clear white primary action, quieter secondary text links and consistent outlined utility controls. Full-screen photo and control arrangement are retained. Locally verified: all 123 Chrome checks passed with no uncaught page errors and a matching source checksum. Desktop and short-phone screenshots were visually inspected; short screens scroll naturally. Report: `docs/verification-dashboard-polish-2026-12-08.json`. Clinical behavior is unchanged; educator sign-off and physical iPhone Safari/host checks remain pending. No ZIP created.
+
+## 8 December 2026 - LIFEPAK 15 monitor and intro slide revision
+
+Rebuilt the monitor chassis in CSS against the user’s five reference photographs, removed the poster/video sequence from the learner-facing copy, and applied the remaining recommendations from the visual critique: a sticky vitals column at 1200px and above, width caps on the decision controls, a vertically centred returning-learner home with a different crop of the shared photograph, distinguishable pass/fail result chips, and a tinted patient-identity badge. The neutral silhouette and its guard check are unchanged.
+
+**Open question for the educators:** the reference monitors display an EtCO2 number and a capnography waveform. This activity has no EtCO2 data and none was invented. If a CO2 channel is wanted, a value per case has to come from the educators.
+
+Verified locally: 140 of 140 Chrome checks pass with no uncaught page errors and a matching source checksum (`verification-monitor-and-visuals-2026-12-08.json`). Desktop and phone screenshots were inspected. Clinical behaviour is unchanged; educator sign-off, physical iPhone Safari and hosted Rise checks remain pending. No ZIP created.

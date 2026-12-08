@@ -1,5 +1,27 @@
 # Activity change log
 
+## 8 December 2026 - LIFEPAK 15 monitor and intro slide revision
+
+The user supplied five reference photographs of a LIFEPAK 15 / iSimulate training unit and asked for the monitor to be replicated as closely as possible. They also asked for the "POSTER - VIDEO - PRACTICE" sequence to be removed from the intro, because the order is clear from the surrounding course, and for the remaining visual recommendations from the 8 December critique to be applied.
+
+**Monitor.** `monitor()` and the `.lp-*` block were rebuilt. The chassis is now drawn entirely in CSS: warm grey casing, a recessed bezel with brass screw heads, a black screen with a dark status strip, a paper-exit slot, a lower soft-key panel with the printer drawer, a right-hand therapy column (ON, CPR, ENERGY SELECT, ANALYZE, CHARGE, shock, LEAD, SIZE, a PACER group, NIBP, ALARMS, OPTIONS, EVENT, SYNC, HOME) and a speed dial. The status strip carries the selected set’s timestamp, which updates with the tabs.
+
+**What was deliberately not copied.** The reference screens show CO2 with a numeric EtCO2 value and a capnography waveform. This activity has no EtCO2 field: `v` and `v1` hold the six scoring vitals only, so a CO2 number would have to be invented for all 115 cases. `AGENTS.md` also states that images, waveforms and decorative controls must not imply recorded ECG or capnography. The third channel therefore stays RESP, carrying the real respiratory rate with a respiratory trace, and the reference’s "200J" energy readout was replaced with "THERAPY OFF". The status strip now says "Illustrative traces - not a recorded ECG" and the base says "Hardware markings are decorative". **If the educators want a real EtCO2 channel, they need to supply values per case; it is not something to synthesise.**
+
+**Intro slide.** The sequence pill is gone. In its place the eyebrow names the standard and version, "Adult Acuity Decision Process - V3.1 draft", and the subhead no longer refers to the poster or video. The dead `<em>` inside the title became a styled second line, the bare bottom hairline became a real footer carrying the service name and the draft/simulated/not-for-clinical-use warning, the display-option buttons picked up the hero’s own glass treatment instead of the light-page one, and the photograph’s focal point moved clear of the type. Walkthrough slide 4 no longer opens with "After the poster and video".
+
+**Other visual fixes from the critique.**
+
+- At 1200px and above the vitals column is sticky, so the monitor stays beside the case notes instead of leaving a dead band once the case scrolls past it.
+- Acuity, confidence, finding and guided-pathway controls are capped at 720px on wide screens; they were stretching to the full decision row.
+- The returning-learner home centres its block vertically rather than leaving the lower half of the screen empty, and crops the shared photograph differently from the cover so the two screens do not read as the same frame. There is only one photograph in `assets/img/`; a second image would be a better fix.
+- `PASSED`, `NOT YET` and `... COMPLETE` were all flattened to the same pale blue chip by the final style layer, so a pass and a fail looked identical. They are now a solid green, a solid amber-brown and the pale chip respectively, each at or above 4.8:1 against white.
+- The neutral patient silhouette stays - it is the guard against using a real face, and a check asserts it - but it is tinted and ringed so it reads as a deliberate badge rather than a failed image load.
+
+Not done: the type scale and the overlapping CSS layers still need consolidating. That is a refactor, not a visual fix, and it would need its own verification pass.
+
+Verified: 140 of 140 local Chrome checks pass, no uncaught page errors, matching source checksum. Report: `verification-monitor-and-visuals-2026-12-08.json`. Desktop opening, patient, decision, both home states and the phone monitor and pass screens were inspected. Clinical content, thresholds, the six scoring vitals, the pass rule and exemption handling are unchanged. No ZIP created.
+
 ## 8 December 2026 - Practice before the final check
 
 Instructor feedback asked that practice come first and that the learner move to the final challenge once ready. The journey is now: guided patient, then open practice, then the final check. The user chose a mastery gate and an open-ended practice run.

@@ -19,7 +19,7 @@ Source: [Cpg update feedback, Feedback tab](https://docs.google.com/spreadsheets
 
 ## Release gate
 
-The subsequent clinical casebook visual revision is also implemented locally. It refines F02 through neutral surfaces, larger readable case copy, flat assessment rows, consistent controls, a compact patient identity and an integrated LP15 display. Local screenshots were reviewed; user/instructor acceptance and actual-device/host checks remain pending. The visual verification snapshot is `verification-visual-2026-12-06.json`.
+The monitor was rebuilt on 8 December 2026 against five user-supplied LIFEPAK 15 reference photographs; the CO2 channel they show was not reproduced, because the activity holds no EtCO2 data and `AGENTS.md` forbids implying capnography. See the change log. The subsequent clinical casebook visual revision is also implemented locally. It refines F02 through neutral surfaces, larger readable case copy, flat assessment rows, consistent controls, a compact patient identity and an integrated LP15 display. Local screenshots were reviewed; user/instructor acceptance and actual-device/host checks remain pending. The visual verification snapshot is `verification-visual-2026-12-06.json`.
 
 The subsequent navigation revision implements the recommendations in NAVIGATION-PLAN.md: explicit Continue/Submit, state-preserving clinical views, optional walkthrough, inline subsequent calls, grouped display/help and brief feedback. These support F01–F03 but do not replace the physical phone/host and clinical reviews listed above. The latest navigation verification is recorded separately in verification-navigation-2026-12-06.json.
 
