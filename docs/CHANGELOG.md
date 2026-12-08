@@ -1,5 +1,31 @@
 # Activity change log
 
+## 8 December 2026 - One folding page on phones instead of three tabs
+
+The user proposed showing the whole patient on one screen with sections the learner can open and close, in place of the Patient / Vitals / Decision tabs. Agreed and built. Desktop and tablets at 1024px and above are unchanged: they keep the side-by-side layout.
+
+**Why this is better than the tabs for this task.** Naming the deciding finding means holding the vital signs and the history in mind at the same time. With tabs, the vitals are always behind a tab change at the moment the learner needs them, which is why the decision panel had to carry a duplicate vitals summary. On one page the learner can scroll between them, and nothing is hidden: a learner cannot reach the questions without passing the observations.
+
+- "Patient information" and "Vital signs" fold. Each has a sticky header with a chevron and `aria-expanded`, so a learner can close a section once they have read it and shorten the page as they work.
+- **The decision does not fold.** It is the action rather than reference material, and a learner who collapsed it would go looking for the questions. It gets a plain sticky heading instead of a button.
+- The three chips at the top stay, in the same place, but they now scroll to a section rather than hiding the other two, and they unfold a section the learner had closed. A scroll listener keeps the current chip marked.
+- Folding corrects the scroll by the amount the header moves, so collapsing a section does not throw the reader down the page.
+- The decision section carries a minimum height of about one screen. Without it the page ended before the decision could reach the top, and the Decision chip appeared to under-scroll by around 360px. The spare height is page background below the card, not empty card.
+- The panel's own "Vital signs" heading is now visually hidden on phones, because the fold header says the same thing. It stays in the page because the monitor is labelled by it.
+- The forward buttons at the end of each section are secondary rather than primary now, so they do not compete with Submit on a page where everything is visible at once.
+
+**Three defects found and fixed while building this**, all by measuring rather than by eye:
+
+1. `document.body` also carries `data-case-view`, so `querySelector('[data-case-view="patient"]')` matched the body, not the chip. Chip selectors are now scoped to `.case-views`. The old suite only passed because the body never happened to hold the value being clicked.
+2. A slice-based edit removed `showHelp()` along with the functions it was meant to replace. The verification suite caught it on the next run. It is restored, with its one sentence about revisiting Patient or Vitals rewritten for the new behaviour.
+3. The first version chose the current chip by how much of each section was visible, which favoured whichever section was taller: standing in the decision lit the Vitals chip. It now picks the last section whose top has passed the reading line.
+
+Checks are now 159. The two tab-specific ones were replaced: nine cover one page with every section present, the fold controls, the decision refusing to fold, folding and unfolding, jumping to a folded section, the scroll landing, the chip highlight following the reader, and folding not moving the header.
+
+Verified: 159 of 159 local Chrome checks pass, no uncaught page errors, matching source checksum. Report: `verification-folding-sections-2026-12-08.json`. No clinical behaviour, scoring or case content changed. No ZIP created.
+
+**Not verified**: this was measured in headless Chrome at 402px wide. It has not been tried on a physical phone, and sticky headers and `100dvh` are exactly the things that behave differently in iOS Safari. That check is still outstanding.
+
 ## 8 December 2026 - Cover copy: course name, no draft marker, new footer
 
 Three changes the user asked for on the opening slide, all copy, none of them structural.

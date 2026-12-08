@@ -28,6 +28,7 @@ The user excluded the helicopter comment. They also asked to stop packaging for 
 - The monitor also shows the mean arterial pressure in brackets under the fraction. `trainingMAP(sys,dia)` is `dia + (sys - dia) / 3`, rounded. It is computed from the synthetic diastolic, so it is a simulated display value with the same standing as `trainingDBP()` and the same need for educator sign-off. It is outside `v`/`v1` and has no effect on scoring.
 - Full BP is shown as systolic/diastolic on the monitor, compact strip, and past-patient table. `trainingDBP(sys, explicit)` returns an approved explicit value when provided, otherwise a deterministic synthetic display value. It is not an estimate to use clinically. `c.bp={1:arrivalDBP,2:postTreatmentDBP}` permits educator-approved overrides. Systolic remains the only BP input to acuity scoring.
 - The numeric count-up effect skips the composite BP value so it cannot erase the diastolic element.
+- **Phones and tablets below 1024px show the whole encounter on one page.** "Patient information" and "Vital signs" fold behind sticky headers; the decision does not fold, because it is the action rather than reference. The three chips at the top scroll to a section and unfold it, and a scroll listener marks the current one. This replaced the Patient / Vitals / Decision tabs on 8 December at the user's suggestion. **Not yet tried on a physical phone**: sticky headers and `100dvh` behave differently in iOS Safari.
 - Short phone onboarding screens allow natural scrolling and keep Continue from shrinking. Following the navigation revision, both embedded and standalone phone/tablet encounters use Patient / Vitals / Decision views in document flow instead of the original fixed bottom drawer.
 - Earlier embed work removed width caps inside iframes, added compact opening screens/height-constrained dialogs, avoided taking over browser Back inside an iframe, and added Rise's completion message after a passing final check. This source support remains; it does not imply current Rise hosting has been verified or that numeric scores are sent through the completion message.
 
@@ -39,6 +40,7 @@ Search these anchors in `index.html` rather than relying on line numbers:
 | --- | --- |
 | `Instructor review: readable case copy` | Latest desktop layout/readability rules |
 | `LIFEPAK 15-style training screen` | Bezel, screen and channel layout |
+| `makeFold`, `toggleFold`, `syncSection` | Folding sections and chip tracking on phones |
 | `Cover and home, rebuilt to the user's reference layouts` | Final CSS layer for the opening slide and home card |
 | `function resetAll`, `resetDisarm` | Reset in Display &amp; help, with its arm-then-confirm step |
 | `const RANGE`, `function phys` | Existing draft V3.1 physiology bands |

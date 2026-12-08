@@ -1778,8 +1778,6 @@ body.case-navigation{overflow-x:clip}
  .case-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:18px;background:#e4edf3}
  .case-views button{min-height:44px;border-radius:14px;padding:8px;font-size:.9rem;box-shadow:none;background:transparent;color:#365465}
  .case-views button[aria-pressed="true"]{background:#fff;color:#00689f;box-shadow:0 2px 6px #16394d16}
- .case-navigation [data-case-panel]{display:none!important}
- .case-navigation[data-case-view="patient"] [data-case-panel="patient"],.case-navigation[data-case-view="vitals"] [data-case-panel="vitals"],.case-navigation[data-case-view="decision"] [data-case-panel="decision"]{display:block!important}
  .case-navigation .encounter{display:block}
  .case-navigation .enc-decide:not(.done){padding:16px 12px}
  .case-navigation .decision-context{padding-top:0;font-size:.84rem}
@@ -2126,6 +2124,42 @@ html.solid .dash-lite .dash-hero button.primary{background:#0e5c2b;border-color:
  .sp-feats{display:none}
  .splash .sp-body,.embedded .splash .sp-body{padding-top:76px;padding-bottom:84px}
 }
+/* ===================================================================
+   Phone and tablet encounter as one page instead of three tabs.
+   The user asked to see everything on one slide and fold away what
+   they have finished reading. Patient and Vital signs fold; the
+   decision does not, because it is the action and not reference
+   material, and a learner who folded it away would look for it.
+   The three chips at the top now scroll to a section rather than
+   hiding the other two, so nothing is ever out of reach.
+   =================================================================== */
+.fold-h{display:none}
+@media(max-width:1023px){
+ .case-navigation [data-case-panel]{display:block!important}
+ .case-navigation .encounter>[data-case-panel]{margin:0 0 16px}
+ .case-navigation .case-views button[aria-current="true"]{background:#fff;color:#00689f;box-shadow:0 2px 6px #16394d16}
+ .case-navigation .fold-h{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:var(--fold-top,96px);z-index:22;width:100%;min-height:54px;margin:0;padding:12px 16px;border:0;border-radius:16px;background:#e9f1f6;box-shadow:inset 0 0 0 1px #d2dfe8;color:var(--navy);font:inherit;font-size:1rem;font-weight:700;letter-spacing:0;text-align:left}
+ .case-navigation button.fold-h:hover{background:#dfeaf2}
+ .case-navigation button.fold-h:focus-visible{outline:3px solid #00689f;outline-offset:2px}
+ .case-navigation .fold-c{flex:none;width:20px;height:20px;transition:transform .25s ease}
+ .case-navigation [data-case-panel].folded>.fold-h .fold-c{transform:rotate(-90deg)}
+ .case-navigation [data-case-panel].folded>.fold-b{display:none}
+ .case-navigation .fold-b{padding-top:14px}
+ /* The fold header already names the section. The panel's own heading stays
+    in the page for screen readers, because the monitor is labelled by it. */
+ .case-navigation .enc-vitals .obs-h{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+ /* The decision is the last section, so without this the page ends before
+    it can reach the top and the Decision chip appears to under-scroll.
+    The spare height is page background below the card, not empty card. */
+ .case-navigation .enc-decide:not(.done){padding:0;background:none;min-height:calc(100vh - var(--fold-top,96px) - 28px);min-height:calc(100dvh - var(--fold-top,96px) - 28px);box-shadow:none}
+ .case-navigation .enc-decide:not(.done)>.fold-b{padding:14px 12px 16px;border-radius:0 0 20px 20px;background:#ffffffd9}
+ .case-navigation .enc-decide .fold-h{border-radius:16px 16px 0 0;background:#e4eef5}
+ /* One page means one primary action: the forward buttons step down the
+    page rather than compete with Submit. */
+ .case-navigation .view-actions{display:flex;position:static;padding:0;margin-top:16px;background:none;backdrop-filter:none}
+ .case-navigation .view-actions button{width:100%;min-height:48px}
+}
+@media(min-width:1024px){.fold-b{display:block!important}}
 </style><div class="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><main id="app" tabindex="-1"></main>
 <script>
 /* =====================================================================
@@ -2768,13 +2802,56 @@ const CHEV_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function appBar(title,sub,extra,dots,jumps){return `<nav class="appbar" aria-label="Activity"><div class="ab-row"><button class="ab-btn ab-home" onclick="goHome()" aria-label="Home. Your progress is saved.">${CHEV_L}<span class="ab-hl" aria-hidden="true">Home</span></button><span class="ab-logo"><img src="assets/hamad-ambulance-logo.png" width="418" height="101" alt="Hamad Ambulance Service"></span><div class="ab-mid"><b>${title}</b><span>${sub}</span></div><div class="ab-tools" role="group" aria-label="Tools">${QR_BTN()}${aaMenu()}</div>${extra||''}</div>${dots||''}</nav>`}
 /* Clinical views preserve the encounter DOM and selections; only visibility
    changes on small screens. Desktop retains all three content areas. */
-let caseView={name:'patient',scrolls:{},set:1};
+let caseView={name:'patient',scrolls:{},set:1};let secIO=null;
 const smallCase=()=>window.matchMedia('(max-width:1023px)').matches;
-function caseViewsHTML(m,n,N){return `<div class="case-navigation-bar"><span class="case-progress">${state.phase==='intro'?'Guided practice':state.phase==='practice'?`Practice patient ${n}`:`Patient ${n} of ${N}`}</span><div class="case-views" role="group" aria-label="Patient workspace"><button type="button" data-case-view="patient" aria-controls="panel-patient" aria-pressed="true" onclick="showCaseView('patient')">Patient</button><button type="button" data-case-view="vitals" aria-controls="panel-vitals" aria-pressed="false" onclick="showCaseView('vitals')">Vitals</button><button type="button" data-case-view="decision" aria-controls="decide" aria-pressed="false" onclick="showCaseView('decision')">Decision</button></div></div>`}
+function caseViewsHTML(m,n,N){return `<div class="case-navigation-bar"><span class="case-progress">${state.phase==='intro'?'Guided practice':state.phase==='practice'?`Practice patient ${n}`:`Patient ${n} of ${N}`}</span><div class="case-views" role="group" aria-label="Jump to a section"><button type="button" data-case-view="patient" aria-controls="panel-patient" aria-current="true" onclick="showCaseView('patient')">Patient</button><button type="button" data-case-view="vitals" aria-controls="panel-vitals" aria-current="false" onclick="showCaseView('vitals')">Vitals</button><button type="button" data-case-view="decision" aria-controls="decide" aria-current="false" onclick="showCaseView('decision')">Decision</button></div></div>`}
 function callBriefHTML(m,n){const c=m.c,h=hsh(c.id+'~'+(state.salt||''));return `<div class="call-brief"><span>CALL ${n} · ${esc(AREAS[h%AREAS.length])}</span><b>${esc(c.t)}</b></div>`}
-function showCaseView(name,focus=true){if(!['patient','vitals','decision'].includes(name)||!document.getElementById('decide'))return;const mobile=smallCase();if(mobile)caseView.scrolls[caseView.name]=window.scrollY;caseView.name=name;document.body.dataset.caseView=name;document.querySelectorAll('[data-case-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseView===name)));const panel=document.querySelector(`[data-case-panel="${name}"]`);if(!panel)return;if(mobile)window.scrollTo({top:caseView.scrolls[name]||0,behavior:'instant'});else if(focus)panel.scrollIntoView({block:'start',behavior:smooth()});if(focus){const heading=name==='decision'?panel.querySelector('.gstep:not(.hidden) p,.qstep:not([hidden]) h2'):panel.querySelector('h1,h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}}
-function initCaseViews(){const patient=document.getElementById('panel-patient'),vitals=document.getElementById('panel-vitals');if(patient)patient.insertAdjacentHTML('beforeend','<div class="view-actions"><button type="button" class="primary" onclick="showCaseView(\'vitals\')">Review vital signs</button></div>');if(vitals)vitals.insertAdjacentHTML('beforeend','<div class="view-actions"><button type="button" class="primary" onclick="showCaseView(\'decision\')">Make decision</button></div>')}
-function showHelp(){if(!document.getElementById('decide')){onboard(0,1);return}const back=document.activeElement,main=document.getElementById('app'),ov=document.createElement('div');ov.className='ref-wrap';ov.innerHTML=`<section class="ref navigation-help" role="dialog" aria-modal="true" aria-labelledby="help-title"><div class="ref-h"><h2 id="help-title">How to use this practice</h2><button type="button" class="ab-btn ref-x" aria-label="Close help">Close</button></div><div class="ref-b"><ol><li>Review the patient information, treatment and both observation sets.</li><li>Choose an answer, then select Continue. Use Back to change an earlier answer.</li><li>Review your decisions and choose your confidence. Only Submit decision records your answer.</li><li>Read the feedback, then select Next patient. During the final check, feedback follows at the end.</li></ol><p>You can revisit Patient or Vitals without losing your choices.</p><details><summary>Keyboard shortcuts</summary><p>R, Y, G select acuity; number keys select answers or confidence. Enter continues or submits when a control does not already have focus. N moves to the next patient after submission.</p></details></div></section>`;document.body.appendChild(ov);main.inert=true;const close=()=>{ov.remove();main.inert=false;if(back&&back.isConnected)back.focus()};ov.querySelector('.ref-x').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}if(e.key==='Tab'){const items=[...ov.querySelectorAll('button,summary')];if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}}});ov.querySelector('.ref-x').focus()}
+/* Phone and tablet show every section on one page. The three chips at the
+   top scroll to a section and unfold it if the learner had folded it; they
+   no longer hide the other two. */
+function markSection(name){document.querySelectorAll('.case-views [data-case-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.caseView===name)))}
+function foldSet(id,open){const p=document.getElementById(id);if(!p)return;const h=p.querySelector(':scope>.fold-h[aria-expanded]');if(!h)return;h.setAttribute('aria-expanded',String(open));p.classList.toggle('folded',!open)}
+function toggleFold(h){const p=h.parentElement,open=h.getAttribute('aria-expanded')!=='true',before=h.getBoundingClientRect().top;
+ h.setAttribute('aria-expanded',String(open));p.classList.toggle('folded',!open);
+ /* Folding shortens the page, which can drag the view with it. Put the
+    header back where the learner was looking. */
+ const after=h.getBoundingClientRect().top;if(after!==before)window.scrollBy(0,after-before)}
+function makeFold(id,label,foldable){const p=document.getElementById(id);if(!p||p.querySelector(':scope>.fold-h'))return;
+ const b=document.createElement('div');b.className='fold-b';b.id=id+'-body';
+ while(p.firstChild)b.appendChild(p.firstChild);
+ const h=document.createElement(foldable?'button':'h2');h.className='fold-h'+(foldable?'':' fold-static');
+ if(foldable){h.type='button';h.setAttribute('aria-expanded','true');h.setAttribute('aria-controls',b.id);
+  h.innerHTML='<span>'+label+'</span><svg class="fold-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  h.addEventListener('click',()=>toggleFold(h))}
+ else h.innerHTML='<span>'+label+'</span>';
+ p.insertBefore(b,null);p.insertBefore(h,b)}
+function syncSection(){if(!smallCase()||!document.getElementById('decide'))return;
+ const bar=document.querySelector('.case-navigation-bar'),line=(bar?bar.getBoundingClientRect().height:0)+28;
+ const ps=[...document.querySelectorAll('[data-case-panel]')];if(!ps.length)return;
+ let cur=ps[0];ps.forEach(p=>{if(p.getBoundingClientRect().top<=line)cur=p});
+ if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=ps[ps.length-1];
+ const n=cur.dataset.casePanel;if(n&&n!==caseView.name){caseView.name=n;document.body.dataset.caseView=n;markSection(n)}}
+function watchSections(){if(secIO)return;secIO=true;let queued=false;
+ const run=()=>{queued=false;syncSection()};
+ addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(run)}},{passive:true});
+ addEventListener('resize',()=>{if(!queued){queued=true;requestAnimationFrame(run)}})}
+function showCaseView(name,focus=true){if(!['patient','vitals','decision'].includes(name)||!document.getElementById('decide'))return;
+ const panel=document.querySelector(`[data-case-panel="${name}"]`);if(!panel)return;
+ foldSet(name==='patient'?'panel-patient':name==='vitals'?'panel-vitals':'decide',true);
+ caseView.name=name;document.body.dataset.caseView=name;markSection(name);
+ if(smallCase()){const bar=document.querySelector('.case-navigation-bar'),off=(bar?bar.getBoundingClientRect().height:0)+8;
+  window.scrollTo({top:Math.max(0,window.scrollY+panel.getBoundingClientRect().top-off),behavior:focus?smooth():'instant'})}
+ else if(focus)panel.scrollIntoView({block:'start',behavior:smooth()});
+ if(focus){const heading=name==='decision'?panel.querySelector('.gstep:not(.hidden) p,.qstep:not([hidden]) h2'):(panel.querySelector(':scope>.fold-h')||panel.querySelector('h1,h2'));
+  if(heading){if(heading.tagName!=='BUTTON')heading.tabIndex=-1;heading.focus({preventScroll:true})}}}
+function initCaseViews(){makeFold('panel-patient','Patient information',true);makeFold('panel-vitals','Vital signs',true);makeFold('decide','Your decision',false);
+ const pb=document.querySelector('#panel-patient>.fold-b'),vb=document.querySelector('#panel-vitals>.fold-b');
+ if(pb)pb.insertAdjacentHTML('beforeend','<div class="view-actions"><button type="button" class="ghost" onclick="showCaseView(\'vitals\')">Review vital signs</button></div>');
+ if(vb)vb.insertAdjacentHTML('beforeend','<div class="view-actions"><button type="button" class="ghost" onclick="showCaseView(\'decision\')">Make decision</button></div>');
+ const bar=document.querySelector('.case-navigation-bar');
+ if(bar)document.documentElement.style.setProperty('--fold-top',Math.round(bar.getBoundingClientRect().height)+'px');
+ watchSections();syncSection()}
+function showHelp(){if(!document.getElementById('decide')){onboard(0,1);return}const back=document.activeElement,main=document.getElementById('app'),ov=document.createElement('div');ov.className='ref-wrap';ov.innerHTML=`<section class="ref navigation-help" role="dialog" aria-modal="true" aria-labelledby="help-title"><div class="ref-h"><h2 id="help-title">How to use this practice</h2><button type="button" class="ab-btn ref-x" aria-label="Close help">Close</button></div><div class="ref-b"><ol><li>Review the patient information, treatment and both observation sets.</li><li>Choose an answer, then select Continue. Use Back to change an earlier answer.</li><li>Review your decisions and choose your confidence. Only Submit decision records your answer.</li><li>Read the feedback, then select Next patient. During the final check, feedback follows at the end.</li></ol><p>Patient and Vital signs fold away once you have read them, and the chips at the top jump to any section. Nothing you have chosen is lost.</p><details><summary>Keyboard shortcuts</summary><p>R, Y, G select acuity; number keys select answers or confidence. Enter continues or submits when a control does not already have focus. N moves to the next patient after submission.</p></details></div></section>`;document.body.appendChild(ov);main.inert=true;const close=()=>{ov.remove();main.inert=false;if(back&&back.isConnected)back.focus()};ov.querySelector('.ref-x').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}if(e.key==='Tab'){const items=[...ov.querySelectorAll('button,summary')];if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}}});ov.querySelector('.ref-x').focus()}
 function draw(){setImm(false);document.body.classList.add('on-enc','case-navigation');caseView={name:'patient',scrolls:{},set:1};document.body.dataset.caseView='patient';const m=state.current,c=m.c,ph=state.phase,help=ph==='practice'&&(state.idx<3||lastWrong(1)),guide=ph==='intro'||(ph==='practice'&&lastWrong(2)),n=state.idx+1,N=state.queue.length;
  app.innerHTML=`${appBar(phName(ph),phSub(ph),ph==='practice'?`<span class="ab-count" title="Skills mastered"><span class="sr">Skills mastered: </span>${nMastered()}<span aria-hidden="true">/</span><span class="sr"> of </span>${SKILLS.length}<span aria-hidden="true"> ✓</span></span>`:`<span class="ab-count"><span class="sr">Patient </span>${n}<span aria-hidden="true">/</span><span class="sr"> of </span>${N}</span>`,ph==='final'?progBar():dotsHTML(),1)}
 ${caseViewsHTML(m,n,N)}<section class="encounter" aria-labelledby="ptitle"><div class="enc-case" id="panel-patient" data-case-panel="patient">${callBriefHTML(m,n)}
