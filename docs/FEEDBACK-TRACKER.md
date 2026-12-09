@@ -75,3 +75,13 @@ The two technical items raised in the test pass are closed: `state.weak` is remo
 **Raised by this change, for trials:** a learner who answers correctly from the start now never sees the pathway walked, because the guided steps only appear after two wrong answers in a row. The clinical prompt on the first three practice patients and the "How it works" walkthrough are the only other scaffolding. If first-timers struggle, the cheapest fix is to make the first practice patient guided, which is a one-line condition in `draw()`.
 
 Clinical items 3 and 4 from the test pass (the 94% oxygen wording and the redundant RR>22 discriminator) are unchanged and still need an educator decision.
+
+## 9 December 2026 - The post-treatment rule moved out of the walkthrough
+
+The user judged that the walkthrough slide *Use the second set of vitals* gave away the answer. It did: the guided pathway's first question asks which set decides acuity, it can only be answered once per learner, and the six trend-trap cases exist so that a learner notices the difference between the arrival set and the post-treatment set for themselves. The slide is removed.
+
+The rule now appears as a second **Practice reminder** in the quick reference: "Acuity is decided on the post-treatment set of vital signs. The set taken on arrival shows how the patient was found." It was kept out of the Golden rules deliberately, because that list represents the draft V3.1 poster and this sentence is activity guidance, not poster text.
+
+**For educator review:** this is new learner-facing wording that states a V3.1 rule. It restates what the case explanations, the trend notes and `whyNot()` already say, and no scoring, threshold or discriminator changed, but it should be read alongside the other draft copy at sign-off.
+
+**For trials:** a learner who never opens the quick reference and answers the guided question correctly first time will now have reasoned it out rather than been told. A learner who gets it wrong is corrected in the guided step as before. Watch whether first-timers find the distinction at all; if too many miss it, the reminder is the place to make it more prominent, not the walkthrough.

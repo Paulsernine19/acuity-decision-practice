@@ -1,5 +1,19 @@
 # Activity change log
 
+## 9 December 2026 - The walkthrough no longer gives away which set of vitals decides acuity
+
+The user asked for the *Use the second set of vitals* slide to be removed because it hands over the answer. It does, and the removal is right.
+
+**What it was pre-answering.** The guided pathway's first question is *"Which set of vital signs decides acuity?"*, and it is a one-shot item: answer it once and `state.setsOk` stays true for the rest of the activity. A slide in the walkthrough that states the answer is not a hint, it is the answer, given before the question is asked. It also flattens the six trend-trap cases (`t-asthma`, `t-fever`, `t-faint`, `t-back`, `t-dizzy`, `t-pale`), which are built so that the arrival set and the post-treatment set point at different acuities. Those cases are meant to be the moment a learner notices the distinction. Being told first turns them from reasoning into recall.
+
+**The walkthrough is five slides again**: Take the call, Read all the patient information, Work down the pathway, Make your call, Practise then the final check. The counters are derived from `SLIDES.length`, so nothing else had to change.
+
+**The rule is still available, just not volunteered.** Removing the slide would otherwise leave the rule reachable only as a correction after a wrong answer: it is in each case's explanation, in the trend note, in `whyNot()` ("Acuity uses the post-treatment set"), and in the guided step - all of them after the fact. It is **not** in the quick reference's Golden rules, and it is not being added there: that list is draft V3.1 poster content and adding a rule to it would misrepresent the poster. It has instead been added as a second **Practice reminder** in the quick reference, beside the existing GREEN reminder, which is explicitly activity guidance rather than poster text. A learner who wants the rule can look it up; nobody is handed it. The quick reference is already locked during an unfinished final check, so this cannot weaken the assessment.
+
+Checks are now 188: the slide-coverage check no longer requires a second-set slide, and two new ones assert that no slide mentions the second set or Set 2, and that the post-treatment rule is findable in the quick reference. The count fell from 190 because the per-slide loop lost one slide's four checks while three checks replaced one.
+
+Verified: 188 of 188 local Chrome checks pass, no uncaught page errors, matching source checksum, all 115 cases still scoring as expected. Report: `verification-no-set-giveaway-2026-12-09.json`. Physiology, discriminators, scoring and the 9-of-10 pass rule are unchanged. The new Practice reminder is activity wording, not clinical content, but it states a V3.1 rule and should be read by an educator with the rest of the draft copy. No ZIP created.
+
 ## 9 December 2026 - The walkthrough is the first run, and it now teaches the pathway
 
 With the guided patient gone, a first-time learner was being dropped straight onto a patient with nothing but an optional "How it works" link. The user asked for the walkthrough to be shown at the start and made clear to a newcomer. Both done.
@@ -10,7 +24,7 @@ With the guided patient gone, a first-time learner was being dropped straight on
 
 - *Take the call* - clearer about the Arrive on scene card appearing only on the first call.
 - *Read all the patient information* - now names the treatment section and says sections fold away on a phone. (First written as "Read the whole patient", which read oddly and did not match the patient-facing heading "Read the patient information"; corrected on 9 December at the user's request.)
-- *Use the second set of vitals* (new) - acuity is decided on Set 2, after treatment. This was the first thing the guided patient asked and nothing else taught it.
+- *Use the second set of vitals* (new) - acuity is decided on Set 2, after treatment. This was the first thing the guided patient asked and nothing else taught it. **Removed later the same day: it gave away the guided pathway's first answer. See the entry above.**
 - *Work down the pathway* (new) - RED, then YELLOW, then the vital signs; one finding at a level is enough and higher acuity wins. This is the pathway the guided steps walked.
 - *Make your call* - now names all three questions. The old text mentioned only two, although the artwork showed three.
 - *Practise, then the final check* - corrected to seven skills and an open practice run, and it says where help comes from: feedback on every answer, and the pathway opening step by step after two patients go wrong.
