@@ -4,7 +4,7 @@
 
 With the guided patient gone, a first-time learner was being dropped straight onto a patient with nothing but an optional "How it works" link. The user asked for the walkthrough to be shown at the start and made clear to a newcomer. Both done.
 
-**It is now the first thing a new learner does.** The cover's primary button reads "Start &middot; show me how it works" and opens the walkthrough; finishing it goes straight into practice. "Skip to practice" sits underneath for anyone who already knows, and every slide still carries a Skip link. Returning learners are unaffected: once the walkthrough has been seen the cover offers "Meet your first patient" as before.
+**It is now the first thing a new learner does, and the only thing.** The cover carries one button, "Start &middot; show me how it works", which opens the walkthrough; finishing it goes straight into practice. At the user's request there is no second route past it on the cover. Skipping is still possible once inside: every slide keeps its Skip link, so nobody is trapped. Returning learners are unaffected: once the walkthrough has been seen the cover offers "Meet your first patient" as before.
 
 **The slides carry what the guided patient used to teach.** Four became six, and one of the four was simply wrong: "Work through one guided patient, then practise until every skill is ready" described a stage that no longer exists, and its artwork still showed a stage of 1.
 

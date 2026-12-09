@@ -53,7 +53,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('Opening primary button follows reference pill shape',await js(`getComputedStyle(document.querySelector('.sp-actions button')).borderRadius==='999px'`));
     check('Opening screen renders at 402x404',await js(`!!document.querySelector('.sp-actions button')`));
     check('A first-time learner is walked through before meeting a patient',await js(`document.querySelector('.sp-actions button').getAttribute('onclick').includes('onboard(0,1)')`));
-    check('A learner who already knows can skip straight to practice',await js(`document.querySelector('.sp-actions button:nth-child(2)').getAttribute('onclick').includes("start('practice')")`));
+    check('The first-time cover offers no way round the walkthrough',await js(`document.querySelectorAll('.sp-actions button').length===1`));
     check('The cover no longer advertises a guided stage',await js(`!/Guided practice/.test(document.querySelector('.splash').textContent)`));
     check('The walkthrough covers the pathway the guided patient used to teach',await js(`SLIDES.length>=6&&SLIDES.some(x=>/second set/i.test(x.t))&&SLIDES.some(x=>/pathway/i.test(x.t))&&!SLIDES.some(x=>/guided patient/i.test(x.d))`));
     check('Opening photo fills the slide with a visible overlay',await js(`(()=>{const p=document.querySelector('.sp-photo'),s=document.querySelector('.splash');return getComputedStyle(p).position==='absolute'&&getComputedStyle(p,'::after').display!=='none'&&Math.abs(p.getBoundingClientRect().height-s.getBoundingClientRect().height)<2})()`));
