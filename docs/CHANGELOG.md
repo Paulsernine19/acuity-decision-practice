@@ -9,7 +9,7 @@ With the guided patient gone, a first-time learner was being dropped straight on
 **The slides carry what the guided patient used to teach.** Four became six, and one of the four was simply wrong: "Work through one guided patient, then practise until every skill is ready" described a stage that no longer exists, and its artwork still showed a stage of 1.
 
 - *Take the call* - clearer about the Arrive on scene card appearing only on the first call.
-- *Read the whole patient* - now names the treatment section and says sections fold away on a phone.
+- *Read all the patient information* - now names the treatment section and says sections fold away on a phone. (First written as "Read the whole patient", which read oddly and did not match the patient-facing heading "Read the patient information"; corrected on 9 December at the user's request.)
 - *Use the second set of vitals* (new) - acuity is decided on Set 2, after treatment. This was the first thing the guided patient asked and nothing else taught it.
 - *Work down the pathway* (new) - RED, then YELLOW, then the vital signs; one finding at a level is enough and higher acuity wins. This is the pathway the guided steps walked.
 - *Make your call* - now names all three questions. The old text mentioned only two, although the artwork showed three.
