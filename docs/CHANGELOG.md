@@ -1,5 +1,23 @@
 # Activity change log
 
+## 9 December 2026 - Phone fold fixes, and the GREEN banner comes off the patient screen
+
+The user asked for the GREEN matrix-category notice to go, and reported that the folding sections look wrong on a phone. Both checked on a 390x844 phone viewport.
+
+**The GREEN notice is off the patient screen.** It read "Use the whole assessment. GREEN is a matrix category, not a declaration that the patient is clinically well or suitable for non-conveyance." It sat under the treatment section on **every** patient, including RED ones, before the learner had decided anything. The caveat itself is not lost: `dispExplain()` still says it in the feedback after a GREEN answer, which is where it bears on the decision, and the quick reference still carries it as a practice reminder. A new check asserts the feedback wording survives, so it cannot be dropped by accident.
+
+**Three real defects on the phone, all measured.**
+
+1. **The fold header was stealing taps from the monitor.** It was `position:sticky; top:90px`, so once the page scrolled it sat on top of the section it heads. `elementFromPoint` over the top of the SET 1 / SET 2 tabs returned the fold header, not the tab: **a tap on the upper edge of a set tab collapsed the whole vitals section instead of switching set**, on the one control the whole exercise turns on. It also hid the first two rows of the history table. The header is no longer sticky. Nothing is lost by that: the chip bar above is still sticky and its scrollspy still names the section being read.
+2. **The decision panel drew a 1px border around 294px of nothing.** The panel is given a viewport of `min-height` so the Decision chip can scroll its section to the top; `background` and `box-shadow` were cleared for that state but the border was not, so the scroll room appeared as a large empty box under the card. Border removed; the spare height is now plain page background.
+3. **The two section-jump buttons were invisible.** `Review vital signs` and `Make decision` were `.ghost`: white fill, **0px border**, on a near-white page. They now carry a 1.5px edge and the link blue.
+
+**Folded sections now say what is inside them.** A folded section showed only its name, so folding discarded every clue about the patient. The header carries a second line while shut: the patient section shows age, sex and complaint; the vitals section shows "Two sets - on arrival and post-treatment". The vitals summary deliberately quotes **no reading**: which set decides acuity is the learner's call, not the summary's.
+
+Checks are now 194. Four are new: no fold header may park over the monitor set tabs at any scroll position, a folded section must still identify the patient and the two sets, the decision scroll room must not be drawn as a bordered box, and the jump buttons must have a visible edge. **Both defect checks were proven against the old code**: the tap-theft check fails with the sticky header restored, and the empty-box check fails with the border restored.
+
+Verified: 194 of 194 local Chrome checks pass, no uncaught page errors, matching source checksum, 115 of 115 cases scoring as expected. Report: `verification-phone-folds-2026-12-09.json`. Measured on a 390x844 phone viewport in desktop Chrome, which is not a physical iPhone and not the Rise host. Physiology, discriminators, scoring and the 9-of-10 pass rule are unchanged. No ZIP created.
+
 ## 9 December 2026 - The walkthrough no longer gives away which set of vitals decides acuity
 
 The user asked for the *Use the second set of vitals* slide to be removed because it hands over the answer. It does, and the removal is right.

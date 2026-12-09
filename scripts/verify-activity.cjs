@@ -58,6 +58,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('The walkthrough covers the pathway the guided patient used to teach',await js(`SLIDES.length>=5&&SLIDES.some(x=>/pathway/i.test(x.t))&&!SLIDES.some(x=>/guided patient/i.test(x.d))`));
     check('The walkthrough does not pre-answer which set of vital signs decides acuity',await js(`!SLIDES.some(x=>/second set|set 2/i.test(x.t+' '+x.d+' '+(x.art||'')))`));
     check('The post-treatment rule can still be looked up in the quick reference',await js(`/post-treatment set/i.test(refHTML())`));
+    check('The GREEN disposition caveat still reaches the learner at feedback',await js(`/not confirmation that the patient is safe for non-conveyance/.test(dispExplain({c:C.find(x=>x.id==='g-head'),disp:'refer',lvl:0}))`));
     check('Opening photo fills the slide with a visible overlay',await js(`(()=>{const p=document.querySelector('.sp-photo'),s=document.querySelector('.splash');return getComputedStyle(p).position==='absolute'&&getComputedStyle(p,'::after').display!=='none'&&Math.abs(p.getBoundingClientRect().height-s.getBoundingClientRect().height)<2})()`));
     await shot('phone-opening');
     await click('.sp-actions button');
@@ -77,6 +78,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     // deterministic clinical presentation and guided-answer checks below.
     await js(`state.queue=['g-head'];state.idx=0;state.setsOk=false;render()`);await delay(200);
     check('Subsequent calls are inline without mandatory overlay',await js(`!document.querySelector('#dsp-go')&&!!document.querySelector('.call-brief')`));
+    check('The patient screen carries no standing GREEN disposition banner',await js(`!document.querySelector('.encounter .matrix-note')`));
     check('Head-injury case shows treatment section',await js(`state.current.id==='g-head'&&!!document.querySelector('.management')`));
     check('Patient identity uses the neutral silhouette',await js(`!!document.querySelector('.portrait [aria-label="Simulated patient"]')`));
     check('Record entries use flat row styling',await js(`getComputedStyle(document.querySelector('.record.epcr li')).boxShadow==='none'&&getComputedStyle(document.querySelector('.record.epcr li')).borderRadius==='0px'`));
@@ -142,6 +144,13 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('Quick reference preserves decision state',await js(`ans===0&&dsel==='tr'&&conf==='c'&&!document.getElementById('app').inert`));
     await js(`document.querySelector('[data-conf="c"]').scrollIntoView({block:'center'})`);
     await shot('phone-review');
+    // The fold header used to be sticky, so while scrolling it sat on top of the
+    // section it heads: it covered the first 54px of the body and swallowed taps
+    // meant for the monitor's SET 1 / SET 2 tabs, collapsing the whole section.
+    check('Scrolling never parks a fold header on top of the monitor set tabs',await js("(()=>{showCaseView('vitals');const tabs=[...document.querySelectorAll('.mon-tab')];if(!tabs.length)return false;for(const y of [0,400,900,1400,1900]){window.scrollTo(0,y);for(const t of tabs){const b=t.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)continue;const el=document.elementFromPoint(Math.round(b.left+b.width/2),Math.round(b.top+3));if(el&&el.closest('.fold-h'))return false}}return true})()"));
+    check('A folded section still says who the patient is and what is inside',await js("(()=>{foldSet('panel-patient',false);foldSet('panel-vitals',false);const a=document.querySelector('#panel-patient>.fold-h').textContent,b=document.querySelector('#panel-vitals>.fold-h').textContent;foldSet('panel-patient',true);foldSet('panel-vitals',true);return /year-old/.test(a)&&/Two sets/.test(b)})()"));
+    check('The scroll room under the decision is not drawn as an empty box',await js("(()=>{const d=document.querySelector('.enc-decide');const cs=getComputedStyle(d);return parseFloat(cs.minHeight)>200&&parseFloat(cs.borderTopWidth)===0&&cs.boxShadow==='none'})()"));
+    check('The section jump buttons have a visible edge',await js("[...document.querySelectorAll('.case-navigation .view-actions .ghost')].every(b=>parseFloat(getComputedStyle(b).borderTopWidth)>=1)"));
     check('Folding does not move the header the learner is reading',await js(`(()=>{const h=document.querySelector('#panel-patient>.fold-h');showCaseView('patient');window.scrollTo(0,window.scrollY);const before=h.getBoundingClientRect().top;h.click();const after=h.getBoundingClientRect().top;h.click();return Math.abs(after-before)<3})()`));
     await click('.case-views [data-case-view="decision"]');
     await click('#submit');

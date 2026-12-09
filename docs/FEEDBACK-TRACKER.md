@@ -85,3 +85,17 @@ The rule now appears as a second **Practice reminder** in the quick reference: "
 **For educator review:** this is new learner-facing wording that states a V3.1 rule. It restates what the case explanations, the trend notes and `whyNot()` already say, and no scoring, threshold or discriminator changed, but it should be read alongside the other draft copy at sign-off.
 
 **For trials:** a learner who never opens the quick reference and answers the guided question correctly first time will now have reasoned it out rather than been told. A learner who gets it wrong is corrected in the guided step as before. Watch whether first-timers find the distinction at all; if too many miss it, the reminder is the place to make it more prominent, not the walkthrough.
+
+## 9 December 2026 - The standing GREEN caveat is off the patient screen
+
+The user asked for the GREEN matrix-category notice to be removed. It was shown under the treatment section on every patient, before any decision had been made, and on RED and YELLOW patients as well as GREEN ones.
+
+This touches **F04** ("GREEN boundary readings can still be concerning; make clinical judgment clear"). The response to F04 is **not** withdrawn, it is relocated to where it applies:
+
+- `dispExplain()` still tells the learner, in the feedback after a GREEN answer, that "GREEN is the matrix classification, not confirmation that the patient is safe for non-conveyance. Consider Treat & Refer only after the applicable eligibility checks, full assessment and clinical judgment."
+- The exemption wording and the per-case explanations are unchanged.
+- The quick reference still carries it as a practice reminder.
+
+Two checks guard it: the patient screen must carry no `.matrix-note`, and the feedback wording must survive.
+
+**For educator review:** F04 was instructor feedback, and this changes when the caveat is seen, not whether. If an educator wants it visible before the decision rather than after it, that is a one-line restore; say so at sign-off.
