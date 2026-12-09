@@ -16,6 +16,7 @@ The user excluded the helicopter comment. They also asked to stop packaging for 
 
 ## Current changes and rationale
 
+- **A first-time learner is walked through before meeting a patient.** The cover's primary button opens the six-slide walkthrough and finishing it starts practice; "Skip to practice" and a per-slide Skip link remain. The slides now carry what the guided patient used to teach: acuity is decided on the post-treatment set, and the pathway runs RED, then YELLOW, then vital signs with higher acuity winning. Edit them at `const SLIDES=[`.
 - **The journey is practice, then the final check.** There is no separate guided-practice stage: the cover, the walkthrough and the home card all start practice. The guided pathway still opens inside practice after two wrong answers in a row, and the clinical prompt is offered on the first three practice patients. The final check opens only when all seven skills are mastered; a previous attempt does not unlock it. This reverses an earlier recorded decision and is marked as superseded in `AGENTS.md`.
 - `suspend_data` is kept under the 4096 characters SCORM 1.2 guarantees. Over 3900 the record sheds older history, then the seen-patient list, then the rest of the history; results, queue, mastery and best scores are never dropped and localStorage keeps the full copy.
 

@@ -52,16 +52,21 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('Decorative colour field is removed',await js(`getComputedStyle(document.body,'::before').display==='none'`));
     check('Opening primary button follows reference pill shape',await js(`getComputedStyle(document.querySelector('.sp-actions button')).borderRadius==='999px'`));
     check('Opening screen renders at 402x404',await js(`!!document.querySelector('.sp-actions button')`));
-    check('The cover starts practice, with no guided stage first',await js(`document.querySelector('.sp-actions button').getAttribute('onclick').includes("start('practice')")`));
+    check('A first-time learner is walked through before meeting a patient',await js(`document.querySelector('.sp-actions button').getAttribute('onclick').includes('onboard(0,1)')`));
+    check('A learner who already knows can skip straight to practice',await js(`document.querySelector('.sp-actions button:nth-child(2)').getAttribute('onclick').includes("start('practice')")`));
+    check('The cover no longer advertises a guided stage',await js(`!/Guided practice/.test(document.querySelector('.splash').textContent)`));
+    check('The walkthrough covers the pathway the guided patient used to teach',await js(`SLIDES.length>=6&&SLIDES.some(x=>/second set/i.test(x.t))&&SLIDES.some(x=>/pathway/i.test(x.t))&&!SLIDES.some(x=>/guided patient/i.test(x.d))`));
     check('Opening photo fills the slide with a visible overlay',await js(`(()=>{const p=document.querySelector('.sp-photo'),s=document.querySelector('.splash');return getComputedStyle(p).position==='absolute'&&getComputedStyle(p,'::after').display!=='none'&&Math.abs(p.getBoundingClientRect().height-s.getBoundingClientRect().height)<2})()`));
     await shot('phone-opening');
-    await click('.sp-actions button:nth-child(2)');
-    for(let i=0;i<4;i++){
+    await click('.sp-actions button');
+    const nSlides=await js(`SLIDES.length`);
+    for(let i=0;i<nSlides;i++){
       check('Onboarding step '+(i+1)+' reachable',await js(`ob===${i}&&!!document.querySelector('.onb .cta')`));
       check('Onboarding artwork '+(i+1)+' does not overlap heading',await js(`(()=>{const art=document.querySelector('.onb-art'),child=art.querySelector(':scope > :not(.a-glow)'),heading=document.querySelector('.onb h1');return child.getBoundingClientRect().bottom<=heading.getBoundingClientRect().top+1})()`));
       await js(`document.querySelector('.onb .cta').scrollIntoView({block:'center'})`);
       check('Onboarding Continue '+(i+1)+' can scroll into frame',await js(`(()=>{const r=document.querySelector('.onb .cta').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1})()`));
       if(i===1)await shot('phone-onboarding-step-2');
+      check('Onboarding step '+(i+1)+' can be left at any point',await js(`[...document.querySelectorAll('.onb-top button')].some(b=>/Skip/.test(b.textContent))`));
       await click('.onb .cta');
     }
     await waitFor(`!!document.querySelector('#dsp-go')`);await click('#dsp-go');
@@ -327,7 +332,7 @@ async function waitFor(expression){for(let i=0;i<50;i++){if(await js(expression)
     check('Reset forgets that the cover was seen',await js(`!localStorage.getItem('patientSideSeenIntro')`));
     check('Reset keeps display preferences',await js(`!!localStorage.getItem('patientSidePrefs')`));
     check('Reset lands on the cover, not the dashboard',await js(`!!document.querySelector('.splash')&&!document.querySelector('.dash-lite')`));
-    check('Cover after reset offers the first-time start',await js(`/Start practice/.test(document.body.textContent)&&document.querySelector('.sp-actions button').getAttribute('onclick').includes("start('practice')")`));
+    check('Cover after reset offers the first-time walkthrough',await js(`/show me how it works/i.test(document.body.textContent)&&document.querySelector('.sp-actions button').getAttribute('onclick').includes('onboard(0,1)')`));
     check('No uncaught page errors',errors.length===0);
     check('Source remained unchanged during browser verification',sourceHash()===testedSourceHash);
     fs.writeFileSync(path.join(out,'verification.json'),JSON.stringify({checkedAt:new Date().toISOString(),sourceSha256:testedSourceHash,checks,errors,regression,limitations:['Chrome desktop engine with resized viewport; physical iPhone Safari and Rise host not tested.','Clinical scenario additions and synthetic DBP require educator review.']},null,2));

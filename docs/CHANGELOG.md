@@ -1,5 +1,26 @@
 # Activity change log
 
+## 9 December 2026 - The walkthrough is the first run, and it now teaches the pathway
+
+With the guided patient gone, a first-time learner was being dropped straight onto a patient with nothing but an optional "How it works" link. The user asked for the walkthrough to be shown at the start and made clear to a newcomer. Both done.
+
+**It is now the first thing a new learner does.** The cover's primary button reads "Start &middot; show me how it works" and opens the walkthrough; finishing it goes straight into practice. "Skip to practice" sits underneath for anyone who already knows, and every slide still carries a Skip link. Returning learners are unaffected: once the walkthrough has been seen the cover offers "Meet your first patient" as before.
+
+**The slides carry what the guided patient used to teach.** Four became six, and one of the four was simply wrong: "Work through one guided patient, then practise until every skill is ready" described a stage that no longer exists, and its artwork still showed a stage of 1.
+
+- *Take the call* - clearer about the Arrive on scene card appearing only on the first call.
+- *Read the whole patient* - now names the treatment section and says sections fold away on a phone.
+- *Use the second set of vitals* (new) - acuity is decided on Set 2, after treatment. This was the first thing the guided patient asked and nothing else taught it.
+- *Work down the pathway* (new) - RED, then YELLOW, then the vital signs; one finding at a level is enough and higher acuity wins. This is the pathway the guided steps walked.
+- *Make your call* - now names all three questions. The old text mentioned only two, although the artwork showed three.
+- *Practise, then the final check* - corrected to seven skills and an open practice run, and it says where help comes from: feedback on every answer, and the pathway opening step by step after two patients go wrong.
+
+**The cover's feature row said "Guided practice".** It now reads "Seven skills to master".
+
+Checks are now 190. New ones cover the first-time button opening the walkthrough, the skip route, the slides covering the second set and the pathway with no mention of a guided patient, a Skip link on every slide, the cover not advertising a guided stage, and the reset landing on the walkthrough cover. The walkthrough loop in the suite no longer hard-codes four slides.
+
+Verified: 190 of 190 local Chrome checks pass, no uncaught page errors, matching source checksum. All six slides were reviewed at 402px with no overflow. Report: `verification-walkthrough-first-2026-12-09.json`. Physiology, discriminators, scoring and the 9-of-10 pass rule are unchanged. No ZIP created.
+
 ## 8 December 2026 - Practice first, a strict skills gate, and two storage cleanups
 
 Four changes the user asked for after the test pass.
